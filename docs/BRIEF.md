@@ -10,7 +10,8 @@ Status: NOT STARTED. Saved for later at the owner's request. Do not build until 
 
 Owner's request:
 - The title text reads "ARM & A LEG", laid out like the rough sketch (`reference/title-sketch.png`). The misplaced look is intentional.
-- Add gory details. For example, the L could be a literal severed leg. More ideas in that spirit are welcome.
+- Only the L is a body part: a literal severed leg. Other letters are normal lettering, with a proper M. Small gory touches are fine.
+- Follow the placement in the sketch, but do not trace it.
 
 Layout in the sketch:
 - "ARM" is large, top left, with uneven letters.

@@ -62,13 +62,15 @@ Do not mass-produce characters before M3 is approved.
 - Render one contact sheet of characters instead of many separate screenshots.
 - Finish and prove one example of each system before making more.
 
-## Title screen (NEW details on top of the owner's sketch)
-- A: two forearms leaning together, a stitched finger as the crossbar.
-- R: bent arm with exposed elbow bone. M: four fingers, one twitching.
-- &: a knotted intestine, still slowly moving. a: a curled ear.
-- L: severed leg, foot as the base, sock still on. E: ribs on a spine. G: a jaw biting its own tail.
-- Letters drip and shift. Leave the menu idle and the leg hops off; the title reads "ARM & A EG" until it returns, wearing a different shoe.
-- Menu cursor is a detached hand that points, and gets annoyed if you hover too long.
+## Title screen (owner's decision)
+- Normal chunky letters with crooked placement; ONLY the L is a body part (the severed leg). A little dripping blood is fine. No other letters made of body parts.
+- Follow the sketch's placement, do not trace its strokes. Logo: `assets/ui/title_logo.png`.
+- NEW: leave the menu idle and the leg hops off, then returns wearing a different shoe.
+- NEW: the menu cursor is a detached hand that points, and gets annoyed if you hover too long.
+
+## Made early (before M0)
+- Four leg models in `assets/parts` (about 105k-130k triangles each; need LODs and a Godot import test). Scripts in `tools/`.
+- Known flaw: `leg_barefoot` toes blend together and are hard to see.
 
 ## Character direction
 - Changed reference man: keep the heavy brow, deadpan stare and crooked nose. Change jaw, head shape, hairline, age, build and clothes; one ear sits lower and is clearly not his.
