@@ -119,6 +119,45 @@ Owner feedback: dropped "Leftovers" (fridge parts becoming a person) for breakin
 - Co-op: swap faces with a friend and take the blame for each other.
 - Links: The Alibi Arm covers your prints, the Face Swapper covers your face. Using both makes a perfect fake person, with a very bad past.
 
+## 11. Tone target: 16+ (owner)
+- Lunatic and gory, but playable from about 16. More funny than gory: every gory moment needs a joke.
+- Cartoon injuries, no lingering on pain, no torture, nobody dies, nothing sexual shown. Reduced-gore setting stays.
+- Actual age ratings are decided by rating boards; check their rules before release.
+
+## 12. More characters (owner's ideas, details NEW)
+
+### Giggling Desmond: the laughing psychopath
+- Owner: a crazy psychopath who laughs a lot and jokes about everything. Fully fictional, not based on any real killer or victims.
+- Laughs at the wrong moments: weather reports, parking tickets, his own arrest. Goes silent only when something is actually funny.
+- Runs a lovely dinner club. Guests leave lighter, and rate it highly.
+- Labels his fridge politely: "Tuesday", "Not Tuesday", "Greg (ask first)".
+- Use: best cooking teacher in the city, and the worst dinner host. You can hear his laugh through walls, so it works as a warning.
+
+### Nervous Nigel: terrified, does it anyway
+- Owner: so anxious, but still does it. Shivers in his boots.
+- Your partner in crime. "I hate this. I hate this. I've already done it."
+- His shaking is useful: he picks locks by trembling, and makes excellent cocktails.
+- Apologises to everyone he robs, and leaves a thank-you card with his full name and address.
+- Pairing: Nigel and Desmond share a flat. One never stops laughing, the other never stops screaming. Neighbours think it is a sitcom.
+
+## 13. Big quest: "Final Boarding Call" (owner's idea, details NEW)
+1. **Captain Grounded** refuses to fly. He has read about gravity and does not agree with it.
+2. Bribe him with a body part. He wants a stomach that does not drop. "Okay. I'll fly you."
+3. A hijacker takes over the plane with 100 passengers, planning to crash it and sell everyone, pilot included, at the dark market.
+4. Chaos on board: the drinks trolley, loose limbs in the overhead lockers, passengers upset only about the legroom.
+5. Crash landing in the Wet Market. Nobody dies. Everyone comes apart and is annoyed about their luggage.
+6. The baggage carousel: 100 people's parts going round while owners, thieves and the hijacker grab what they can.
+- Choices: stop the hijacker, help him, outbid him, or land the plane yourself with whatever hands you have.
+- Desmond is a passenger and laughs the whole way down. Nigel is the co-pilot, by accident, and does brilliantly.
+- Aftermath: people live with wrongly matched parts for days. The airline offers a voucher.
+
+## 14. More lunatic ideas (NEW)
+- **Bring Your Own Bones**: a dinner party where the table is short of legs, and the host looks at yours.
+- **Sneeze Season**: hay fever hits the city. Noses everywhere. Umbrellas sell out.
+- **Tug of Warden**: escape prison by leaving in instalments, one part per visiting day.
+- **Speed Dating**: three minutes each, swap one part at the end. By the last table you are dating yourself.
+- **The World's Worst Magician**: really does saw people in half. Cannot do the second bit. Needs an assistant who can sew.
+
 ## Order of work
 - First slice: sewing, one job with smuggling, frying, one dark market stall, three seamless buildings, "Break a Leg".
 - Later stages: the rest, as data on top of those systems.
