@@ -1,0 +1,18 @@
+# Godot
+.godot/
+.import/
+*.tmp
+*.translation
+export_credentials.cfg
+
+# Exports and builds
+/build/
+/export/
+*.exe
+*.pck
+*.zip
+
+# Blender backups, OS files
+*.blend1
+.DS_Store
+Thumbs.db
