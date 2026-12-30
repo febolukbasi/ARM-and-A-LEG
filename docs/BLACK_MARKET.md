@@ -84,7 +84,30 @@ Recommendation: a medium side story of six chapters, playable solo or co-op, tha
 - **Second Opinion**: pose as a doctor and convince a healthy man that his leg is "out of date". If he asks another doctor, that is your co-op friend in a different hat.
 - **Employee of the Month**: win it by stealing so neatly that the stock count looks better than before. The prize is a framed photo, which the police use later.
 
+Owner approved all five of the ideas above (Try Before You Buy to Employee of the Month).
+
 Owner feedback: dropped "Leftovers" (fridge parts becoming a person) for breaking the realism. Keep ideas grounded: people, schemes and consequences that follow Marrow's rules, not magic.
+
+## 10. Two new characters (owner's ideas, details NEW)
+
+### Optimistic Clive: the man who wants it bigger
+- Owner: obsessed with enlarging his manhood, will pay anything, behaves like an addict.
+- Always "one more centimetre, then I'm done". Sells his car, his flat, then his own useful parts to pay for it.
+- Comedy comes from the obsession, never from showing anything: huge trousers, a wheelbarrow with a blanket, doors he can no longer use, a tape measure he does not trust. Nothing explicit, nothing sexual.
+- Best early customer: pays far too much, comes back too often, and gets harder to deal with.
+- Choices: keep supplying him, sell him fakes (a sewn-on elbow, he is thrilled), cut him off, or help him stop.
+- Payoff: he has traded away so much that by law IT now owns more of Clive than Clive does. It hires a lawyer. Court case.
+
+### The Face Swapper: crooked plastic surgeon
+- Owner: swaps faces and skin so people can dodge the police or start a new life after wronging the mafia.
+- Works in the back of Skin Laundry. Calm, tasteful, has worn so many faces that nobody knows which was first. His voice never changes.
+- What a swap does: wanted level and Collectors' grudge stay with the old FACE, not with you.
+- The catch: you inherit the new face's life. Its debts, ex-wives, fans and enemies all recognise you.
+- Your old face is stock. He sells it on, so someone else is walking around as you, getting arrested or making you popular.
+- Fair limits: friends and dogs know you by voice and walk; hands still leave prints; Inspector Whole is only fooled once.
+- Quests: hide a Collectors' accountant under a new face; get your own face back from a man who is using it better; two clients given the same face by mistake.
+- Co-op: swap faces with a friend and take the blame for each other.
+- Links: The Alibi Arm covers your prints, the Face Swapper covers your face. Using both makes a perfect fake person, with a very bad past.
 
 ## Order of work
 - First slice: sewing, one job with smuggling, frying, one dark market stall, three seamless buildings, "Break a Leg".
