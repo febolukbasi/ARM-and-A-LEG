@@ -71,7 +71,7 @@ def latex(name, color):
     return m
 
 
-PURPLE = latex("latex", (.23, .045, .62))
+PINK = latex("latex", (.86, .17, .22))
 # character, centre x, bottom z, size
 if layout == "stacked":
     text = [("A", -1.46, .55, 1.0), ("R", -.46, .55, 1.0), ("M", .70, .55, 1.0), ("&", -1.20, -.42, .72), ("a", -.33, -.42, .72),
@@ -87,7 +87,7 @@ for ch, x, z, s in text:
     me = bpy.data.meshes.new(ch)
     me.from_pydata((v * s).tolist(), [], t.tolist())
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    me.materials.append(PURPLE)
+    me.materials.append(PINK)
     o = bpy.data.objects.new("letter_" + ch, me)
     o.location = (x, 0, z)
     sc.collection.objects.link(o)
