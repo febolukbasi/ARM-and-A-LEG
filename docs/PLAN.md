@@ -12,29 +12,34 @@ Technical choices are proposals, not yet tested.
 ## Timeline
 Hours are rough agent working time, not calendar time. Usage limits will spread them out.
 
+Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). Total: about 41 hours, realistically 35-50.
+
 | # | Milestone | Done when | Hours |
 |---|---|---|---|
-| [ ] M0 | Godot install, project, test runner, .gitignore, art guide, SPOILERS.md | Empty project runs and tests pass headless | 0.5 |
-| [ ] M1 | Body system: parts, sockets, ownership, 6 parts | Any part can be removed or attached anywhere; tests pass for every missing-part combination | 1 |
+| [ ] M0 | Godot install, project, test runner, art guide, SPOILERS.md, import the leg models and logo | Empty project runs, tests pass headless | 0.5 |
+| [ ] M1 | Body system, 6 parts, sewing (BM 1) | Any part can be removed, attached or sewn anywhere; all missing-part combinations pass | 1.5 |
 | [ ] M2 | Flesh Poker with 2 networked players | Two instances finish a match, bet parts, survive a disconnect | 1 |
-| [ ] M3 | Three good-looking characters: changed reference man, Raw Barry, Two-Finger Tony | Checked front, side, back, in bright and dark light; owner approves | 1.5 |
-| [ ] M4 | Title screen, wake-up, one street, casino, apartment | Playable from title to first bet | 1.5 |
-| [ ] M5 | Rest of slice: car, tea, NPCs, 3 quests, raid, theft, trial, mirror surgery, shotgun, Skin Laundry, Fever Night | Whole slice works solo and co-op | 3-4 |
+| [ ] M3 | Three good-looking characters: changed reference man, Raw Barry, Two-Finger Tony | Checked from all sides in bright and dark light; owner approves | 1.5 |
+| [ ] M4 | Title screen with logo, wake-up, one street, casino, apartment, seamless interiors (BM 6) | Playable from title to first bet, no teleports | 2 |
+| [ ] M5a | Slice, part 1: car, tea, NPCs, 3 quests, raid, theft | Works solo and co-op | 2 |
+| [ ] M5b | Slice, part 2: trial, mirror surgery, shotgun, Skin Laundry, Fever Night | Works solo and co-op | 2 |
+| [ ] M5c | Slice, part 3: one smuggling job, frying, market stall, "Break a Leg" (BM 2-5, 7) | Full loop: steal, improve, cook or sell | 1.5 |
 | [ ] M6 | Windows export; owner playtest | Owner confirms FPS and feel | 0.5 |
-| [ ] M7 | Parts to 50+, people to 43+ | Data only, almost no new code | 3 |
-| [ ] M8 | City districts, day/night, weather, animals | Streaming works at target FPS | 4 |
+| [ ] M7 | Parts to 50+, people to 45+, incl. Clive, Desmond, Nigel, Captain Grounded | Mostly data, little new code | 3.5 |
+| [ ] M8 | City districts, day/night, weather, animals, 10-12 enterable buildings | Streams at target FPS | 4 |
 | [ ] M9 | Remaining gambling games | Displayed odds match simulated odds | 3 |
-| [ ] M10 | 30+ quests, jobs, city events | No dead ends in automated runs | 4 |
-| [ ] M11 | Collectors, police, court with 10+ cases | Every case can be finished with any body | 3 |
+| [ ] M10a | 30+ quests, jobs, city events, Sneeze Season, Speed Dating, Magician, Bring Your Own Bones | No dead ends in automated runs | 4 |
+| [ ] M10b | Full cooking, dark market, contracts, "The Secret Ingredient", the five approved schemes (BM 9) | Every contract has 3 working routes | 3.5 |
+| [ ] M11a | Collectors, police, Face Swapper, Alibi Arm | Wanted level follows faces and prints correctly | 2 |
+| [ ] M11b | Court with 10+ cases, incl. Clive's case and "52"; Tug of Warden | Every case can be finished with any body | 2.5 |
+| [ ] M11c | "Final Boarding Call": plane, crash, baggage carousel | All four choices work, solo and co-op | 1.5 |
 | [ ] M12 | Main story, final opponent, 6+ endings | Every ending reachable in tests | 2 |
 | [ ] M13 | Side modes, settings, controller, polish | Full regression, solo and co-op | 3 |
 
+Content rule for everything: 16+, funnier than gory, grounded in Marrow's logic (BM 11).
+
 Owner checkpoints: after M2 (is it fun?), M3 (does it look right?), M6 (does it run well?).
 Do not mass-produce characters before M3 is approved.
-
-Owner additions: see `BLACK_MARKET.md` (sewing, smuggling jobs, upselling, cooking, dark market, seamless buildings, contracts, side story). Extra time, roughly:
-- M1: +0.5 h for sewing. M4: seamless interiors from day one, not added later. M5: +1.5 h for one job, frying, a market stall and "Break a Leg".
-- M10-M11: +3 h for the remaining jobs, cooking, contracts and "The Secret Ingredient".
 
 ## Architecture
 - **PartDef** (Resource): id, slot, stats, abilities, drawbacks, voice lines, mesh, material.
