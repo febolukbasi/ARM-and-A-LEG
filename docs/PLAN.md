@@ -32,6 +32,10 @@ Hours are rough agent working time, not calendar time. Usage limits will spread 
 Owner checkpoints: after M2 (is it fun?), M3 (does it look right?), M6 (does it run well?).
 Do not mass-produce characters before M3 is approved.
 
+Owner additions: see `BLACK_MARKET.md` (sewing, smuggling jobs, upselling, cooking, dark market, seamless buildings, contracts, side story). Extra time, roughly:
+- M1: +0.5 h for sewing. M4: seamless interiors from day one, not added later. M5: +1.5 h for one job, frying, a market stall and "Break a Leg".
+- M10-M11: +3 h for the remaining jobs, cooking, contracts and "The Secret Ingredient".
+
 ## Architecture
 - **PartDef** (Resource): id, slot, stats, abilities, drawbacks, voice lines, mesh, material.
 - **PartInstance** (saved data): unique id, def id, original owner, current holder, condition, memories, grudges.
@@ -49,7 +53,7 @@ Do not mass-produce characters before M3 is approved.
 - Physics only on active loose parts; they sleep, then become static props. Pool and cap them.
 - Blood as pooled decals with a maximum count and fade-out. Slipperiness uses a coarse grid, not decals.
 - Shared skin shader with per-person parameters, so variety does not need unique textures.
-- MultiMesh for repeated props, visibility ranges for LOD, occlusion culling, interiors loaded on entry.
+- MultiMesh for repeated props, visibility ranges for LOD, occlusion culling, about 10-12 enterable interiors, streamed in place with no teleport.
 - Baked or static lighting where possible; few shadow-casting lights; volumetric fog tied to the graphics preset.
 - Warm up shaders during loading to avoid stutter.
 - Sync part ids and states over the network, not meshes. Loose gore is cosmetic and local unless it matters.

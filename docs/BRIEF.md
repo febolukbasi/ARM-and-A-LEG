@@ -20,6 +20,9 @@ Layout in the sketch:
 - "LEG" is large, bottom right, so the title steps down diagonally.
 - Strokes are wobbly and hand-drawn, with mismatched heights and gaps.
 
+## Added later: more features
+Sewing, smuggling jobs, upselling, cooking, dark market, seamless buildings and contracts: see `BLACK_MARKET.md`.
+
 ---
 
 Build a first-person 3D game called AN ARM AND A LEG in Godot 4, for solo play or 2-6 friends online.

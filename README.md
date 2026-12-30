@@ -6,6 +6,7 @@ A first-person 3D game about gambling with body parts, for solo play or 2-6 frie
 
 - [Brief](docs/BRIEF.md): what the game should be
 - [Plan](docs/PLAN.md): timeline, architecture, performance, new ideas
+- [Sewing, smuggling and black market](docs/BLACK_MARKET.md): added features
 - [Reference images](docs/reference)
 
 ## Setup, controls and playing with friends
