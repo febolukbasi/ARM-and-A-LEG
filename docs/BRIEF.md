@@ -2,8 +2,22 @@
 
 Status: NOT STARTED. Saved for later at the owner's request. Do not build until they say to start.
 
-- Reference image: `reference/faces-01.webp`. More visuals are coming from the owner. Match the general look with some variation, not a copy, and not its flaws.
+- Reference image: `reference/faces-01.webp`. No more visuals are coming, so base the look on this one. Match the general style, but change this character too; don't copy him or the image's flaws.
+- Start screen title: see "Added later" below and `reference/title-sketch.png`.
 - The brief below is the owner's original text, unedited.
+
+## Added later: start screen title
+
+Owner's request:
+- The title text reads "ARM & A LEG", laid out like the rough sketch (`reference/title-sketch.png`). The misplaced look is intentional.
+- Add gory details. For example, the L could be a literal severed leg. More ideas in that spirit are welcome.
+
+Layout in the sketch:
+- "ARM" is large, top left, with uneven letters.
+- "&" is smaller, below ARM, roughly under the R.
+- "a" is small and lowercase, right of the "&" and slightly lower, above the L.
+- "LEG" is large, bottom right, so the title steps down diagonally.
+- Strokes are wobbly and hand-drawn, with mismatched heights and gaps.
 
 ---
 
