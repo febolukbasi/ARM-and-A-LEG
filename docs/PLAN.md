@@ -1,0 +1,126 @@
+# Build plan
+
+Status: PLANNING ONLY. Build nothing until the owner says "start".
+`BRIEF.md` is the authority. Ideas marked NEW are suggestions the owner can veto.
+Technical choices are proposals, not yet tested.
+
+## Starting a session cheaply
+1. Read this file and the README progress section. Read only the BRIEF sections the current milestone needs.
+2. Do the next unticked milestone, one at a time. Test, commit, push, tick it here.
+3. Before usage runs out, write "next step" at the bottom of this file.
+
+## Timeline
+Hours are rough agent working time, not calendar time. Usage limits will spread them out.
+
+| # | Milestone | Done when | Hours |
+|---|---|---|---|
+| [ ] M0 | Godot install, project, test runner, .gitignore, art guide, SPOILERS.md | Empty project runs and tests pass headless | 0.5 |
+| [ ] M1 | Body system: parts, sockets, ownership, 6 parts | Any part can be removed or attached anywhere; tests pass for every missing-part combination | 1 |
+| [ ] M2 | Flesh Poker with 2 networked players | Two instances finish a match, bet parts, survive a disconnect | 1 |
+| [ ] M3 | Three good-looking characters: changed reference man, Raw Barry, Two-Finger Tony | Checked front, side, back, in bright and dark light; owner approves | 1.5 |
+| [ ] M4 | Title screen, wake-up, one street, casino, apartment | Playable from title to first bet | 1.5 |
+| [ ] M5 | Rest of slice: car, tea, NPCs, 3 quests, raid, theft, trial, mirror surgery, shotgun, Skin Laundry, Fever Night | Whole slice works solo and co-op | 3-4 |
+| [ ] M6 | Windows export; owner playtest | Owner confirms FPS and feel | 0.5 |
+| [ ] M7 | Parts to 50+, people to 43+ | Data only, almost no new code | 3 |
+| [ ] M8 | City districts, day/night, weather, animals | Streaming works at target FPS | 4 |
+| [ ] M9 | Remaining gambling games | Displayed odds match simulated odds | 3 |
+| [ ] M10 | 30+ quests, jobs, city events | No dead ends in automated runs | 4 |
+| [ ] M11 | Collectors, police, court with 10+ cases | Every case can be finished with any body | 3 |
+| [ ] M12 | Main story, final opponent, 6+ endings | Every ending reachable in tests | 2 |
+| [ ] M13 | Side modes, settings, controller, polish | Full regression, solo and co-op | 3 |
+
+Owner checkpoints: after M2 (is it fun?), M3 (does it look right?), M6 (does it run well?).
+Do not mass-produce characters before M3 is approved.
+
+## Architecture
+- **PartDef** (Resource): id, slot, stats, abilities, drawbacks, voice lines, mesh, material.
+- **PartInstance** (saved data): unique id, def id, original owner, current holder, condition, memories, grudges.
+- **Body**: sockets holding PartInstance ids. Any part fits any socket; a mismatch applies a penalty table, not special code.
+- **Capabilities**: gameplay asks `body.can("two_hands")`, never "has left hand?". This stops missing-part bugs from multiplying.
+- **PartLedger** (host only): each part has exactly one holder. Every move is a transaction, so parts cannot be duplicated or lost.
+- **Effects**: small reusable blocks (stat change, trigger, spawn, say) combined in data to make new parts.
+- **GameTable**: shared base for gambling: bets, turns, cheats, tells, disconnects. Each game adds only its rules.
+- **Rules without visuals**: betting, trials and quests run headless, so thousands of games can be simulated quickly.
+- **Events and memory**: one event log feeds NPC gossip, evidence, eye replays and quest triggers.
+- **NetTransport**: interface with ENet first; Steam or a relay can replace it later.
+
+## Performance (target: 60 FPS, 1080p, mid-range PC)
+- NPCs in three tiers: full body and AI nearby, simple animation mid-range, data only when far away. Set hard caps.
+- Physics only on active loose parts; they sleep, then become static props. Pool and cap them.
+- Blood as pooled decals with a maximum count and fade-out. Slipperiness uses a coarse grid, not decals.
+- Shared skin shader with per-person parameters, so variety does not need unique textures.
+- MultiMesh for repeated props, visibility ranges for LOD, occlusion culling, interiors loaded on entry.
+- Baked or static lighting where possible; few shadow-casting lights; volumetric fog tied to the graphics preset.
+- Warm up shaders during loading to avoid stutter.
+- Sync part ids and states over the network, not meshes. Loose gore is cosmetic and local unless it matters.
+- Measure at every milestone. Software rendering here cannot prove real FPS; the owner's PC must.
+
+## Saving usage
+- Content goes in compact data files, written in batches after the system works.
+- One validator checks all data for missing fields, bad references and unreachable quests.
+- One command runs all tests and prints failures only.
+- Render one contact sheet of characters instead of many separate screenshots.
+- Finish and prove one example of each system before making more.
+
+## Title screen (NEW details on top of the owner's sketch)
+- A: two forearms leaning together, a stitched finger as the crossbar.
+- R: bent arm with exposed elbow bone. M: four fingers, one twitching.
+- &: a knotted intestine, still slowly moving. a: a curled ear.
+- L: severed leg, foot as the base, sock still on. E: ribs on a spine. G: a jaw biting its own tail.
+- Letters drip and shift. Leave the menu idle and the leg hops off; the title reads "ARM & A EG" until it returns, wearing a different shoe.
+- Menu cursor is a detached hand that points, and gets annoyed if you hover too long.
+
+## Character direction
+- Changed reference man: keep the heavy brow, deadpan stare and crooked nose. Change jaw, head shape, hairline, age, build and clothes; one ear sits lower and is clearly not his.
+- Build faces from separate shape controls (skull, brow, nose, jaw, eyes, sag), with a check that rejects faces too similar to existing ones.
+
+## NEW ideas
+Parts
+- Hiccuping diaphragm: launches you slightly at random, can be timed into a double jump.
+- Accountant's thumb: shows exact odds, but audits you aloud.
+- Widow's ring finger: charms strangers, drags you to one grave each Sunday.
+- Second-hand stomach: only accepts its previous owner's favourite food.
+- Referee's lungs: a whistle stops any fight for three seconds, including yours.
+
+People
+- Nine-to-Five Neil: rents his body out by day and only meets it at weekends.
+- Aunt Receipt: keeps proof of purchase for every part she has and demands refunds.
+- The Understudy: practises being you, in case.
+
+Places
+- Returns Desk: queues of people returning parts "worn once".
+- Lost property bar: every drink is served by whichever arms turned up.
+
+Gambling
+- Organ Jenga: remove pieces from a patient who is telling you about his holiday.
+- Pass the Pulse: one heartbeat between everyone at the table; do not be holding it when it stops.
+
+Quests and events
+- Your landlord evicts your legs only. They find a nicer flat and invite you round.
+- A man reports himself stolen. The police find most of him in your fridge.
+- Daylight Saving: everyone must hand in one hour, or one knuckle.
+- Census Day: officials cannot agree how many people you are.
+
+Co-op
+- Shared nervous system: hit one player, the other feels it.
+- Joint custody of a car: each player owns specific controls and can bet them.
+
+Running jokes, each escalating at most three times: the band's missing member, the soup of the day, Gary.
+
+## Risks
+| Risk | Plan |
+|---|---|
+| Scope is enormous | Slice first; every milestone stays playable |
+| Characters look bad | Owner approval at M3; replaceable meshes |
+| Seams between mismatched parts | Standard socket rings, with stitches or cuffs hiding joins |
+| Multiplayer bugs | Host ledger, two-instance test from M2 onward |
+| Missing parts break quests | Capability checks; every quest has a route needing only a head |
+| Humour gets repetitive | Track used jokes by type in data |
+
+## Decisions for the owner later (none block M0-M6)
+- Online play: Steam or a relay service. Either may involve accounts or costs.
+- Which NEW ideas to drop.
+- PC specs, for performance targets.
+
+## Next step
+M0, when the owner says "start".
