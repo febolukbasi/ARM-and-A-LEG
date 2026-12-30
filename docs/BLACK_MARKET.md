@@ -97,6 +97,16 @@ Owner feedback: dropped "Leftovers" (fridge parts becoming a person) for breakin
 - Best early customer: pays far too much, comes back too often, and gets harder to deal with.
 - Choices: keep supplying him, sell him fakes (a sewn-on elbow, he is thrilled), cut him off, or help him stop.
 - Payoff: he has traded away so much that by law IT now owns more of Clive than Clive does. It hires a lawyer. Court case.
+- **Final scene, "52" (owner's idea):**
+  1. Someone finally asks how long it is. Clive, calmly: "Fifty-two centimetres."
+  2. Someone measures out 52 cm on a tape. The room looks at the tape. "No chance."
+  3. Clive offers proof to one person, behind a plain white hospital screen. Nothing is seen, not even a shadow.
+  4. Silence. The witness comes out changed, and simply confirms it.
+  5. The whole room loses its mind.
+  - NEW: the witness is Inspector Whole, who cannot lie. He says "Fifty-three", puts his hat back on and leaves.
+  - NEW: if you sold Clive the fake elbow, the witness adds: "It bends."
+  - NEW: before the reveal, players can bet on the result (The Long Bet). In co-op, one friend can be the witness: they get only a text description, and must convince the others.
+  - NEW: it can serve as the key evidence in his court case.
 
 ### The Face Swapper: crooked plastic surgeon
 - Owner: swaps faces and skin so people can dodge the police or start a new life after wronging the mafia.
