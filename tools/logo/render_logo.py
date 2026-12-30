@@ -1,134 +1,141 @@
-"""Title logo: chunky crooked letters, with the severed leg as the L. Transparent background.
-Layout follows docs/reference/title-sketch.png loosely, it is not traced.
-Usage: python render_logo.py FONT.ttf LEG.glb OUT.png WIDTH SAMPLES"""
+"""Title logo in Blender: upright balloon letters, with the long severed leg as the L.
+Usage: python render_logo.py stacked|line FONT.ttf LEG.glb OUT.png WIDTH SAMPLES [OUT.blend]
+Needs: pip install bpy numpy scipy scikit-image pillow"""
 import math
 import os
 import sys
+import numpy as np
+import scipy.sparse as sp
+from scipy.sparse.linalg import spsolve
+from scipy.ndimage import distance_transform_edt, gaussian_filter
+from skimage.measure import marching_cubes
+from PIL import Image, ImageDraw, ImageFont
 import bpy
 from mathutils import Vector
 
-font, leg, out = map(os.path.abspath, sys.argv[1:4])
-width, spp = int(sys.argv[4]), int(sys.argv[5])
+layout, font, leg, out = sys.argv[1], *map(os.path.abspath, sys.argv[2:5])
+width, spp = int(sys.argv[5]), int(sys.argv[6])
+RES = 190      # grid cells per capital height
+
+
+def balloon(ch):
+    """Inflates a flat glyph like a real membrane (Poisson equation). Capital height = 1."""
+    f = ImageFont.truetype(font, 600)
+    cap = f.getbbox("E")
+    scale = RES / (cap[3] - cap[1])
+    x0, y0, x1, y1 = f.getbbox(ch)
+    im = Image.new("L", (x1 - x0 + 160, y1 - y0 + 160))
+    ImageDraw.Draw(im).text((80 - x0, 80 - y0), ch, font=f, fill=255)
+    im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
+    g = gaussian_filter(np.asarray(im, float) / 255, 1.6)[::-1].T
+    inside = g > .5
+    n = inside.sum()
+    ids = -np.ones(g.shape, int)
+    ids[inside] = np.arange(n)
+    ii, jj = np.nonzero(inside)
+    A = sp.diags([np.full(n, 4.0)], [0]).tolil()
+    A = A.tocsr()
+    for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        k = ids[ii + di, jj + dj]
+        ok = k >= 0
+        A = A - sp.csr_matrix((np.ones(ok.sum()), (np.nonzero(ok)[0], k[ok])), shape=(n, n))
+    u = np.zeros(g.shape)
+    u[inside] = spsolve(A.tocsc(), np.ones(n))
+    u = np.where(inside, u, -distance_transform_edt(~inside) * 6.0)
+    u = gaussian_filter(u, 1.0)
+    depth = int(np.sqrt(u.max() * 2.6)) + 4
+    y = np.arange(-depth, depth + 1)
+    field = y[None, :, None] ** 2 - 2.6 * u[:, None, :]
+    v, t, _, _ = marching_cubes(field.astype(np.float32), 0)
+    v = (v - [(g.shape[0] - 1) / 2, depth, 0]) / RES
+    v[:, 2] -= v[:, 2].min()
+    return v, t[:, ::-1]
+
+
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-import random
-random.seed(5)
-FONT = bpy.data.fonts.load(font)
 
 
-def material(name, color, rough, grime=None):
+def latex(name, color):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
-    nt = m.node_tree
-    p = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
-    p.inputs["Base Color"].default_value, p.inputs["Roughness"].default_value = (*color, 1), rough
-    if grime:                                   # worn, stained paint
-        co, tex, ramp, bump = [nt.nodes.new("ShaderNode" + k) for k in ("TexCoord", "TexNoise", "ValToRGB", "Bump")]
-        tex.inputs["Scale"].default_value, tex.inputs["Detail"].default_value, tex.inputs["Roughness"].default_value = 5, 9, .68
-        ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = .36, .56
-        ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (*grime, 1), (*color, 1)
-        bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = .5, .012
-        nt.links.new(co.outputs["Object"], tex.inputs["Vector"])
-        nt.links.new(tex.outputs[0], ramp.inputs[0])
-        nt.links.new(ramp.outputs[0], p.inputs["Base Color"])
-        nt.links.new(tex.outputs[0], bump.inputs["Height"])
-        nt.links.new(bump.outputs[0], p.inputs["Normal"])
+    p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    for k, v in {"Base Color": (*color, 1), "Roughness": .22, "Coat Weight": 1.0, "Coat Roughness": .03,
+                 "Subsurface Weight": .35, "Subsurface Scale": .12}.items():
+        p.inputs[k].default_value = v
     return m
 
 
-PAINT = material("paint", (.80, .70, .50), .5, (.27, .16, .08))
-SIDE = material("side", (.17, .012, .012), .45)
-BLOOD = material("drip", (.20, .002, .004), .07)
+PINK = latex("latex", (.86, .17, .22))
+# character, centre x, bottom z, size
+if layout == "stacked":
+    text = [("A", -1.46, .55, 1.0), ("R", -.46, .55, 1.0), ("M", .70, .55, 1.0), ("&", -1.20, -.42, .72), ("a", -.33, -.42, .72),
+            ("E", 1.20, -1.60, 1.0), ("G", 2.10, -1.60, 1.0)]
+    foot, size, frame, aspect, mid = (.32, -1.60), 1.78, 4.75, .72, (.33, .0)
+else:
+    text = [("A", -3.60, 0, 1.0), ("R", -2.60, 0, 1.0), ("M", -1.46, 0, 1.0), ("&", -.28, 0, .85), ("a", .60, 0, .85),
+            ("E", 2.36, 0, 1.0), ("G", 3.32, 0, 1.0)]
+    foot, size, frame, aspect, mid = (1.46, 0), 1.62, 8.4, .25, (-.12, .78)
 
-
-def drip(x, z, length, r):
-    c = bpy.data.curves.new("drip", "CURVE")
-    c.dimensions, c.bevel_depth, c.bevel_resolution, c.use_fill_caps = "3D", r, 6, True
-    s = c.splines.new("NURBS")
-    pts = [(-.10, .1), (-.07, 1.1), (.0, 1.7), (.14, 1.05), (.35, .62), (.7, .5), (.88, .8), (.96, 1.15), (1.0, .95), (1.035, .15)]
-    s.points.add(len(pts) - 1)
-    for q, (t, w) in zip(s.points, pts):
-        q.co, q.radius = (x, -.115, z + .03 - (length + .03) * t, 1), w
-    s.use_endpoint_u, s.order_u = True, 4
-    c.materials.append(BLOOD)
-    sc.collection.objects.link(bpy.data.objects.new("drip", c))
-
-
-# text, centre x, centre z, size, tilt, where drips hang (fraction of width)
-for ch, x, z, size, tilt, drips in [
-    ("A", -1.30, .74, 1.02, 7, [.12, .84]), ("R", -.62, .66, .84, -5, [.80]), ("M", .16, .74, 1.00, 4, [.12, .20, .86]),
-    ("&", -.62, -.10, .66, -9, [.45]), ("a", .42, -.17, .58, 10, []),
-    ("E", .86, -.84, .88, -4, [.22, .70]), ("G", 1.50, -.76, .94, 6, [.40, .52])]:
-    c = bpy.data.curves.new(ch, "FONT")
-    c.body, c.font, c.size, c.extrude, c.bevel_depth, c.bevel_resolution = ch, FONT, size, .10, .005, 3
-    c.materials.append(PAINT)
-    o = bpy.data.objects.new(ch, c)
+for ch, x, z, s in text:
+    v, t = balloon(ch)
+    me = bpy.data.meshes.new(ch)
+    me.from_pydata((v * s).tolist(), [], t.tolist())
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.materials.append(PINK)
+    o = bpy.data.objects.new("letter_" + ch, me)
+    o.location = (x, 0, z)
     sc.collection.objects.link(o)
-    bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
-    bpy.data.objects.remove(o)
-    me.materials.append(SIDE)
-    for f in me.polygons:
-        f.material_index = 0 if f.normal.z > .5 else 1
-    xs, ys = [v.co.x for v in me.vertices], [v.co.y for v in me.vertices]
-    cx, cy = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-    for v in me.vertices:
-        v.co.x, v.co.y = v.co.x - cx, v.co.y - cy
-    o = bpy.data.objects.new(ch, me)
-    o.location, o.rotation_euler = (x, 0, z), (math.radians(90), math.radians(-tilt), 0)
-    sc.collection.objects.link(o)
-    bpy.context.view_layer.update()
-    pts = [o.matrix_world @ v.co for v in me.vertices]
-    x0, x1 = min(p.x for p in pts), max(p.x for p in pts)
-    for d in drips:
-        dx = x0 + (x1 - x0) * d
-        near = [p.z for p in pts if abs(p.x - dx) < .06]
-        if near:
-            drip(dx, min(near) + .02, random.uniform(.10, .26), random.uniform(.013, .020))
-before = set(sc.objects)
+    print(ch, "width", round(float(np.ptp(v[:, 0]) * s), 2), "depth", round(float(np.ptp(v[:, 1]) * s), 2))
+
+old = set(sc.objects)
 bpy.ops.import_scene.gltf(filepath=leg)
-new = [o for o in sc.objects if o not in before]
-piv = bpy.data.objects.new("leg", None)
+piv = bpy.data.objects.new("leg_L", None)
 sc.collection.objects.link(piv)
-for o in new:
+for o in [o for o in sc.objects if o not in old and o is not piv]:
     if o.parent is None:
         o.parent = piv
-piv.scale = (1.45,) * 3
-piv.location = (.20, 0, -1.22)
-piv.rotation_euler = (0, math.radians(-2), math.radians(-14))
-for o in [o for o in new if o.type == "MESH"]:
+    if o.type != "MESH":
+        continue
     o.data.polygons.foreach_set("use_smooth", [True] * len(o.data.polygons))
-    m = o.data.materials[0]
-    nt = m.node_tree
+    nt = o.data.materials[0].node_tree
     b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
     if not b.inputs["Base Color"].is_linked:
         n = nt.nodes.new("ShaderNodeVertexColor")
         n.layer_name = o.data.color_attributes[0].name
         nt.links.new(n.outputs[0], b.inputs["Base Color"])
-    if "skin" in m.name or "toe" in m.name:            # pores
-        tex, bump = nt.nodes.new("ShaderNodeTexNoise"), nt.nodes.new("ShaderNodeBump")
-        co = nt.nodes.new("ShaderNodeTexCoord")
-        tex.inputs["Scale"].default_value, tex.inputs["Detail"].default_value = 170, 4
-        bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = .35, .002
-        nt.links.new(co.outputs["Object"], tex.inputs["Vector"])
-        nt.links.new(tex.outputs[0], bump.inputs["Height"])
-        nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
-def area(loc, power, color, size):
-    l = bpy.data.lights.new("l", "AREA"); l.energy, l.color, l.size = power, color, size
-    o = bpy.data.objects.new("l", l); o.location = loc
+piv.location, piv.scale = (foot[0], 0, foot[1]), (size,) * 3
+piv.rotation_euler.z = math.radians(-16)
+
+
+def area(loc, power, color, sz):
+    l = bpy.data.lights.new("l", "AREA")
+    l.energy, l.color, l.size = power, color, sz
+    o = bpy.data.objects.new("light", l)
+    o.location = (loc[0] + mid[0], loc[1], loc[2] + mid[1])
     o.rotation_euler = (-Vector(loc)).to_track_quat("-Z", "Y").to_euler()
     sc.collection.objects.link(o)
-area((-2.6, -3.2, 3.0), 260, (1, .84, .66), 1.0)
-area((3.2, -2.4, .2), 70, (.55, .72, 1), 1.4)
-area((.5, 2.6, 2.6), 260, (1, .50, .22), 1.6)
-cam = bpy.data.objects.new("c", bpy.data.cameras.new("c"))
-cam.data.type, cam.data.ortho_scale = "ORTHO", 3.75
-cam.location, cam.rotation_euler = (.05, -6, -.06), (math.radians(90), 0, 0)
-sc.collection.objects.link(cam); sc.camera = cam
-wd = bpy.data.worlds.new("w"); sc.world = wd; wd.use_nodes = True
-bg = next(n for n in wd.node_tree.nodes if n.type == "BACKGROUND"); bg.inputs[0].default_value = (.10, .11, .13, 1)
-sc.render.engine = "CYCLES"; sc.cycles.samples = spp; sc.cycles.use_denoising = True
+
+
+k = frame / 4.75
+area((-2.8 * k, -4 * k, 3.6 * k), 420 * k * k, (1, .93, .85), 1.5 * k)
+area((3.4 * k, -3.2 * k, .4), 110 * k * k, (.62, .76, 1), 1.8 * k)
+area((.4, 3 * k, 3 * k), 320 * k * k, (1, .62, .40), 2.0 * k)
+cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+cam.data.type, cam.data.ortho_scale = "ORTHO", frame
+cam.location, cam.rotation_euler = (mid[0], -9, mid[1]), (math.radians(90), 0, 0)
+sc.collection.objects.link(cam)
+sc.camera = cam
+wd = bpy.data.worlds.new("w")
+sc.world = wd
+wd.use_nodes = True
+next(n for n in wd.node_tree.nodes if n.type == "BACKGROUND").inputs[0].default_value = (.16, .17, .20, 1)
+sc.render.engine = "CYCLES"
+sc.cycles.samples, sc.cycles.use_denoising = spp, True
 sc.render.film_transparent = True
-sc.render.resolution_x, sc.render.resolution_y = width, int(width * .70)
+sc.render.resolution_x, sc.render.resolution_y = width, int(width * aspect)
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)
+if len(sys.argv) > 7:
+    sc.render.filepath = "//title_logo.png"
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(sys.argv[7]), compress=True)

@@ -9,8 +9,8 @@ Status: NOT STARTED. Saved for later at the owner's request. Do not build until 
 ## Added later: start screen title
 
 Owner's request:
-- The title text reads "ARM & A LEG", laid out like the rough sketch (`reference/title-sketch.png`). The misplaced look is intentional.
-- Only the L is a body part: a literal severed leg. Other letters are normal lettering, with a proper M. Small gory touches are fine.
+- The title text reads "ARM & A LEG", laid out like the rough sketch (`reference/title-sketch.png`). Letters are straight, not tilted (latest decision).
+- Only the L is a body part: a literal severed leg. Other letters are upright, bubbly balloon letters with no blood (latest decision).
 - Follow the placement in the sketch, but do not trace it.
 
 Layout in the sketch:

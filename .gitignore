@@ -17,3 +17,6 @@ export_credentials.cfg
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Large, rebuilt by tools/logo/render_logo.py
+assets/ui/*.blend
