@@ -19,4 +19,4 @@ To be written once there is something to run.
 
 ## Progress
 - [x] Brief, plan, .gitignore
-- [ ] M0: Godot project and test runner (next)
+- [ ] M0: Godot project and test runner (next), then the three characters

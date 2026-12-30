@@ -14,6 +14,12 @@ Hours are rough agent working time, not calendar time. Usage limits will spread 
 
 Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). Total: about 41 hours, realistically 35-50.
 
+**Build order chosen by the owner (overrides the table's numbering):**
+1. **Characters first:** M0, then M3: three characters with looks AND animation (idle, walk, talk, one injured walk each). Stop for owner approval.
+2. **Prototype:** M1 and M2, using those characters.
+3. **World, vibe and feel:** M4, plus a first pass of M8: lighting, fog, rain, sound, streets, a few enterable buildings. Stop for owner approval.
+4. **Nitty-gritty:** everything else: M5a onwards, in table order.
+
 | # | Milestone | Done when | Hours |
 |---|---|---|---|
 | [ ] M0 | Godot install, project, test runner, art guide, SPOILERS.md, import the leg models and logo | Empty project runs, tests pass headless | 0.5 |
@@ -38,7 +44,7 @@ Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). Total: about 
 
 Content rule for everything: 16+, funnier than gory, grounded in Marrow's logic (BM 11).
 
-Owner checkpoints: after M2 (is it fun?), M3 (does it look right?), M6 (does it run well?).
+Owner checkpoints: after M3 (do they look and move right?), M2 (is it fun?), the world pass (is the vibe right?), M6 (does it run well?).
 Do not mass-produce characters before M3 is approved.
 
 ## Architecture
@@ -135,4 +141,4 @@ Running jokes, each escalating at most three times: the band's missing member, t
 - PC specs, for performance targets.
 
 ## Next step
-M0, when the owner says "start".
+When the owner says "start": M0, then the three characters with animation (M3).
