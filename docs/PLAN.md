@@ -63,8 +63,8 @@ Do not mass-produce characters before M3 is approved.
 - Finish and prove one example of each system before making more.
 
 ## Title screen (owner's decision)
-- Glossy pink balloon letters, upright, not tilted. ONLY the L is a body part: the long leg (`leg_full`), barefoot. Blood only on the leg.
-- Stepped layout from the sketch: `assets/ui/title_logo.png`. One-line version: `title_logo_line.png`. Owner to pick.
+- Glossy PURPLE balloon letters (owner likes purple), upright, not tilted. ONLY the L is a body part: the long leg (`leg_full`), with the sock on. Blood only on the leg.
+- Layout chosen: stepped, like the sketch (`assets/ui/title_logo.png`). It can sit left or right on the start screen, with the menu in the free space.
 - The .blend is not in git (47 MB); `tools/logo/render_logo.py` rebuilds it.
 - NEW: leave the menu idle and the leg hops off, then returns wearing a different shoe.
 - NEW: the menu cursor is a detached hand that points, and gets annoyed if you hover too long.

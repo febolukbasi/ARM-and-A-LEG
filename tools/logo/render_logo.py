@@ -20,15 +20,16 @@ RES = 190      # grid cells per capital height
 
 def balloon(ch):
     """Inflates a flat glyph like a real membrane (Poisson equation). Capital height = 1."""
-    f = ImageFont.truetype(font, 600)
+    f = ImageFont.truetype(font, 1000)
     cap = f.getbbox("E")
-    scale = RES / (cap[3] - cap[1])
+    f = ImageFont.truetype(font, 1000 * RES * 4 / (cap[3] - cap[1]))
     x0, y0, x1, y1 = f.getbbox(ch)
-    im = Image.new("L", (x1 - x0 + 160, y1 - y0 + 160))
+    im = Image.new("L", (int(x1 - x0) + 160, int(y1 - y0) + 160))
     ImageDraw.Draw(im).text((80 - x0, 80 - y0), ch, font=f, fill=255)
-    im = im.resize((int(im.width * scale), int(im.height * scale)), Image.LANCZOS)
-    g = gaussian_filter(np.asarray(im, float) / 255, 1.6)[::-1].T
-    inside = g > .5
+    big = gaussian_filter(np.asarray(im, float) / 255, 7)[::-1].T > .5
+    dist = gaussian_filter((distance_transform_edt(big) - distance_transform_edt(~big)) / 4, 5)[::4, ::4]
+    g = big[::4, ::4]
+    inside = g
     n = inside.sum()
     ids = -np.ones(g.shape, int)
     ids[inside] = np.arange(n)
@@ -41,8 +42,12 @@ def balloon(ch):
         A = A - sp.csr_matrix((np.ones(ok.sum()), (np.nonzero(ok)[0], k[ok])), shape=(n, n))
     u = np.zeros(g.shape)
     u[inside] = spsolve(A.tocsc(), np.ones(n))
-    u = np.where(inside, u, -distance_transform_edt(~inside) * 6.0)
-    u = gaussian_filter(u, 1.0)
+    # Near the outline use the smooth distance, so the edge does not follow the grid steps.
+    edt, near = distance_transform_edt(inside), distance_transform_edt(~(inside & (dist > 3)), return_indices=True)[1]
+    ratio = gaussian_filter((u / np.maximum(edt, .5))[tuple(near)], 5)
+    w = np.clip((dist - 3) / 9, 0, 1)
+    w = w * w * (3 - 2 * w)
+    u = gaussian_filter(w * u + (1 - w) * ratio * dist, 1.0)
     depth = int(np.sqrt(u.max() * 2.6)) + 4
     y = np.arange(-depth, depth + 1)
     field = y[None, :, None] ** 2 - 2.6 * u[:, None, :]
@@ -66,7 +71,7 @@ def latex(name, color):
     return m
 
 
-PINK = latex("latex", (.86, .17, .22))
+PURPLE = latex("latex", (.23, .045, .62))
 # character, centre x, bottom z, size
 if layout == "stacked":
     text = [("A", -1.46, .55, 1.0), ("R", -.46, .55, 1.0), ("M", .70, .55, 1.0), ("&", -1.20, -.42, .72), ("a", -.33, -.42, .72),
@@ -82,7 +87,7 @@ for ch, x, z, s in text:
     me = bpy.data.meshes.new(ch)
     me.from_pydata((v * s).tolist(), [], t.tolist())
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
-    me.materials.append(PINK)
+    me.materials.append(PURPLE)
     o = bpy.data.objects.new("letter_" + ch, me)
     o.location = (x, 0, z)
     sc.collection.objects.link(o)

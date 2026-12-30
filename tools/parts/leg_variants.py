@@ -34,32 +34,11 @@ def shin(p):
     return smin(d, cone(p, (.018, 0, .16), (.030, 0, .47), .020, .026), .02)
 
 
-BIG = ((.128, -.024, .032), (.216, -.033, .023), .0160)
-TOES = [((.128, -.002, .031), (.208, -.003, .0165), .0112), ((.126, .015, .029), (.200, .0205, .0160), .0108),
-        ((.121, .031, .027), (.187, .0425, .0155), .0103), ((.113, .045, .025), (.168, .0620, .0150), .0098)]
-
-
-def bare_foot(p):
-    d = cone(p, (-.030, 0, .034), (-.012, 0, .085), .033, .029)
-    d = smin(d, cone(p, (.005, 0, .075), (.098, .000, .040), .037, .027, .82), .035)
-    d = smin(d, cone(p, (-.020, 0, .028), (.112, .008, .026), .027, .025, .52), .025)
-    for y in (-.031, .031):
-        d = smin(d, cone(p, (.002, y, .092), (.004, y, .094), .011, .011), .014)
-    toes = smin(cone(p, BIG[0], BIG[1], .016, .0135), cone(p, (.200, -.031, .024), BIG[1], .0145, BIG[2]), .006)
-    for a, b, r in TOES:
-        t = cone(p, a, b, r * .95, r * .84)
-        toes = smin(toes, smin(t, cone(p, np.array(b) - [.007, 0, -.001], b, r, r), .004), .0012)
-    d = smin(d, toes, .007)
-    for a, b, r in [BIG] + TOES[:3]:                      # tendons
-        d = smin(d, cone(p, (.045, a[1] * .4, .080), np.array(a) + [.002, 0, .016], .003, .003), .008)
-    return d + noise(p, 38) * .0010
-
-
 layers = {}
 if kind == "full":
     L.CUT, L.SEAM = .885, .665
     L.LOWER, L.UPPER = [.76, .50, .38], [.50, .31, .21]
-    L.HAIR = (.13, .84, 440, .45)
+    L.HAIR = (.20, .84, 420, .45)
     L.BONES = [((-.012, .0), .0215, .985, .012)]
     L.DRIPS = [(a, w * 1.35, L.CUT - (.465 - e) * 1.35) for a, w, e in L.DRIPS]
 
@@ -69,13 +48,16 @@ if kind == "full":
         d = smin(d, cone(p, (-.006, 0, .60), (-.012, 0, .95), .059, .097), .04)
         d = smin(d, cone(p, (.030, .018, .62), (.040, .010, .78), .034, .046), .04)     # thigh muscle
         d = smin(d, cone(p, (.036, 0, .500), (.034, 0, .528), .0265, .0255), .012)      # kneecap
-        d = np.where(p[..., 2] < .28, smin(d, bare_foot(p), .03), d + seam_bump(p))
+        foot = base_flesh(np.minimum(p, [9, 9, .30]))
+        d = np.where(p[..., 2] < .28, foot, d + seam_bump(p))
         return d - .0022 * np.exp(-((p[..., 2] - .478) / .004) ** 2) * (p[..., 0] > 0) * -1
     L.flesh = flesh
     top = L.CUT
     lo, hi = (-.125, -.115), (.115, .115)
-    layers["skin"] = (build(L.skin, (*lo, -.02), (.25, hi[1], top + .03), .0020, 64000), L.col_skin, .46)
-    layers["nail"] = nails([BIG] + TOES, [.80, .66, .42])
+    layers["skin"] = (build(L.skin, (*lo, .13), (*hi, top + .03), .0021, 34000), L.col_skin, .48)
+    layers["toe"] = (build(lambda p, f: np.maximum(L.big_toe(p), .165 - p[..., 0]), (.16, -.05, 0), (.25, .0, .055), .0012, 3000), L.col_skin, .45)
+    layers["sock"] = (build(L.sock, (-.085, -.075, -.02), (.25, .075, .21), .0015, 26000), L.col_sock, .95)
+    layers["nail"] = (build(L.nail, (.21, -.04, .028), (.245, -.01, .048), .0007, 800), flat([.80, .66, .42]), .30)
 
     def plaster(p, f):                                   # a hopeless sticking plaster on the knee
         q = p - np.array([.03, -.030, .515])
