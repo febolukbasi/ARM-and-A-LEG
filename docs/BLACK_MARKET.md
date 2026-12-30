@@ -73,12 +73,18 @@ Recommendation: a medium side story of six chapters, playable solo or co-op, tha
 - Endings: a respected restaurant, an underground empire, an honest vegetable stall (hated by all), or you are the special.
 
 ## 9. More crazy ideas (NEW)
-- **Leftovers**: unsold parts in your fridge form a committee, then a person. He pays rent on time.
 - **Loyalty card**: buy nine toes, get the foot free.
 - **Food fight**: thrown parts can attach to whoever they hit.
 - **Tasting menu**: guess whose part it is, for money. The owner is hiding in the room.
 - **Health inspector**: checks that everything is human. Finding chicken is a scandal.
 - **Quilt**: sew scraps into a full person, dress him, send him to work your job for you. He gets promoted over you.
+- **Try Before You Buy**: customers wear a part for a day. You must get it back from someone who has grown attached to it, literally. Late returns pay a fee, in fingers.
+- **The Alibi Arm**: criminals rent your arm while they work, so the fingerprints are yours. Great money, until three crimes happen at once and you were apparently at all of them.
+- **Open Casket**: smuggle parts across the city inside a fake funeral. Strangers join the procession, cry, and ask to say a few words. You must give a speech about a box of knees.
+- **Second Opinion**: pose as a doctor and convince a healthy man that his leg is "out of date". If he asks another doctor, that is your co-op friend in a different hat.
+- **Employee of the Month**: win it by stealing so neatly that the stock count looks better than before. The prize is a framed photo, which the police use later.
+
+Owner feedback: dropped "Leftovers" (fridge parts becoming a person) for breaking the realism. Keep ideas grounded: people, schemes and consequences that follow Marrow's rules, not magic.
 
 ## Order of work
 - First slice: sewing, one job with smuggling, frying, one dark market stall, three seamless buildings, "Break a Leg".
