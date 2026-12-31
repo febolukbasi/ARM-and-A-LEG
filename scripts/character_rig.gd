@@ -22,6 +22,12 @@ var speed := 0.0
 var hurt_l := 0.0
 var hurt_r := 0.0
 var sitting := false
+## Hip height while sitting.
+var seat := 0.62
+## Holding cards up in front, one hand at a time.
+var hold_l := false
+var hold_r := false
+var _tell := 0.0
 var gait: Dictionary = GAIT.duplicate()
 var face: FaceRig
 var hips: Node3D
@@ -133,6 +139,13 @@ func look_at_node(target: Node3D) -> void:
 		face.look_target = target
 
 
+## A nervous habit that shows for a moment.
+func tell() -> void:
+	_tell = 1.3
+	if face != null:
+		face._blink = 0.0
+
+
 func say(line: String) -> void:
 	if face != null:
 		face.say(line)
@@ -144,6 +157,7 @@ func _process(delta: float) -> void:
 
 func animate(delta: float) -> void:
 	_time += delta
+	_tell = maxf(0.0, _tell - delta)
 	var legs := int(has_part(&"leg_l")) + int(has_part(&"leg_r"))
 	var moving := clampf(speed / 1.3, 0.0, 1.6)
 	var pace: float = gait["pace"]
@@ -201,6 +215,11 @@ func _pose_arms(moving: float, legs: int, ease_in: float) -> void:
 		if sitting and _gesture < 0.3:
 			goal_s = Vector3(-0.75, 0.0, 0.10)
 			goal_e = Vector3(-0.95, -0.25, 0.0)
+		if (hold_l if i == 0 else hold_r):
+			goal_s = Vector3(-0.62 + 0.02 * sin(_time * 1.1), -0.10, 0.06)
+			goal_e = Vector3(-1.42, -0.62, 0.0)
+		if _tell > 0.0 and i == 1:                                          # a quick nervous tap
+			goal_e.x -= 0.16 * maxf(0.0, sin(_tell * 26.0))
 		shoulder.rotation = shoulder.rotation.lerp(goal_s, ease_in)
 		elbow.rotation = elbow.rotation.lerp(goal_e, ease_in)
 		wrist.rotation = wrist.rotation.lerp(Vector3(-0.05 + _gesture * 0.25 * sin(_time * 5.0 + i), 0.0, _gesture * 0.2 * sin(_time * 3.7 + i)), ease_in)
@@ -246,6 +265,8 @@ func _reach(side: String) -> float:
 
 func _find_ground(ease_in: float, legs: int, moving: float) -> void:
 	if sitting:
+		hips.position.y = seat
+		_drop = seat
 		return
 	var l := _reach("l")
 	var r := _reach("r")
@@ -280,6 +301,16 @@ func _put(kind: String, piece: String, at: Node3D) -> Node3D:
 	var n := _piece(kind, piece)
 	at.add_child(n)
 	return n
+
+
+## Puts any model at all where a part should be. It looks as wrong as it is.
+func attach_prop(socket: StringName, prop: Node3D) -> void:
+	_clear(socket)
+	var side := String(socket).right(1)
+	var where := {"arm": "shoulder_", "leg": "hip_", "han": "wrist_", "foo": "ankle_"}
+	var at: Node3D = neck if socket == &"head" else _joints[StringName(where[String(socket).left(3)] + side)]
+	at.add_child(prop)
+	_filled[socket] = [prop] as Array[Node3D]
 
 
 func _clear(socket: StringName) -> void:

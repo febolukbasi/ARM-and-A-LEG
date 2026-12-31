@@ -23,9 +23,9 @@ Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). The hours bel
 | # | Milestone | Done when | Hours |
 |---|---|---|---|
 | [x] M0 | Godot install, project, test runner, art guide, SPOILERS.md, import the leg models and logo | Empty project runs, tests pass headless | 0.5 |
-| [ ] M1 | Body system, 6 parts, sewing (BM 1) | Any part can be removed, attached or sewn anywhere; all missing-part combinations pass | 1.5 |
-| [ ] M2 | Flesh Poker with 2 networked players | Two instances finish a match, bet parts, survive a disconnect | 1 |
-| [ ] M3 | Three good-looking characters: changed reference man, Raw Barry, Two-Finger Tony | Checked from all sides in bright and dark light; owner approves | 1.5 |
+| [x] M1 | Body system, 6 parts, sewing (BM 1) | Any part can be removed, attached or sewn anywhere; all missing-part combinations pass | 1.5 |
+| [x] M2 | Flesh Poker with 2 networked players | Two instances finish a match, bet parts, survive a disconnect | 1 |
+| [x] M3 | Three good-looking characters: changed reference man, Raw Barry, Two-Finger Tony | Checked from all sides in bright and dark light; owner approves | 1.5 |
 | [ ] M4 | Title screen with logo, wake-up, one street, casino, apartment, seamless interiors (BM 6) | Playable from title to first bet, no teleports | 2 |
 | [ ] M5a | Slice, part 1: car, tea, NPCs, 3 quests, raid, theft | Works solo and co-op | 2 |
 | [ ] M5b | Slice, part 2: trial, mirror surgery, shotgun, Skin Laundry, Fever Night | Works solo and co-op | 2 |
@@ -157,5 +157,5 @@ The owner gave full permission to make executive decisions and said to continue 
 Everyone in Marrow is a crooked **human**. No fantasy or monster features: no cat eyes, elf ears, fangs, forked tongues, undead or green skin, no impossible organ colours. The weirdness comes from what people do with body parts. Unusual but real is fine (six fingers, one slightly pointy ear, gold teeth).
 
 ## Next step
-M3: three full characters with looks and animation (idle, walk, talk, one injured walk each): changed reference man, Raw Barry, Two-Finger Tony. Use the animated heads, `hand_tony` and the light parts. Stop for owner approval.
+M4: street, casino, apartment and the wake-up, all one place without loading. Then M5a. (M1-M3 work; the owner said not to stop at checkpoints.)
 Still open from M0: art guide and SPOILERS.md.

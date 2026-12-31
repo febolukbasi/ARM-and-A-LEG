@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="An Arm and a Leg"
-run/main_scene="res://scenes/face_viewer.tscn"
+run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [debug]
@@ -14,6 +14,7 @@ gdscript/warnings/untyped_declaration=1
 
 Link="*res://scripts/net/link.gd"
 World="*res://scripts/game/world.gd"
+Sounds="*res://scripts/game/sounds.gd"
 
 [display]
 

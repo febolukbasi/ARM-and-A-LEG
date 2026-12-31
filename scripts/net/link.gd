@@ -14,7 +14,7 @@ signal ended(reason: String)
 const PORT := 24500
 const VERSION := 1
 const MOST := 6
-const KINDS: Array[String] = ["poker", "ready", "sew", "unpick", "chat"]
+const KINDS: Array[String] = ["poker", "ready", "sew", "unpick", "look"]
 
 var me := "p1"
 var my_name := "Stranger"

@@ -182,6 +182,10 @@ func _lend(b: Body) -> void:
 
 func _on_person(person: String, kind: String, data: Dictionary) -> void:
 	match kind:
+		"look":                                                         # a screen has just opened and needs everything
+			World.send_everything(person)
+			share_table()
+			share_views()
 		"poker":
 			if game == null or between_hands():
 				return
