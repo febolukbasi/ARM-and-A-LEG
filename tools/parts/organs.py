@@ -12,7 +12,7 @@ def eye():
     pts = [(0, .0105, 0), (.003, .021, -.004), (-.002, .032, -.013), (.005, .041, -.017)]
     back = [[(R * .72 * np.cos(a), .0065, R * .72 * np.sin(a)), (R * .62 * np.cos(a), .014, R * .62 * np.sin(a)),
              (R * .9 * np.cos(a + .3), .021, R * .9 * np.sin(a + .3) - .002)] for a in (.6, 2.1, 3.7, 5.3)]
-    return {"eyeball": (mesh(ball, (-.014,) * 3, (.014,) * 3, .00036, 14000), eye_paint(R, (.30, .47, .42)), .04),
+    return {"eyeball": (mesh(ball, (-.014,) * 3, (.014,) * 3, .00036, 14000), eye_paint(R, OPT.get("iris", (.30, .47, .42))), .04),
             "nerve": (mesh(lambda p: path(p, pts, [.0024, .0020, .0021, .0012]) + N(p, 700) * .0005, (-.01, .006, -.025), (.012, .046, .008), .0005, 4000),
                       paint([.82, .52, .42], ([.55, .06, .06], 260, 1, .9, "blotch")), .2),
             "muscle": (mesh(lambda p: np.min([path(p, b, [.0026, .0021, .0008], squash=(1, 1, 1)) for b in back], axis=0) + N(p, 600) * .0007,
@@ -25,14 +25,15 @@ def eye_paint(R, iris, c0=(0, 0, 0)):
         rho, a = np.hypot(q[:, 0], q[:, 2]), np.arctan2(q[:, 2], q[:, 0])
         c = flat([.93, .90, .84])(v)
         back = np.clip((q[:, 1] + .010) / .016, 0, 1)
-        c = mix(c, [.72, .10, .09], np.exp(-(N(q, 330, 4) / .05) ** 2) * (.15 + back * .8))
+        c = mix(c, OPT.get("white", [.93, .90, .84]), np.ones(len(v)) * ("white" in OPT))
+        c = mix(c, [.72, .10, .09], np.exp(-(N(q, 330, 4) / .05) ** 2) * np.clip(.15 + back * .8 + OPT.get("bloodshot", 0), 0, 1))
         c = mix(c, [.85, .55, .45], back * .5)
         fr = q[:, 1] < 0
         ring = np.stack([np.cos(a) * 3, np.sin(a) * 3, rho * 90], -1)
         col = mix(flat(iris)(v), A(*iris) * .35, np.clip(N(ring, 2.6, 3) * 3, 0, 1) * .8)
         col = mix(col, [.62, .46, .20], np.clip((.0040 - rho) / .0012, 0, 1) * .7)
         col = mix(col, [.03, .05, .06], np.clip((rho - .0052) / .0008, 0, 1))
-        col = mix(col, [.004, .004, .005], np.clip((.0026 - rho) / .0002, 0, 1))
+        col = mix(col, [.004, .004, .005], np.clip((.0026 - rho) / .0002, 0, 1) * (0 if OPT.get("milky") else 1))
         return mix(c, [0, 0, 0], np.zeros(len(v))) * (1 - w(rho, fr)) + col * w(rho, fr)
 
     def w(rho, fr):
@@ -70,7 +71,8 @@ TOOTH = paint([.86, .78, .58], ([.48, .33, .14], 160, 2, .75, "blotch"))
 
 
 def teeth():
-    lowrow, uprow = teeth_row(.002, True, (9,), tilt=0), teeth_row(.036, False, (4,), tilt=.42)
+    lost = OPT.get("lost", ((9,), (4,)))
+    lowrow, uprow = teeth_row(.002, True, lost[0], tilt=0), teeth_row(.036, False, lost[1], tilt=.42)
     gum_l = [(*arch(a), -.004) for a in np.linspace(-1.55, 1.55, 11)]
     gum_u = [(*arch(a), .036 + .42 * -arch(a)[1] + .006) for a in np.linspace(-1.55, 1.55, 11)]
     def gums(p):
@@ -81,12 +83,13 @@ def teeth():
             d = smin(d, np.linalg.norm(p - (A(*c) - [0, 0, h[2] * (1 if c[2] < .02 else -1)]), axis=-1) - h[0] * 1.02, .002)
         return d
     lo, hi = (-.04, -.05, -.016), (.04, .02, .075)
-    gold = [r for r in uprow if r[0] == 8]
-    rest = lowrow + [r for r in uprow if r[0] != 8]
+    isgold = OPT.get("gold", (8,))
+    gold = [r for r in uprow if r[0] in isgold] + [r for r in lowrow if r[0] + 100 in isgold]
+    rest = [r for r in uprow if r[0] not in isgold] + [r for r in lowrow if r[0] + 100 not in isgold]
     tf = lambda rows: lambda p: np.min([tooth_at(p, c, h, .0017, a) for _, c, h, a in rows], axis=0) + N(p, 260) * .0003
     return {"gums": (mesh(gums, lo, hi, .0009, 16000), paint([.74, .27, .27], ([.45, .06, .08], 140, 1, .8, "blotch"), ([.9, .55, .5], 200, 3, .4, "vein")), .14),
-            "teeth": (mesh(tf(rest), lo, hi, .0006, 22000), TOOTH, .16),
-            "gold": (mesh(tf(gold), lo, hi, .0006, 900), flat([.95, .60, .12]), .12)}
+            **({"teeth": (mesh(tf(rest), lo, hi, .0006, 22000), OPT.get("tooth", TOOTH), .16)} if rest else {}),
+            **({"gold": (mesh(tf(gold), lo, hi, .0006, 900 * len(gold)), flat([.95, .60, .12]), .12)} if gold else {})}
 
 
 def tooth():
@@ -135,13 +138,13 @@ def brain():
     def f(p):
         d = np.minimum(ell(p, (-.0315, 0, .008), (.033, .076, .048)), ell(p, (.0315, 0, .008), (.033, .076, .048)))
         q = p + np.stack([N(p, 20, 3), N(p, 20, 4), N(p, 20, 5)], -1) * .012
-        d = d + .0050 * np.exp(-(N(q, 92, 1) / .10) ** 2) - .001
+        d = d + .0050 * np.exp(-(N(q, 92, 1) / .10) ** 2) * OPT.get("folds", 1) - .001
         cer = ell(p, (0, .046, -.038), (.044, .027, .021)) + .0014 * np.sin((p[..., 2] + p[..., 1] * .4) * 1300)
         return smin(np.minimum(d, cer), cone(p, (0, .018, -.028), (0, .032, -.078), .013, .0085), .004)
     def col(v):
         q = v + np.stack([N(v, 20, 3), N(v, 20, 4), N(v, 20, 5)], -1) * .012
         c = paint([.84, .56, .50], ([.68, .36, .34], 40, 2, .6, "blotch"))(v)
-        return mix(mix(c, [.42, .09, .10], np.exp(-(N(q, 92, 1) / .08) ** 2) * .85), [.60, .05, .06], np.exp(-(N(v, 45, 8) / .018) ** 2) * .8)
+        return mix(mix(c, [.42, .09, .10], np.exp(-(N(q, 92, 1) / .08) ** 2) * .85 * OPT.get("folds", 1)), [.60, .05, .06], np.exp(-(N(v, 45, 8) / .018) ** 2) * .8)
     return {"brain": (mesh(f, (-.072, -.084, -.090), (.072, .084, .062), .0013, 60000), col, .13)}
 
 
@@ -165,7 +168,7 @@ def lungs():
         return smax(smax(d, p[..., 2] - .146 + N(p, 90) * .004, .001), -path(p, [(0, 0, .17), (0, 0, .09)], .0080), .001)
     def col(v):
         c = paint([.80, .44, .42], ([.60, .22, .24], 30, 1, .7, "blotch"), ([.60, .20, .25], 60, 5, .45, "vein"))(v)
-        return mix(c, [.13, .09, .10], np.clip(N(v, 120, 9) * 3 - .75, 0, 1) * .7)
+        return mix(c, [.13, .09, .10], np.clip(N(v, 120, 9) * 3 - .75 + OPT.get("tar", 0), 0, 1) * OPT.get("tar_amount", .7))
     return {"lungs": (mesh(f, (-.112, -.055, -.125), (.112, .055, .105), .0018, 36000), col, .20),
             "windpipe": (mesh(air, (-.06, -.02, .015), (.06, .02, .155), .0011, 16000), paint([.86, .62, .54], ([.62, .16, .16], 80, 2, .7, "blotch")), .18)}
 

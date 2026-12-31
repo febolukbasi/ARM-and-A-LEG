@@ -5,6 +5,9 @@ from scipy.ndimage import map_coordinates, spline_filter
 from skimage.measure import marching_cubes
 from severed_leg import sample, smin, smax, mix, export  # noqa: F401
 
+# Settings for variants. Every part is built in its own process, so this stays local to one part.
+OPT = dict(tone=None, blood=True, quality=1.0)
+
 LAT = spline_filter(np.random.default_rng(11).random((32, 32, 32)) * 2 - 1, order=3, mode="grid-wrap")
 A = lambda *v: np.array(v, float)
 
@@ -68,7 +71,13 @@ def rbox(p, c, half, r, frame=None):
     return np.linalg.norm(np.maximum(q, 0), axis=-1) + np.minimum(q.max(-1), 0) - r
 
 
+def warm(c):
+    """The same skin, flushed."""
+    return c * A(1.0, .52, .45)
+
+
 def mesh(fn, lo, hi, step, faces, smallest=40):
+    faces = max(int(faces * OPT["quality"]), 300)
     vol = sample(fn, lo, hi, step, 5)
     v, t, _, _ = marching_cubes(vol, 0, spacing=(step,) * 3)
     m = trimesh.Trimesh(v + A(*lo), t[:, ::-1])
@@ -177,7 +186,7 @@ def skin_paint(tone, body, cuts, extra=None):
         for q in cuts:
             h, far = q.h(v)[0], q.near(v)
             on = far < 0
-            c = mix(c, [.45, .10, .12], np.where(on, (h + .035 * q.k) / (.05 * q.k), 0))
+            c = mix(c, [.45, .10, .12], np.where(on, (h + .035 * q.k) / (.05 * q.k), 0) * (1 if OPT["blood"] else .45))
             c = mix(c, [.88, .66, .30], np.where(on & (h > -.045 * q.k), (-b - .0012 * q.k) / (.0015 * q.k), 0))
         return c
     return f
@@ -185,6 +194,7 @@ def skin_paint(tone, body, cuts, extra=None):
 
 def flesh_part(body, cuts, tone, lo, hi, step, faces, extra=None, rough=.46):
     """The usual layers for a severed fleshy part."""
+    tone = OPT["tone"] or tone
     def skin(p):
         b = body(p)
         d = b
@@ -212,6 +222,9 @@ def flesh_part(body, cuts, tone, lo, hi, step, faces, extra=None, rough=.46):
     out = {"skin": (mesh(skin, lo, hi, step, faces), skin_paint(tone, body, cuts, extra), rough),
            "muscle": (mesh(many("meat"), clo, chi, step * .85, faces // 3), MEAT, .16),
            "blood": (mesh(many("blood"), lo, hi, step * .8, faces // 3), BLOOD, .08)}
+    if not OPT["blood"]:
+        del out["blood"]
+        out["muscle"] = (out["muscle"][0], paint([.66, .22, .19], ([.50, .10, .10], 130, 3, .6, "blotch"), ([.90, .68, .58], 90, 6, .5, "vein")), .34)
     if any(q.bones for q in cuts):
         out["bone"] = (mesh(lambda p: np.min([q.bone(p) for q in cuts], axis=0), np.maximum(lo2, clo - pad), np.minimum(hi2, chi + pad), step * .75, faces // 4), BONE, .38)
     return out

@@ -1,0 +1,30 @@
+config_version=5
+
+[application]
+
+config/name="An Arm and a Leg"
+run/main_scene="res://scenes/face_viewer.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[debug]
+
+gdscript/warnings/untyped_declaration=1
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+
+[filesystem]
+
+import/blender/enabled=false
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3

@@ -1,6 +1,6 @@
 # Build plan
 
-Status: PLANNING ONLY. Build nothing until the owner says "start".
+Status: BUILDING. The owner said to start everything, one step at a time.
 `BRIEF.md` is the authority. Ideas marked NEW are suggestions the owner can veto.
 Technical choices are proposals, not yet tested.
 
@@ -12,7 +12,7 @@ Technical choices are proposals, not yet tested.
 ## Timeline
 Hours are rough agent working time, not calendar time. Usage limits will spread them out.
 
-Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). Total: about 41 hours, realistically 35-50.
+Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). The hours below are the original guess (41 in total); progress so far suggests 12-20 in total.
 
 **Build order chosen by the owner (overrides the table's numbering):**
 1. **Characters first:** M0, then M3: three characters with looks AND animation (idle, walk, talk, one injured walk each). Stop for owner approval.
@@ -22,7 +22,7 @@ Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). Total: about 
 
 | # | Milestone | Done when | Hours |
 |---|---|---|---|
-| [ ] M0 | Godot install, project, test runner, art guide, SPOILERS.md, import the leg models and logo | Empty project runs, tests pass headless | 0.5 |
+| [x] M0 | Godot install, project, test runner, art guide, SPOILERS.md, import the leg models and logo | Empty project runs, tests pass headless | 0.5 |
 | [ ] M1 | Body system, 6 parts, sewing (BM 1) | Any part can be removed, attached or sewn anywhere; all missing-part combinations pass | 1.5 |
 | [ ] M2 | Flesh Poker with 2 networked players | Two instances finish a match, bet parts, survive a disconnect | 1 |
 | [ ] M3 | Three good-looking characters: changed reference man, Raw Barry, Two-Finger Tony | Checked from all sides in bright and dark light; owner approves | 1.5 |
@@ -91,8 +91,11 @@ Do not mass-produce characters before M3 is approved.
 - 12 different heads in `assets/parts/heads` (preview: `heads_preview.png`), all from one generator, `tools/parts/heads.py`. New person = one entry in `PEOPLE`: skull and jaw shape, eyes, lids, nose, mouth, age, skin, hair style, beard, make-up, glasses, scars.
   Possible matches: granny = Grandma Elbows, boss = Mama Femur, nervous = Nigel, giggler = Desmond, gary = Gary. Confirmed by the owner.
   Heads are 260k-550k triangles because every hair clump is modelled: fine for close-ups, needs a light version (hair cards) for gameplay.
-- To do: 18k-200k triangles each is heavy, head and torso most. Make lighter base meshes before filling a crowd.
-- To do: no skeletons yet (fingers, jaw, eyes do not move), left/right mirrored versions, more people's variants (skin tone, age, size), sockets for attaching, pores as a normal map.
+- 104 more part variants (skin tones, sizes, clean cuts, eye colours, 4/3/6-finger hands, Tony's and Mister Palm's hands, noses, ears, teeth, clothes) in `tools/parts/variants.py`. Only their light versions are in git; detailed ones are rebuilt with `build_parts.py`.
+- Light versions of all parts (1200-2500 triangles, baked textures): `assets/parts_light`, made by `lighten.py`.
+- Animated heads (17k-21k triangles, face shapes blink_l, blink_r, jaw_open, mouth_wide, mouth_round, brows_up, separate eyes): `assets/heads`, made by `rig_head.py`, driven by `scripts/face_rig.gd`. Talking is driven by letters, not by sound yet.
+- To do: an even lighter head (about 4k) for crowds; the hair on light heads is chunky up close. No finger skeletons yet, no sockets.
+- Seen in Godot only with software OpenGL, not Forward+. Real FPS untested.
 - `head` is a test of the face style, not one of the three approved characters. `leg_barefoot` toes still blend together; `foot` has the better toes.
 
 ## Character direction
@@ -147,15 +150,12 @@ Running jokes, each escalating at most three times: the band's missing member, t
 - Which NEW ideas to drop.
 - PC specs, for performance targets.
 
+## Working mode (owner's decision)
+The owner gave full permission to make executive decisions and said to continue the game until told otherwise. Do not stop at the owner checkpoints; send pictures there and carry on. Limits that still apply: no accounts, no spending, no publishing, no pull requests unless asked.
+
+## Realism rule (owner's decision)
+Everyone in Marrow is a crooked **human**. No fantasy or monster features: no cat eyes, elf ears, fangs, forked tongues, undead or green skin, no impossible organ colours. The weirdness comes from what people do with body parts. Unusual but real is fine (six fingers, one slightly pointy ear, gold teeth).
+
 ## Next step
-PAUSED by the owner. Start this list only when they say "continue" (or similar):
-1. **Variants of every body part**, not only heads:
-   - different skin tones, ages and sizes for all fleshy parts
-   - clean versions with no blood for some parts
-   - different eyeball colours
-   - a four-finger hand, and other finger counts (Two-Finger Tony needs index and ring only)
-   - several nose shapes; also ears, lips, teeth, tongues, feet, torsos, organs
-   - approach: give each part function settings, like `PEOPLE` in `tools/parts/heads.py`, plus a `blood` on/off switch
-2. **Lighter models** for gameplay (hair cards, low-triangle bodies), keeping the detailed ones for close-ups.
-3. **Blinking and talking**: eyelid, eye and jaw/mouth movement on the heads, tested in Godot.
-Then: M0, and the three characters with animation (M3).
+M3: three full characters with looks and animation (idle, walk, talk, one injured walk each): changed reference man, Raw Barry, Two-Finger Tony. Use the animated heads, `hand_tony` and the light parts. Stop for owner approval.
+Still open from M0: art guide and SPOILERS.md.

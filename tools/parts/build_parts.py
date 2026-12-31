@@ -13,7 +13,8 @@ def catalogue():
     from organs import ORGANS
     from limbs import LIMBS
     from heads import HEADS
-    return {**ORGANS, **LIMBS, **HEADS}
+    from variants import TABLE
+    return {**ORGANS, **LIMBS, **HEADS, **TABLE}
 
 
 def one(job):

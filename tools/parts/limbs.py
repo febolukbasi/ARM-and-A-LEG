@@ -26,7 +26,8 @@ def digit(p, k, m, l, t, r):
     return d
 
 
-def hand(p, fingers=FINGERS, thumb=THUMB):
+def hand(p, fingers=None, thumb=None):
+    fingers, thumb = fingers or OPT.get("fingers", FINGERS), thumb or OPT.get("thumb", THUMB)
     d = cone(p, (0, 0, -.02), (0, 0, .012), .0275, .0265, (1, 1.35, 1))
     for k, m, l, t, r in fingers:
         d = smin(d, cone(p, (k[0] * .45, .002, .012), k, .0150, .0118, (1, 1.05, 1)), .010)
@@ -40,7 +41,8 @@ def hand(p, fingers=FINGERS, thumb=THUMB):
     return d + N(p, 60) * .0008
 
 
-def hand_nails(fingers=FINGERS, thumb=THUMB, colour=None):
+def hand_nails(fingers=None, thumb=None, colour=None):
+    fingers, thumb, colour = OPT.get("nailed", fingers or OPT.get("fingers", FINGERS)), thumb or OPT.get("thumb", THUMB), OPT.get("nails", colour)
     ns = [nail(l, t, r * .94, (0, -1, .1), size=.74) for k, m, l, t, r in fingers] + [nail(thumb[2], thumb[3], thumb[4] * .94, (-.35, -1, 0), size=.74)]
     return trimesh.util.concatenate(ns), flat(colour or [.86, .64, .52]), .22
 
@@ -49,8 +51,8 @@ def hand_part():
     cut = Cut((0, 0, -.052), (0, 0, -1), .028, [(-.009, .001, .0072, .030), (.011, 0, .0062, .022)], 6, 1)
     body = lambda p: smin(hand(p), cone(p, (0, 0, -.12), (0, 0, -.01), .029, .0265, (1, 1.3, 1)), .008)
     def red(v, c):
-        tip = np.min([np.linalg.norm(v - A(*j), axis=1) for f in FINGERS + [THUMB] for j in (f[0], f[1], f[3])], axis=0)
-        return mix(c, A(*TAN) * [.95, .60, .52], np.exp(-(tip / .010) ** 2) * .55)
+        tip = np.min([np.linalg.norm(v - A(*j), axis=1) for f in list(OPT.get("fingers", FINGERS)) + [THUMB] for j in (f[0], f[1], f[3])], axis=0)
+        return mix(c, warm(c), np.exp(-(tip / .010) ** 2) * .60)
     out = flesh_part(body, [cut], TAN, (-.085, -.04, -.10), (.062, .045, .210), .0011, 36000, red)
     out["nails"] = hand_nails()
     g = np.random.default_rng(3)
@@ -84,7 +86,7 @@ def arm():
         q = np.stack([v[:, 0] + .004, v[:, 2] - .118], 1)
         sh = np.minimum.reduce([np.hypot(q[:, 0], np.abs(q[:, 1] + .002) - np.minimum(np.abs(q[:, 1] + .002), .020)), np.hypot(q[:, 1] - .012, np.maximum(np.abs(q[:, 0]) - .010, 0)),
                                 np.abs(np.hypot(q[:, 0], q[:, 1] - .025) - .005), np.where(q[:, 1] < -.008, np.abs(np.hypot(q[:, 0], q[:, 1] + .004) - .019), 1)])
-        return np.clip((.0021 - sh) / .0010, 0, 1) * (v[:, 1] < -.01)
+        return np.clip((.0021 - sh) / .0010, 0, 1) * (v[:, 1] < -.01) * OPT.get("ink", 1)
     m, base, r = out["skin"]
     out["skin"] = (m, lambda v: mix(base(v), [.10, .17, .24], ink(v) * .8), r)
     return out
@@ -95,7 +97,9 @@ def finger():
     body = lambda p: smin(digit(p, k, m, l, t, r), cone(p, (0, .002, -.05), k, r * 1.05, r * 1.08), .003) + N(p, 130) * .0004
     cut = Cut((0, .001, -.008), (0, 0, -1), .0100, [(0, 0, .0037, .0105)], 5, 2, 1.8)
     out = flesh_part(body, [cut], TAN, (-.014, -.014, -.022), (.016, .024, .094), .0005, 24000, rough=.42)
-    out["nail"] = (nail(l, t, r * .94, (0, -1, .2), size=.80), flat([.86, .66, .52]), .2)
+    out["nail"] = (nail(l, t, r * .94, (0, -1, .2), size=.80), flat(OPT.get("nails") or [.86, .66, .52]), .2)
+    if not OPT.get("jewel", True):
+        return out
     ring = lambda p: np.hypot(np.hypot(p[..., 0], p[..., 1]) - .0104, p[..., 2] - .012 + .02 * p[..., 0]) - .0013
     out["ring"] = (mesh(ring, (-.014, -.014, .006), (.014, .014, .019), .0004, 4000), flat([.95, .62, .16]), .15)
     return out
@@ -105,8 +109,8 @@ def big_toe():
     body = lambda p: smin(smin(cone(p, (0, .002, -.04), (0, 0, .012), .0135, .0128), ell(p, (0, .001, .026), (.0142, .0125, .0165)), .006), cone(p, (0, 0, .01), (0, 0, .02), .012, .012), .006) \
         + N(p, 90) * .0006 + .0004 * np.cos((p[..., 2] - .009) / .0011) * np.exp(-((p[..., 2] - .009) / .004) ** 2)
     cut = Cut((0, .001, -.010), (0, 0, -1), .0133, [(0, 0, .0052, .012)], 5, 6, 1.7)
-    out = flesh_part(body, [cut], PALE, (-.019, -.018, -.028), (.019, .020, .046), .0006, 22000, lambda v, c: mix(c, [.80, .40, .34], (v[:, 2] - .02) / .02 * .5))
-    out["nail"] = (nail((0, 0, .012), (0, .0018, .0300), .0128, (0, -1, .10), size=.72), paint([.80, .68, .36], ([.48, .36, .12], 260, 1, .8, "blotch")), .35)
+    out = flesh_part(body, [cut], PALE, (-.019, -.018, -.028), (.019, .020, .046), .0006, 22000, lambda v, c: mix(c, warm(c), (v[:, 2] - .02) / .02 * .5))
+    out["nail"] = (nail((0, 0, .012), (0, .0018, .0300), .0128, (0, -1, .10), size=.72), flat(OPT["nails"]) if OPT.get("nails") else paint([.80, .68, .36], ([.48, .36, .12], 260, 1, .8, "blotch")), .35)
     g = np.random.default_rng(1)
     out["hair"] = (hairs(body, np.c_[g.uniform(-.006, .006, 26), np.full(26, -.013), g.uniform(.002, .012, 26)], (.2, 0, 1), .009, .00018, .7), HAIRCOL, .6)
     return out
@@ -127,6 +131,8 @@ def foot():
             d = smin(d, cone(p, (.002, y, .092), (.004, y, .094), .011, .011), .014)
         toes = smin(cone(p, BIG[0], BIG[1], .016, .0135), cone(p, (.200, -.031, .024), BIG[1], .0145, BIG[2]), .006)
         for a, b, r in TOES:
+            if (a, b, r) in OPT.get("no_toes", ()):
+                b, r = tuple(A(*a) + (A(*b) - A(*a)) * .42), r * .92
             toes = smin(toes, smin(cone(p, a, b, r * .95, r * .84), cone(p, A(*b) - [.007, 0, -.001], b, r, r), .004), .0012)
         d = smin(d, toes, .007)
         for a, b, r in [BIG] + TOES[:3]:
@@ -135,9 +141,9 @@ def foot():
     cut = Cut((-.002, 0, .150), (0, 0, 1), .037, [(.012, -.004, .0125, .050), (-.017, .010, .0065, .030)], 7, 4, 1.9)
     def red(v, c):
         tip = np.min([np.linalg.norm(v - A(*b), axis=1) for _, b, _ in [BIG] + TOES], axis=0)
-        return mix(mix(c, [.80, .40, .33], np.exp(-(tip / .016) ** 2) * .5), [.86, .66, .46], (.012 - v[:, 2]) / .012 * .7)
+        return mix(mix(c, warm(c), np.exp(-(tip / .016) ** 2) * .5), c * .5 + A(.43, .33, .23), (.012 - v[:, 2]) / .012 * .7)
     out = flesh_part(body, [cut], PALE, (-.078, -.066, -.012), (.250, .085, .182), .0015, 40000, red)
-    out["nails"] = (trimesh.util.concatenate([nail(a, b, r * .97, (.1, 0, 1), size=.72) for a, b, r in [BIG] + TOES]), flat([.82, .68, .42]), .28)
+    out["nails"] = (trimesh.util.concatenate([nail(a, b, r * .97, (.1, 0, 1), size=.72) for a, b, r in [BIG] + [t for t in TOES if t not in OPT.get("no_toes", ())]]), flat(OPT.get("nails") or [.82, .68, .42]), .28)
     g = np.random.default_rng(6)
     out["hair"] = (hairs(body, np.r_[np.c_[g.uniform(.03, .11, 60), g.uniform(-.02, .02, 60), np.full(60, .09)], np.c_[g.uniform(-.04, .04, 90), g.choice([-.04, .04], 90), g.uniform(.10, .145, 90)]],
                          lambda q: (1, 0, -.6), .011, .0002), HAIRCOL, .6)
@@ -166,12 +172,27 @@ def ear():
     body = lambda p: smax(smin(ear_sdf(p), root(p), .003), -ell(p, (-.0045, .000, -.0030), (.0032, .0090, .0036)), .0015) + N(p, 170) * .0003
     cut = Cut((-.0045, .0135, 0), (-.25, 1, 0), .0165, (), 0, 2, 1.3)
     out = flesh_part(body, [cut], TAN, (-.022, -.011, -.040), (.026, .030, .042), .00055, 30000,
-                     lambda v, c: mix(mix(c, [.80, .32, .26], np.clip((v[:, 2] - .012) / .03, 0, 1) * .45 + np.clip((v[:, 0] - .010) / .01, 0, 1) * .3), [.10, .03, .03], np.exp(-(((v[:, 0] + .0045) / .0032) ** 2 + ((v[:, 2] + .003) / .0036) ** 2) ** 2) * (v[:, 1] > .003) * (v[:, 1] < .012)))
+                     lambda v, c: mix(mix(c, warm(c), np.clip((v[:, 2] - .012) / .03, 0, 1) * .45 + np.clip((v[:, 0] - .010) / .01, 0, 1) * .3), [.10, .03, .03], np.exp(-(((v[:, 0] + .0045) / .0032) ** 2 + ((v[:, 2] + .003) / .0036) ** 2) ** 2) * (v[:, 1] > .003) * (v[:, 1] < .012)))
+    if OPT.get("jewel", True) is False:
+        return out
     ring = lambda p: np.hypot(np.hypot(p[..., 0] - .0005, p[..., 2] + .0345) - .0052, p[..., 1] + .001) - .0008
     out["earring"] = (mesh(ring, (-.008, -.004, -.043), (.009, .002, -.027), .0003, 3000), flat([.95, .62, .16]), .15)
     g = np.random.default_rng(1)
     out["hair"] = (hairs(body, np.c_[g.normal(-.0055, .002, 26), np.full(26, -.001), g.normal(-.003, .003, 26)], (-.5, -1, .1), .009, .00011, 1.0, bend=.2), HAIRCOL, .6)
     return out
+
+
+def nose_shape(p):
+    """The severed nose, reshaped by the variant settings: size, bend, droop, hump, upturn."""
+    s = A(*OPT.get("nose", (1, 1, 1)))
+    q = p.copy()
+    t = np.clip(-p[..., 1] / .034, 0, 1.6)
+    q[..., 2] = q[..., 2] + OPT.get("droop", 0) * t ** 2
+    q[..., 0] = q[..., 0] - OPT.get("bend", 0) * np.sin(np.clip((p[..., 2] + .005) / .05, 0, 1) * np.pi)
+    d = nose_sdf(q / s) * s.min()
+    if OPT.get("hump"):
+        d = smin(d, ell(q / s, (.001, -.016, .031), A(.0062, .0085, .0095) * OPT["hump"]) * s.min(), .006)
+    return d * .9
 
 
 def nose_sdf(p):
@@ -182,13 +203,15 @@ def nose_sdf(p):
 
 
 def nose():
-    body = lambda p: smin(nose_sdf(p), ell(p, (0, .008, .018), (.0235, .0135, .036)), .010) + N(p, 130) * .0005
+    body = lambda p: smin(nose_shape(p), ell(p, (0, .008, .018), (.0235, .0135, .036)), .010) + N(p, 130) * .0005
     cut = Cut((0, .0045, .016), (0, 1, .05), .024, (), 0, 3, .9)
-    out = flesh_part(body, [cut], TAN, (-.030, -.046, -.024), (.030, .022, .062), .0007, 30000,
-                     lambda v, c: mix(mix(c, [.78, .25, .20], np.exp(-(np.linalg.norm(v - A(0, -.036, .006), axis=1) / .014) ** 2) * .7), [.10, .02, .02], np.clip((np.exp(-(((np.abs(v[:, 0]) - .008) / .0040) ** 2 + ((v[:, 1] + .0185) / .0075) ** 2)) - .35) * 3, 0, 1) * (v[:, 2] < .004)))
+    out = flesh_part(body, [cut], TAN, (-.036, -.070, -.036), (.036, .022, .070), .0007, 30000,
+                     lambda v, c: mix(mix(c, warm(c), np.exp(-(np.linalg.norm(v - A(0, -.036, .006), axis=1) / .014) ** 2) * OPT.get("flush", .7)), [.10, .02, .02], np.clip((np.exp(-(((np.abs(v[:, 0] / OPT.get("nose", (1, 1, 1))[0]) - .008) / .0040) ** 2 + ((v[:, 1] + .0185) / .0075) ** 2)) - .35) * 3, 0, 1) * (v[:, 2] < .004)))
     g = np.random.default_rng(1)
     s = g.choice([-1, 1], 36)
-    base = np.c_[s * .008 + g.normal(0, .002, 36), -.0185 + g.normal(0, .003, 36), np.full(36, .001)]
+    ns = A(*OPT.get("nose", (1, 1, 1)))
+    base = np.c_[s * .008 + g.normal(0, .002, 36), -.0185 + g.normal(0, .003, 36), np.full(36, .001)] * ns
+    base[:, 2] -= OPT.get("droop", 0) * .3
     out["hair"] = (join([strand([q, q + [0, -.001, -.004], q + [g.normal(0, .002), -.003, -g.uniform(.007, .012)]], .00016) for q in base]), HAIRCOL, .6)
     return out
 
@@ -200,7 +223,7 @@ def tongue():
         yc = -.026 * np.clip((z - .018) / .056, 0, 1.2) ** 2
         w = .0265 - .004 * t
         th = .0125 - .0055 * t
-        tip = np.clip((z - .030) / .0465, 0, 1)
+        tip = np.clip((z - .030) / .0450, 0, 1)
         w = w * np.sqrt(np.clip(1 - tip ** 2, .0, 1)) + 1e-4
         q = np.sqrt((x / w) ** 2 + ((p[..., 1] - yc) / th) ** 2)
         d = np.maximum((q - 1) * np.minimum(w, th) * .8, z - .0758)
@@ -208,7 +231,7 @@ def tongue():
         d = d + frontside * (.0022 * np.exp(-(x / .0022) ** 2) * np.clip((.062 - z) / .02, 0, 1) + N(p, 560) * .00022)
         return d + N(p, 60) * .0010
     cut = Cut((0, 0, -.022), (0, 0, -1), .0225, (), 7, 5, 1.5)
-    out = flesh_part(body, [cut], (.80, .33, .33), (-.032, -.044, -.044), (.032, .020, .080), .0007, 34000,
+    out = flesh_part(body, [cut], OPT.get("flesh", (.80, .33, .33)), (-.032, -.044, -.044), (.032, .020, .080), .0007, 34000,
                      lambda v, c: mix(mix(c, [.90, .62, .56], np.clip(N(v, 560, 1) * 4, 0, 1) * .5 * (v[:, 1] < 0)), [.52, .10, .12], np.exp(-(v[:, 0] / .002) ** 2) * .5 * (v[:, 1] < 0)), .14)
     return out
 
@@ -326,7 +349,7 @@ def face():
     lo, hi = (-.086, -.125, -.118), (.086, .016, .102)
     h2 = lambda v: head_sdf(droop(v))
     def col(v):
-        c = skin_paint(PALE, h2, [], head_extra)(droop(v))
+        c = skin_paint(OPT["tone"] or PALE, h2, [], head_extra)(droop(v))
         return mix(c, MEAT(v), (-h2(v) - .0020) / .0010)
     out = {"skin": (mesh(fn, lo, hi, .0014, 60000), col, .42)}
     def drip(p):
@@ -350,8 +373,10 @@ def lips():
         return smax(smin(pad, red(p), .003), -path(p, [(a * 1.05, b - .006, c - .0070 + abs(a) * .13) for a, b, c in up], .0011), .001)
     cut = Cut((0, .0065, 0), (0, 1, 0), .030, (), 0, 4, .75)
     def paintlips(v, c):
-        return mix(c, [.70, .05, .11], (.0010 - red(v)) / .0006)
+        return mix(c, OPT.get("lipstick") or [.70, .05, .11], (.0010 - red(v)) / .0006 * OPT.get("lip_amount", 1))
     out = flesh_part(body, [cut], PALE, (-.048, -.024, -.034), (.048, .024, .030), .0007, 32000, paintlips, .26)
+    if not OPT.get("moustache", True):
+        return out
     g = np.random.default_rng(4)
     out["moustache"] = (hairs(body, np.c_[g.uniform(-.027, .027, 520), np.full(520, -.012), g.uniform(.0165, .0225, 520)], lambda q: (q[0] * 38, 0, -.75), .0085, .00026, .35, 2), HAIRCOL, .6)
     return out
@@ -379,6 +404,8 @@ def buttocks():
         return smax(smax(d - leg, z - .062 - N(p, 14) * .003, .003), np.maximum(-.103 + N(p, 12, 2) * .006 - z, -9), .003)
     inner_ = lambda p: smax(shorts(p), -(body(p) + .0040), .001)
     def hearts(v):
+        if OPT.get("cloth"):
+            return OPT["cloth"](v)
         c = flat([.90, .87, .80])(v)
         g = .044
         u, z = v[:, 0] + .022 * (np.round(v[:, 2] / g) % 2), v[:, 2]
@@ -415,7 +442,7 @@ def torso():
         return smax(d, -.118 + N(p, 14, 2) * .010 - z, .002)
     shell = lambda p: smax(vest(p), -(body(p) + .0040), .001)
     out["vest"] = (mesh(shell, (-.180, -.155, -.150), (.180, .135, .330), .0030, 80000),
-                   paint([.86, .83, .74], ([.60, .47, .24], 13, 4, .75, "blotch"), ([.50, .10, .07], 26, 9, .35, "blotch")), .92)
+                   OPT.get("cloth") or paint([.86, .83, .74], ([.60, .47, .24], 13, 4, .75, "blotch"), ([.50, .10, .07], 26, 9, .35, "blotch")), .92)
     g = np.random.default_rng(5)
     n = 420
     out["hair"] = (hairs(body, np.c_[g.normal(0, .045, n), np.full(n, -.13), g.uniform(.150, .252, n)], lambda q: (np.sign(q[0]) * -.6, 0, -.5), .022, .00042, .5, 3, .5), HAIRCOL, .6)
@@ -441,15 +468,15 @@ def skin():
     fn = lambda p: smax((np.abs(p[..., 1] - fold(p)) - .0019) * .72, sheet(p) * .9, .0015)
     lo, hi = (-.205, -.030, -.625), (.205, .030, .012)
     def col(v):
-        c = skin_paint(PALE, lambda q: np.ones(len(q)), [])(v)
-        c = mix(c, [.80, .36, .30], np.clip((sheet(v) + .010) / .010, 0, 1) * .6)
+        c = skin_paint(OPT["tone"] or PALE, lambda q: np.ones(len(q)), [])(v)
+        c = mix(c, warm(c), np.clip((sheet(v) + .010) / .010, 0, 1) * .6)
         c = mix(c, [.40, .16, .13], np.exp(-(np.hypot(v[:, 0], (v[:, 2] + .262) * .8) / .0052) ** 2))
         u, w = (v[:, 0] - .040) / .024, (v[:, 2] + .110) / .024
         heart_ = HEARTS(u, w) < 0
         band = (np.abs(v[:, 2] + .112 - (v[:, 0] - .040) * .15) < .0062) & (np.abs(v[:, 0] - .040) < .031)
-        c = mix(c, [.62, .07, .10], heart_ * .85)
-        c = mix(c, [.80, .74, .58], band * .9)
-        return mix(c, [.16, .20, .26], (np.abs(np.abs(v[:, 2] + .112 - (v[:, 0] - .040) * .15) - .0062) < .0010) & (np.abs(v[:, 0] - .040) < .031))
+        c = mix(c, [.62, .07, .10], heart_ * .85 * OPT.get("ink", 1))
+        c = mix(c, [.80, .74, .58], band * .9 * OPT.get("ink", 1))
+        return mix(c, [.16, .20, .26], (np.abs(np.abs(v[:, 2] + .112 - (v[:, 0] - .040) * .15) - .0062) < .0010) & (np.abs(v[:, 0] - .040) < .031) * OPT.get("ink", 1))
     wire = lambda p: np.minimum(path(p, [(.0, 0, -.006), (.001, 0, .022), (.016, 0, .040), (.004, 0, .058), (-.012, 0, .046)], .0020),
                                 np.minimum(path(p, [(-.128, 0, -.056), (0, 0, -.004), (.128, 0, -.056)], .0022, 1), path(p, [(-.128, 0, -.056), (.128, 0, -.056)], .0022)))
     out = {"skin": (mesh(fn, lo, hi, .0021, 80000), col, .42), "hanger": (mesh(wire, (-.135, -.006, -.062), (.135, .006, .064), .0011, 9000), flat([.42, .43, .45]), .3)}
