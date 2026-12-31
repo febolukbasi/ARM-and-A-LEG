@@ -54,7 +54,8 @@ static func create(person: Dictionary) -> CharacterRig:
 func dress(person: Dictionary) -> void:
 	gait.merge(person.get("gait", {}) as Dictionary, true)
 	var outfit: String = person["outfit"]
-	_tint = person.get("tint", Color.WHITE)
+	var dye: Variant = person.get("tint", Color.WHITE)
+	_tint = dye if dye is Color else Color(dye[0], dye[1], dye[2])                # data files have no colours, only numbers
 	hips = _joint(self, "hips", Vector3(0, 1.0, 0))
 	_joints[&"hips"] = hips
 	hips.add_child(_piece(outfit, "pelvis"))

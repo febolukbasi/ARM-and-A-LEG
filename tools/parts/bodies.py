@@ -369,6 +369,12 @@ OUTFITS = dict(
     lenny=dict(tone=LENNY, torso="jacket", bulk=1.12, main=(.20, .115, .065), under=(.80, .74, .60), cloth=leather((.20, .115, .065)), thick=.0135, legs=(.16, .17, .20), belt=True, shoes=(.13, .075, .045)),
     tony=dict(tone=TONY, torso="waistcoat", bulk=.92, main=(.30, .035, .055), under=(.90, .88, .82), bow=(.035, .03, .035), cloth=cotton((.90, .88, .82), .2), cuff=(.93, .91, .86), legs=(.055, .052, .060), crease=1, shoes=(.03, .025, .025), fingers=(1, 0, 1, 0), ring=True),
     barry=dict(tone=(.6, .1, .1), raw=True, torso="raw", bulk=1.0, scarf=((.52, .08, .07), (.10, .16, .12), (.92, .84, .40)), shorts=cotton((.36, .44, .60), .3), legs=(.36, .44, .60), sock=cotton((.70, .66, .56), .5), shoe="slipper", slip=WOOL, nails=(.90, .72, .60)),
+    whole=dict(tone=(.80, .60, .50), torso="suit", bulk=1.0, main=(.27, .29, .33), under=(.88, .87, .84), tie=(.10, .14, .24), cloth=cotton((.27, .29, .33), .15), legs=(.25, .27, .31), crease=1, shoes=(.05, .04, .035)),
+    collector=dict(tone=(.74, .54, .42), torso="suit", bulk=1.18, main=(.045, .042, .055), under=(.50, .055, .09), tie=(.86, .83, .78), cloth=cotton((.045, .042, .055), .1), legs=(.045, .042, .055), crease=1, shoes=(.20, .05, .05), ring=True),
+    dave=dict(tone=(.86, .62, .50), torso="shirt", bulk=1.10, main=(.55, .66, .76), under=(.55, .66, .76), tie=(.45, .10, .08), cloth=cotton((.55, .66, .76), .2), cuff=(.55, .66, .76), legs=(.36, .30, .20), belt=True, shoes=(.10, .07, .05)),
+    ferris=dict(tone=(.78, .66, .54), torso="tee", bulk=.84, main=(.34, .38, .26), under=(.34, .38, .26), sleeve="short", cloth=cotton((.34, .38, .26), .9), legs=(.17, .20, .27), shoes=(.30, .27, .24)),
+    rosa=dict(tone=(.60, .40, .28), torso="cardigan", bulk=1.06, main=(.42, .17, .24), under=(.70, .62, .42), cloth=cotton((.42, .17, .24), .6), legs=(.20, .16, .14), sock=cotton((.55, .50, .30), .5), shoe="slipper", slip=WOOL),
+    barryskin=dict(tone=(.90, .70, .58), torso="cardigan", bulk=1.08, main=(.16, .30, .30), under=(.86, .80, .66), bow=(.50, .08, .08), cloth=cotton((.16, .30, .30), .3), legs=(.30, .24, .18), crease=1, shoes=(.12, .07, .04)),
 )
 PIECES = dict(torso=torso, pelvis=pelvis, arm_upper=lambda o: sleeve(o, 0), arm_lower=lambda o: sleeve(o, 1), hand=hand_piece, leg_upper=lambda o: leg(o, 0), leg_lower=lambda o: leg(o, 1), foot=foot)
 BODIES = {f"{who}_{part}": ((lambda f=f, o=o: f(o)), 0) for who, o in OUTFITS.items() for part, f in PIECES.items()}

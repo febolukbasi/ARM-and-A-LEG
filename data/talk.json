@@ -1,0 +1,1400 @@
+{
+	"barry": {
+		"start": [
+			[
+				"flag skin 9",
+				"after"
+			],
+			[
+				"flag skin 1",
+				"waiting"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Oh, hello! Mind the seat, I was just peeling myself off it.",
+					"Hello! Don't mind the squeaking. That's the chair. And me."
+				],
+				"options": [
+					{
+						"say": "You look worried, Barry.",
+						"to": "date"
+					},
+					{
+						"say": "Doesn't it hurt?",
+						"to": "hurt"
+					},
+					{
+						"say": "I'll leave you to dry.",
+						"to": ""
+					}
+				]
+			},
+			"hurt": {
+				"text": "Only lemons. And wool. And air, a bit. You get used to air.",
+				"options": [
+					{
+						"say": "You still look worried.",
+						"to": "date"
+					},
+					{
+						"say": "Good man.",
+						"to": ""
+					}
+				]
+			},
+			"date": {
+				"text": "I've got a date tonight. Moira, from the eel shop. She said wear something nice, and I thought: well. I'll have to wear something.",
+				"options": [
+					{
+						"say": "You need skin.",
+						"to": "ask"
+					},
+					{
+						"say": "Go as you are.",
+						"to": "asis"
+					}
+				]
+			},
+			"asis": {
+				"text": "I did that last time. They had to replace the banquette.",
+				"options": [
+					{
+						"say": "Fine. Skin, then.",
+						"to": "ask"
+					},
+					{
+						"say": "Good luck, Barry.",
+						"to": ""
+					}
+				]
+			},
+			"ask": {
+				"text": "Would you? Anyone's. I'm a medium. I'm told I'm a medium. I've never had it on long enough to check.",
+				"do": [
+					"set skin 1"
+				],
+				"options": [
+					{
+						"say": "Here, I've got one with me.",
+						"if": [
+							"bag skin"
+						],
+						"to": "give"
+					},
+					{
+						"say": "Take mine.",
+						"if": [
+							"wearing skin"
+						],
+						"to": "mine"
+					},
+					{
+						"say": "I'll find you something.",
+						"to": ""
+					}
+				]
+			},
+			"waiting": {
+				"text": [
+					"Any luck? No rush. She's booked for eight and I drip until nine.",
+					"I've been practising smiling. It's most of what I've got."
+				],
+				"options": [
+					{
+						"say": "Try this on.",
+						"if": [
+							"bag skin"
+						],
+						"to": "give"
+					},
+					{
+						"say": "Take mine.",
+						"if": [
+							"wearing skin"
+						],
+						"to": "mine"
+					},
+					{
+						"say": "Still looking.",
+						"to": ""
+					}
+				]
+			},
+			"mine": {
+				"text": "Yours? Oh, I couldn't. Quickly, before you change your mind.",
+				"options": [
+					{
+						"say": "(Take it off and hand it over)",
+						"to": "wore",
+						"do": [
+							"wear_from_me barry skin",
+							"set skin_mine 1"
+						]
+					},
+					{
+						"say": "I've changed my mind.",
+						"to": ""
+					}
+				]
+			},
+			"give": {
+				"text": "Oh, it's still warm! Is that a tattoo or a stain? Never mind. Do up the back, would you?",
+				"do": [
+					"wear_from_bag barry skin"
+				],
+				"options": [
+					{
+						"say": "There. You look like a person.",
+						"to": "wore"
+					}
+				]
+			},
+			"wore": {
+				"text": "Look at me! I've got elbows! I've always had elbows, but now they're private. Right. Off I go.",
+				"options": [
+					{
+						"say": "Go get her, Barry.",
+						"to": "",
+						"do": [
+							"set skin 9",
+							"cards date"
+						]
+					}
+				]
+			},
+			"after": {
+				"text": [
+					"Moira says hello. She says I have kind pores.",
+					"I keep stroking my own arm. Is that normal? It's lovely."
+				],
+				"options": [
+					{
+						"say": "How is it holding up?",
+						"to": "holding"
+					},
+					{
+						"say": "Good to see you, Barry.",
+						"to": ""
+					}
+				]
+			},
+			"holding": {
+				"text": "It bunches at the knees. But I sat down on leather yesterday and then I just stood up. Just like that. I cried.",
+				"options": [
+					{
+						"say": "I'm glad.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"tony": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"You sitting down or haunting the place?",
+					"Table's open. So's the wound on the last fellow."
+				],
+				"options": [
+					{
+						"say": "What happened last night?",
+						"to": "night"
+					},
+					{
+						"say": "Is anyone at this table a policeman?",
+						"if": [
+							"heat 15"
+						],
+						"to": "cops"
+					},
+					{
+						"say": "Nothing. Shuffle.",
+						"to": ""
+					}
+				]
+			},
+			"night": {
+				"text": "You laughed, you sang, you put your heart on the table and said \"that old thing\". It was a good night. For the house.",
+				"options": [
+					{
+						"say": "Why did I do that?",
+						"to": "why"
+					},
+					{
+						"say": "I'll win it back.",
+						"to": "back"
+					}
+				]
+			},
+			"why": {
+				"text": "People don't tell the dealer why. They tell him \"again\".",
+				"options": [
+					{
+						"say": "...Again, then.",
+						"to": ""
+					}
+				]
+			},
+			"back": {
+				"text": "They all say that. One of them's a hat stand now. Lovely hat stand.",
+				"options": [
+					{
+						"say": "I'll bear it in mind.",
+						"to": ""
+					}
+				]
+			},
+			"cops": {
+				"text": "Watch what a man bets. If he never puts in a thing he'd miss, he's got a pension.",
+				"options": [
+					{
+						"say": "Thanks, Tony.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"lenny": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"If the ear says anything about me, it's lying.",
+					"You've got the look of someone with nearly all his kidneys."
+				],
+				"options": [
+					{
+						"say": "Whose ear is it?",
+						"to": "ear"
+					},
+					{
+						"say": "Know anywhere to buy parts?",
+						"to": "buy"
+					},
+					{
+						"say": "(Loudly) This man is a policeman!",
+						"if": [
+							"heat 15",
+							"!flag lenny_insulted 1"
+						],
+						"do": [
+							"set lenny_insulted 1",
+							"heat 10",
+							"give_any lenny"
+						],
+						"to": "insulted"
+					},
+					{
+						"say": "Never mind.",
+						"to": ""
+					}
+				]
+			},
+			"ear": {
+				"text": "A priest's. He still gets confessions in it. Tuesday I heard about a goat. I can't discuss the goat.",
+				"options": [
+					{
+						"say": "Please discuss the goat.",
+						"to": "goat"
+					},
+					{
+						"say": "Quite right.",
+						"to": ""
+					}
+				]
+			},
+			"goat": {
+				"text": "The goat is well. That's all I'll say. The goat is doing better than any of us.",
+				"options": [
+					{
+						"say": "Good for the goat.",
+						"to": ""
+					}
+				]
+			},
+			"buy": {
+				"text": "Captain Pawl, across the road. Swaps like for like. Count your fingers after. Then count his.",
+				"options": [
+					{
+						"say": "Cheers.",
+						"to": ""
+					}
+				]
+			},
+			"insulted": {
+				"text": "A policeman! Me! I've got a police*man*, singular, in the freezer. I'll be having something off you for that, and I'll be telling people.",
+				"options": [
+					{
+						"say": "Sorry, Lenny.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"dave": {
+		"start": [
+			[
+				"flag dave_out 1",
+				"out"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Hello, fellow criminal! Dave. Just Dave. No rank.",
+					"Evening! I, too, enjoy an unregistered kidney."
+				],
+				"options": [
+					{
+						"say": "What do you do, Dave?",
+						"to": "job"
+					},
+					{
+						"say": "Nice shoes.",
+						"to": "shoes"
+					},
+					{
+						"say": "(Loudly) This man is a policeman!",
+						"do": [
+							"expose"
+						],
+						"to": "exposed"
+					},
+					{
+						"say": "Big job tonight, Dave. Eel warehouse. Tell everyone.  {check charm 40}",
+						"check": [
+							"charm",
+							40,
+							"fed",
+							"notfed"
+						],
+						"to": ""
+					},
+					{
+						"say": "Excuse me.",
+						"to": ""
+					}
+				]
+			},
+			"job": {
+				"text": "Crimes, mostly! The usual hours. Eight to four, half an hour for lunch. Which crimes would you say you do, and at what address?",
+				"options": [
+					{
+						"say": "None at all.",
+						"to": "none"
+					},
+					{
+						"say": "(Walk away slowly)",
+						"to": ""
+					}
+				]
+			},
+			"none": {
+				"text": "None at all. And is that \"none\" with an N?",
+				"options": [
+					{
+						"say": "Goodbye, Dave.",
+						"to": ""
+					}
+				]
+			},
+			"shoes": {
+				"text": "Thank you, they're issued. Issued by a shop.",
+				"options": [
+					{
+						"say": "Right.",
+						"to": ""
+					}
+				]
+			},
+			"out": {
+				"text": "All right, I'm Constable Dave. Please don't tell the others. They've been so nice.",
+				"options": [
+					{
+						"say": "Go home, Dave.",
+						"to": ""
+					}
+				]
+			},
+			"exposed": {
+				"text": "Me? No! I'm just a normal criminal with a whistle. Oh dear. That's the whistle. I'll get my coat. It's got my number on it.",
+				"options": [
+					{
+						"say": "Mind how you go, Constable.",
+						"to": ""
+					}
+				]
+			},
+			"fed": {
+				"text": "The EEL warehouse. Gosh. Excuse me, I need to use the telephone about something unrelated.",
+				"do": [
+					"heat -30"
+				],
+				"options": [
+					{
+						"say": "Take your time.",
+						"to": ""
+					}
+				]
+			},
+			"notfed": {
+				"text": "The eel warehouse? That's my auntie's. She's only got the one eel.",
+				"do": [
+					"heat 8"
+				],
+				"options": [
+					{
+						"say": "Give her my love.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"ferris": {
+		"start": [
+			[
+				"flag ferris 9",
+				"well"
+			],
+			[
+				"flag ferris 1",
+				"tea"
+			],
+			[
+				"flag ferris_ear 1",
+				"sold"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": "Ear? Lovely ear. One careful owner and then me. I only want a bit of Tuesday for it. Not the day. The powder. Tuesday the day I've gone right off.",
+				"options": [
+					{
+						"say": "That's your fourth ear today.",
+						"to": "fourth"
+					},
+					{
+						"say": "I'll take it. (Give him something from your bag)",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"give_any ferris",
+							"set ferris_ear 1",
+							"give priest_ear"
+						],
+						"to": "deal"
+					},
+					{
+						"say": "Would a cup of tea help?",
+						"to": "offer"
+					},
+					{
+						"say": "Can I have it for nothing? You look tired.  {check nerve 35}",
+						"check": [
+							"nerve",
+							35,
+							"robbed",
+							"nottired"
+						],
+						"to": ""
+					},
+					{
+						"say": "Not today.",
+						"to": ""
+					}
+				]
+			},
+			"fourth": {
+				"text": "Fifth, if you count the one I gave as change. None of them were mine. Mine's safe. Mine's in a pub.",
+				"options": [
+					{
+						"say": "Would a cup of tea help?",
+						"to": "offer"
+					},
+					{
+						"say": "Look after yourself, Ferris.",
+						"to": ""
+					}
+				]
+			},
+			"deal": {
+				"text": "Pleasure. It used to be a priest's. If it starts whispering about a goat, just hum.",
+				"options": [
+					{
+						"say": "...Thanks.",
+						"to": ""
+					}
+				]
+			},
+			"robbed": {
+				"text": "You know what? Take it. Everyone else does. You asked nicely, that's the terrible thing.",
+				"do": [
+					"give priest_ear",
+					"set ferris_ear 1",
+					"set ferris_robbed 1"
+				],
+				"options": [
+					{
+						"say": "(Take the ear)",
+						"to": ""
+					}
+				]
+			},
+			"nottired": {
+				"text": "I'm not tired, I'm between Tuesdays. Nice try, though. That was almost a smile.",
+				"options": [
+					{
+						"say": "Worth asking.",
+						"to": ""
+					}
+				]
+			},
+			"sold": {
+				"text": [
+					"Good as gold, that ear. I feel lighter. On the one side.",
+					"Don't tell me what it hears. I'm trying to cut down."
+				],
+				"options": [
+					{
+						"say": "Would a cup of tea help?",
+						"to": "offer"
+					},
+					{
+						"say": "Take care.",
+						"to": ""
+					}
+				]
+			},
+			"offer": {
+				"text": "Tea. Nobody's offered me tea since I had knees worth sitting on. Go on, then. I owe a man called Glenn, mind. He'll want to know I'm late.",
+				"do": [
+					"set ferris 1"
+				],
+				"options": [
+					{
+						"say": "I'll put the kettle on.",
+						"to": ""
+					}
+				]
+			},
+			"tea": {
+				"text": "You came back. People say \"I'll put the kettle on\" and then it's six years.",
+				"options": [
+					{
+						"say": "Here. Two sugars.",
+						"if": [
+							"tea"
+						],
+						"do": [
+							"set ferris 9",
+							"give wanted_hand ferris"
+						],
+						"to": "drinks"
+					},
+					{
+						"say": "Kettle's still on. (Make tea in your flat first)",
+						"to": ""
+					}
+				]
+			},
+			"drinks": {
+				"text": "Oh, that's a proper cup. Hang on. Glenn. I'm Glenn. I've owed myself money this whole time. Here, have a hand. It's a good one. It says it didn't do it.",
+				"options": [
+					{
+						"say": "Didn't do what?",
+						"to": "what"
+					}
+				]
+			},
+			"what": {
+				"text": "It wouldn't say. It went very quiet and washed itself.",
+				"options": [
+					{
+						"say": "Thanks, Glenn.",
+						"to": ""
+					}
+				]
+			},
+			"well": {
+				"text": [
+					"Four days without Tuesday. Went straight from Monday to Wednesday. You don't miss much.",
+					"I've got my own ear back. The pub wanted a deposit."
+				],
+				"options": [
+					{
+						"say": "You look well, Glenn.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"rosa": {
+		"start": [
+			[
+				"flag rosa_kind 3",
+				"friend"
+			],
+			[
+				"",
+				"beg"
+			]
+		],
+		"nodes": {
+			"beg": {
+				"text": [
+					"Spare a tooth? A left shoe? Half a compliment?",
+					"Anything helps, love. A toe. A nice word. Just the one eyelid.",
+					"I don't want money. What would I do with money? Eat it?"
+				],
+				"options": [
+					{
+						"say": "Give her something from your bag.",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"give_any rosa",
+							"add rosa_kind 1"
+						],
+						"to": "thanks"
+					},
+					{
+						"say": "You've lovely posture.",
+						"do": [
+							"add rosa_word 1"
+						],
+						"to": "compliment"
+					},
+					{
+						"say": "Why is your begging bowl silver?",
+						"to": "bowl"
+					},
+					{
+						"say": "Sorry, not today.",
+						"to": "no"
+					}
+				]
+			},
+			"thanks": {
+				"text": [
+					"Oh, bless you. That'll go straight in the collection. The, er, soup. In the soup.",
+					"You're a good one. If I hear boots coming, you'll hear me."
+				],
+				"options": [
+					{
+						"say": "Stay dry, Rosa.",
+						"to": ""
+					}
+				]
+			},
+			"compliment": {
+				"text": "I know, dear. It's a very expensive spine.",
+				"options": [
+					{
+						"say": "...What?",
+						"to": "slip"
+					},
+					{
+						"say": "Goodnight, Rosa.",
+						"to": ""
+					}
+				]
+			},
+			"slip": {
+				"text": "A very expansive mind. I said mind. Off you pop.",
+				"options": [
+					{
+						"say": "(Off you pop)",
+						"to": ""
+					}
+				]
+			},
+			"bowl": {
+				"text": "It's not silver, it's cold.",
+				"options": [
+					{
+						"say": "It has a crest on it.",
+						"to": "crest"
+					},
+					{
+						"say": "Fair enough.",
+						"to": ""
+					}
+				]
+			},
+			"crest": {
+				"text": "That's a stain. It's a stain of a lion holding a leg. Very common stain.",
+				"options": [
+					{
+						"say": "I see.",
+						"to": ""
+					}
+				]
+			},
+			"no": {
+				"text": [
+					"Not today, he says, with all those fingers.",
+					"That's all right. I'll just have your hat when you're asleep."
+				],
+				"options": [
+					{
+						"say": "I don't have a hat.",
+						"to": ""
+					}
+				]
+			},
+			"friend": {
+				"text": "Police like the front door. They never look in the wardrobe. That's free, that one. My father owned the police.",
+				"options": [
+					{
+						"say": "Give her something from your bag.",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"give_any rosa"
+						],
+						"to": "thanks"
+					},
+					{
+						"say": "Your father what?",
+						"to": "slip"
+					},
+					{
+						"say": "Thank you, Rosa.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"elbows": {
+		"start": [
+			[
+				"flag skin 1",
+				"skin"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Skin Laundry, love. In at nine, out by five. Arms up, let's have you.",
+					"Don't hug me. Eleven elbows. You'd need a map."
+				],
+				"options": [
+					{
+						"say": "What do people bring in?",
+						"to": "stains"
+					},
+					{
+						"say": "Do you ever mix them up?",
+						"to": "mix"
+					},
+					{
+						"say": "Just looking.",
+						"to": ""
+					}
+				]
+			},
+			"stains": {
+				"text": "Soup. Ink. Regret. Regret doesn't come out, but I can get it to match.",
+				"options": [
+					{
+						"say": "Lovely.",
+						"to": ""
+					}
+				]
+			},
+			"mix": {
+				"text": "Never. Once. Tuesdays. A bishop went home as a plumber and won't come back in. Very happy, I'm told. Lovely pipes.",
+				"options": [
+					{
+						"say": "Good for the bishop.",
+						"to": ""
+					}
+				]
+			},
+			"skin": {
+				"text": "Collecting? Have you got your ticket?",
+				"options": [
+					{
+						"say": "It's... the medium one. That's me. That's mine.  {check charm 40}",
+						"check": [
+							"charm",
+							40,
+							"believed",
+							"refused"
+						],
+						"to": ""
+					},
+					{
+						"say": "Swap you this for a clean one.",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"give_any elbows",
+							"give plain_skin elbows"
+						],
+						"to": "swap"
+					},
+					{
+						"say": "It's for Raw Barry. He's got a date.",
+						"if": [
+							"!flag elbows_told 1"
+						],
+						"to": "barry"
+					},
+					{
+						"say": "I must have lost it.",
+						"to": ""
+					}
+				]
+			},
+			"barry": {
+				"text": "Moira from the eels? About time. I can't give stock away, love, but the line outside's only held with a crank, and I'm very deaf on that side.",
+				"do": [
+					"set elbows_told 1"
+				],
+				"options": [
+					{
+						"say": "You're a good woman, Grandma Elbows.",
+						"to": ""
+					}
+				]
+			},
+			"believed": {
+				"text": "Course it is, I can see it in the ears. There you go, love. Pressed the folds and everything.",
+				"do": [
+					"give plain_skin elbows",
+					"heat 5"
+				],
+				"options": [
+					{
+						"say": "(Take a stranger's skin)",
+						"to": ""
+					}
+				]
+			},
+			"refused": {
+				"text": "That one's a Mr. Pettibone, love, and he's stood behind you. He's cold.",
+				"do": [
+					"heat 3"
+				],
+				"options": [
+					{
+						"say": "My mistake, Mr. Pettibone.",
+						"to": ""
+					}
+				]
+			},
+			"swap": {
+				"text": "Ooh, that'll boil up nicely. The soap, I mean. Here you are, fresh off the rail.",
+				"options": [
+					{
+						"say": "Thank you.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"pawl": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Pawl's Paws, Claws and Pawn. Something for something. Nothing for nothing.",
+					"Welcome aboard. It's a shop, but I like to say it."
+				],
+				"options": [
+					{
+						"say": "Let's trade.",
+						"do": [
+							"trade pawl"
+						],
+						"to": ""
+					},
+					{
+						"say": "Where do you get all this?",
+						"to": "where"
+					},
+					{
+						"say": "Why are you a captain?",
+						"to": "captain"
+					},
+					{
+						"say": "Just browsing.",
+						"to": ""
+					}
+				]
+			},
+			"where": {
+				"text": "Honest folk down on their luck. Dishonest folk up on theirs. Some of it walks in on its own.",
+				"options": [
+					{
+						"say": "Let's trade.",
+						"do": [
+							"trade pawl"
+						],
+						"to": ""
+					},
+					{
+						"say": "I see.",
+						"to": ""
+					}
+				]
+			},
+			"captain": {
+				"text": "I had a boat. I pawned the boat. To me. I still owe me for it.",
+				"options": [
+					{
+						"say": "Tough negotiator.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"tibia": {
+		"start": [
+			[
+				"flag survey 1",
+				"complaint"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": "Good evening. Returns and Complaints. Do you have a receipt? No? Then nothing has happened to you, and we're pleased for you.",
+				"options": [
+					{
+						"say": "What is it you people do?",
+						"to": "do"
+					},
+					{
+						"say": "Evening.",
+						"to": ""
+					}
+				]
+			},
+			"do": {
+				"text": "We relocate things from people who have them. It's a logistics business. Mama Femur has a certificate.",
+				"options": [
+					{
+						"say": "I bet she does.",
+						"to": ""
+					}
+				]
+			},
+			"complaint": {
+				"text": "Ah, our customer! We took a part from you while you slept. How would you rate the experience, from one to five?",
+				"options": [
+					{
+						"say": "Five. Gentle, punctual, I barely woke.",
+						"to": "five"
+					},
+					{
+						"say": "One. Give it back.",
+						"to": "one"
+					},
+					{
+						"say": "I'd like to speak to your manager.  {check nerve 40}",
+						"check": [
+							"nerve",
+							40,
+							"manager",
+							"nomanager"
+						],
+						"to": ""
+					},
+					{
+						"say": "(Pretend to read a poster)",
+						"to": ""
+					}
+				]
+			},
+			"five": {
+				"text": "Five! Nobody gives us five. He'll have that framed. For a five, sir or madam, you get your part back and a pen.",
+				"do": [
+					"return_stolen",
+					"set survey 9"
+				],
+				"options": [
+					{
+						"say": "Is the pen a finger?",
+						"to": "pen"
+					}
+				]
+			},
+			"pen": {
+				"text": "It writes, doesn't it?",
+				"options": [
+					{
+						"say": "It does.",
+						"to": ""
+					}
+				]
+			},
+			"one": {
+				"text": "I'm sorry to hear that. Refunds are for fours and above. You may exchange it for something of equal sentimental value.",
+				"options": [
+					{
+						"say": "Take this instead.",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"give_any tibia",
+							"return_stolen",
+							"set survey 9"
+						],
+						"to": "even"
+					},
+					{
+						"say": "Fine. Five.",
+						"to": "sulk"
+					},
+					{
+						"say": "It's in that crate, isn't it?",
+						"to": "crate"
+					}
+				]
+			},
+			"sulk": {
+				"text": "It doesn't count if you say it like that.",
+				"options": [
+					{
+						"say": "I'll come back when I mean it.",
+						"to": ""
+					}
+				]
+			},
+			"crate": {
+				"text": "What crate? I'm going to look out of this window for a while, at regular intervals, for my nerves. Kindly don't go near the crate.",
+				"options": [
+					{
+						"say": "Of course not.",
+						"to": ""
+					}
+				]
+			},
+			"even": {
+				"text": "A pleasure doing business. I'd shake your hand, but I'd have to log it.",
+				"options": [
+					{
+						"say": "Goodnight.",
+						"to": ""
+					}
+				]
+			},
+			"manager": {
+				"text": "There's no need to involve Mama. She's got her feet up. Several. Here. Take it. Tell her nothing.",
+				"do": [
+					"return_stolen",
+					"set survey 9",
+					"set mama_knows 1"
+				],
+				"options": [
+					{
+						"say": "Wise man.",
+						"to": ""
+					}
+				]
+			},
+			"nomanager": {
+				"text": "She's just behind that door, and she's in a mood, and she's holding somebody else's temper. Shall I knock?",
+				"options": [
+					{
+						"say": "...No, thank you.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"seat": {
+		"start": [
+			[
+				"flag seat 2",
+				"caught"
+			],
+			[
+				"",
+				"gone"
+			]
+		],
+		"nodes": {
+			"gone": {
+				"text": "They have nothing to say to you.",
+				"options": [
+					{
+						"say": "Fair.",
+						"to": ""
+					}
+				]
+			},
+			"caught": {
+				"text": "(They sit with their back to you. It's all back.) Thirty years you've sat on us. Not one thank-you. Do you know what that casino chair is like?",
+				"options": [
+					{
+						"say": "I'm sorry. I took you for granted.",
+						"to": "sorry",
+						"do": []
+					},
+					{
+						"say": "You left at rush hour. I had to stand on a bus.",
+						"to": "bus",
+						"do": []
+					},
+					{
+						"say": "You're free. Go. Live.",
+						"do": [
+							"free_seat",
+							"set seat 9",
+							"give leopard_buttocks"
+						],
+						"to": "free"
+					}
+				]
+			},
+			"bus": {
+				"text": "...Was it the number nine?",
+				"options": [
+					{
+						"say": "It was the number nine.",
+						"to": "sorry"
+					}
+				]
+			},
+			"sorry": {
+				"text": "We want a cushion. A proper one. And we want to go dancing.",
+				"options": [
+					{
+						"say": "Velvet. And Thursdays.",
+						"do": [
+							"seat_back",
+							"set seat 9"
+						],
+						"to": "home"
+					},
+					{
+						"say": "You're buttocks. Get on.",
+						"do": [
+							"seat_back",
+							"set seat 9",
+							"set seat_grudge 1"
+						],
+						"to": "grudge"
+					}
+				]
+			},
+			"home": {
+				"text": "Turn round, then. And bend your knees, we're not as young as we were.",
+				"options": [
+					{
+						"say": "(Turn round)",
+						"to": ""
+					}
+				]
+			},
+			"grudge": {
+				"text": "Oh, that's how it is. Fine. We'll remember this next time you're trying to look dignified.",
+				"options": [
+					{
+						"say": "(Turn round)",
+						"to": ""
+					}
+				]
+			},
+			"free": {
+				"text": "Really? Oh. Oh, we hadn't planned this far. We've always wanted to see the sea. Here, a friend's going spare. Very confident.",
+				"options": [
+					{
+						"say": "Send a postcard.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"whole": {
+		"start": [
+			[
+				"flag chase 1",
+				"caught"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": "Good evening. Inspector Whole. Two arms, two legs, all original. I'm in no hurry. I never am.",
+				"options": [
+					{
+						"say": "Good evening, Inspector.",
+						"to": ""
+					}
+				]
+			},
+			"caught": {
+				"text": "There you are. Please don't run, you'll only leave things behind. You were at an illegal card game. I have it in writing, in several people's handwriting, all from one hand.",
+				"options": [
+					{
+						"say": "It's a fair cop. (He takes the most valuable thing in your bag)",
+						"do": [
+							"evidence",
+							"heat -40",
+							"let_go"
+						],
+						"to": "fair"
+					},
+					{
+						"say": "It wasn't me. It was my left hand.",
+						"do": [
+							"set court 1",
+							"heat -25",
+							"let_go"
+						],
+						"to": "hand"
+					},
+					{
+						"say": "Would a kidney change your mind?",
+						"to": "bribe"
+					},
+					{
+						"say": "Look behind you, Inspector!  {check nerve 25}",
+						"check": [
+							"nerve",
+							25,
+							"slip",
+							"noslip"
+						],
+						"to": ""
+					}
+				]
+			},
+			"fair": {
+				"text": "Thank you for being honest. It's rare. Here's a receipt. Mind the step, you've only the one good knee.",
+				"options": [
+					{
+						"say": "Goodnight, Inspector.",
+						"to": ""
+					}
+				]
+			},
+			"hand": {
+				"text": "Is that so? Then your hand will need a lawyer, and you'll need to bring it. You'll both be hearing from the court.",
+				"options": [
+					{
+						"say": "We look forward to it.",
+						"to": ""
+					}
+				]
+			},
+			"bribe": {
+				"text": "I have two. They came with me. Now: honest, or in court?",
+				"options": [
+					{
+						"say": "Honest. (He takes the most valuable thing in your bag)",
+						"do": [
+							"evidence",
+							"heat -40",
+							"let_go"
+						],
+						"to": "fair"
+					},
+					{
+						"say": "Court. My left hand did it.",
+						"do": [
+							"set court 1",
+							"heat -25",
+							"let_go"
+						],
+						"to": "hand"
+					}
+				]
+			},
+			"slip": {
+				"text": "...There's nobody there. That's odd. There's nobody here, either.",
+				"do": [
+					"let_go"
+				],
+				"options": [
+					{
+						"say": "(You are already somewhere else)",
+						"to": ""
+					}
+				]
+			},
+			"noslip": {
+				"text": "I checked before I spoke to you. I always check. Now, then.",
+				"options": [
+					{
+						"say": "Fine. (He takes the most valuable thing in your bag)",
+						"do": [
+							"evidence",
+							"heat -40",
+							"let_go"
+						],
+						"to": "fair"
+					},
+					{
+						"say": "My left hand did it.",
+						"do": [
+							"set court 1",
+							"heat -25",
+							"let_go"
+						],
+						"to": "hand"
+					}
+				]
+			}
+		}
+	}
+}

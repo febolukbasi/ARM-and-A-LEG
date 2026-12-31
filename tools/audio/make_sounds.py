@@ -61,3 +61,8 @@ for at, m, d in tune:
 H = R // 2
 for name, x, g in [("bass", bass, .6), ("drums", drums, .28), ("piano", piano, .35), ("horn", horn, .42)]:
     y = np.convolve(x, np.ones(2) / 2, "same")[::2]; y = y / np.abs(y).max() * g; w = wave.open(f"{out}/band_{name}.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(H); w.writeframes((y * 32767).astype("<i2").tobytes()); w.close()
+# ---- the car and the law
+t = T(1.0); rng = np.random.default_rng(8); x = sum(np.sin(2 * np.pi * 38 * k * t + rng.uniform(0, 6)) / k ** .8 for k in range(1, 14)); n = band(rng.normal(size=R * 2), 100, 900); f = np.linspace(0, 1, R); n = n[:R] * np.sqrt(f) + n[R:] * np.sqrt(1 - f)
+save("engine", np.tanh(x * .8) * (1 + .35 * np.sin(2 * np.pi * 19 * t)) + n * .35 * (1 + np.sin(2 * np.pi * 19 * t)), .4)
+t = T(1.1); save("crash", band(rng.normal(size=len(t)), 60, 1500) * np.exp(-t * 9) + sum(np.sin(2 * np.pi * fr * t) * np.exp(-t * rng.uniform(4, 11)) * .22 for fr in (312, 497, 811, 1290, 1733)) + np.where(t > .25, band(rng.normal(size=len(t)), 2500, 9000), 0) * np.exp(-np.clip(t - .25, 0, 9) * 9) * .5, .75)
+t = T(1.2); save("whistle", np.sin(2 * np.pi * np.cumsum(2350 + 160 * np.sign(np.sin(2 * np.pi * 27 * t))) / R) * np.minimum(1, t * 40) * np.minimum(1, (1.2 - t) * 8) + .3 * band(rng.normal(size=len(t)), 2000, 5000) * .5, .4)

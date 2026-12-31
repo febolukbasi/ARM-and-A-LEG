@@ -1,0 +1,17 @@
+{
+	"skin": {"title": "Barry has a date", "stages": {
+		"1": "Raw Barry has a date tonight and no skin. Find him some. The Skin Laundry has plenty, there's a washing line outside it, and you're wearing one yourself. Bring it to him at the table.",
+		"9": "Barry went on his date. It went the way it went."}},
+	"seat": {"title": "Behind your back", "stages": {
+		"1": "Your buttocks have left you and are doing laps of the block. Catch them. A car would help.",
+		"2": "You caught them. They'd like a word. Talk to them where you put them down, outside the flats.",
+		"9": "You and your buttocks have reached an understanding."}},
+	"survey": {"title": "Customer satisfaction", "stages": {
+		"1": "Gentlemen in nice suits took something of yours in the night and left a receipt. It says: Returns and Complaints, Back Street.",
+		"9": "Your complaint has been resolved."}},
+	"ferris": {"title": "Ferris's fourth ear", "stages": {
+		"1": "Ferris sold his legs' good boots for Tuesday and now owes a man called Glenn. You said you'd bring him tea.",
+		"9": "Ferris has slept, eaten, and remembered his own middle name. It's Glenn."}},
+	"court": {"title": "Summons", "stages": {
+		"1": "You're due in court. The courthouse opens in the next update of this street; keep your left hand where people can see it."}}
+}

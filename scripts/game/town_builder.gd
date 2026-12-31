@@ -94,16 +94,13 @@ static func environment(into: Node3D) -> void:
 	into.add_child(moon)
 
 
+## A loop of road round one block. The numbers match core/ways.gd.
 static func street(into: Node3D) -> void:
 	var road := ground(Color(0.075, 0.075, 0.085), false)
 	var paving := ground(Color(0.15, 0.145, 0.135), true)
-	solid(into, Vector3(72, 0.2, 7.0), Vector3(0, -0.1, 0), road)
-	for side: float in [-1.0, 1.0]:
-		solid(into, Vector3(72, 0.25, 2.4), Vector3(0, 0.025, side * 4.7), paving)
-		# a low ramp, so wheels, crawlers and heads can get up the kerb
-		var ramp := solid(into, Vector3(72, 0.05, 0.5), Vector3(0, 0.045, side * 3.32), paving)
-		ramp.rotation.x = side * -0.36
-		ramp.get_child(0).visible = false
+	solid(into, Vector3(100, 0.2, 78), Vector3(1, -0.1, -26.5), road)
+	for r: Rect2 in [Rect2(-36.4, -49.5, 74.8, 46.0), Rect2(-46, 3.5, 95, 2.4), Rect2(-46, -58.9, 95, 2.4), Rect2(-45.8, -56.5, 2.4, 60), Rect2(45.4, -56.5, 2.4, 60)]:
+		_pavement(into, r, paving)
 	var line := BackRoom.mat(Color(0.42, 0.38, 0.26), 0.6, 0.6, 2.0)
 	for i in 13:
 		BackRoom.box(into, Vector3(1.6, 0.006, 0.11), Vector3(-30 + i * 5, 0.003, 0.05 * sin(i * 2.0)), line)
@@ -125,16 +122,90 @@ static func street(into: Node3D) -> void:
 		solid(into, Vector3(w - 0.04, plot[2], 9.0), Vector3((plot[0] + plot[1]) * 0.5, (plot[2] as float) * 0.5, 10.4), facade(plot[3], w + 20.0, 0.30))
 	_shopfront(into, Vector3(-11.5, FLOOR, 5.85), 7.0, "SOUP OF THE DAY", Color(1.0, 0.7, 0.35), -1.0, 3)
 	_shopfront(into, Vector3(27.0, FLOOR, 5.85), 9.0, "SECOND-HAND HANDS", Color(1.0, 0.45, 0.62), -1.0, 8)
-	# both ends are shut, with a reason
 	for end: float in [-1.0, 1.0]:
-		var wall := solid(into, Vector3(0.5, 14, 14), Vector3(end * 34.5, 7, 0), facade(Color(0.17, 0.13, 0.12), 60.0 + end, 0.25, 2.0))
-		wall.rotation.y = end * 0.06
-		for k in 3:
-			solid(into, Vector3(0.12, 0.28, 2.0), Vector3(end * 31.6, 0.75, -2.3 + k * 2.3), BackRoom.mat(Color(0.75, 0.32, 0.10), 0.6, 0.5, 2.0)).rotation.x = 0.03 * (k - 1)
-		sign_(into, "ROAD CLOSED\nit has gone to stay\nwith its sister", Vector3(end * 31.4, 1.65, 0), Color(1, 0.85, 0.5), 60, -end * PI / 2)
+		var shut := 47.6 if end > 0 else -45.6
+		solid(into, Vector3(8, 14, 76), Vector3(shut + end * 4.2, 7, -26.5), facade(Color(0.17, 0.13, 0.12), 60.0 + end, 0.25, 2.0))
+	solid(into, Vector3(12, 11, 9), Vector3(-40.0, 5.5, 10.4), facade(Color(0.26, 0.20, 0.16), 71.0, 0.3))
+	solid(into, Vector3(12, 12.5, 9), Vector3(42.0, 6.2, 10.4), facade(Color(0.19, 0.17, 0.19), 72.0, 0.3))
+	# the inside of the block, and its other three faces
+	solid(into, Vector3(69.8, 7.5, 25.2), Vector3(1.0, 3.75, -26.5), facade(Color(0.20, 0.16, 0.14), 81.0, 0.25))
+	for i in 6:
+		solid(into, Vector3(11.6, 9.0 + sin(i * 2.7) * 2.0, 8.0), Vector3(-28.0 + i * 11.7, 4.5 + sin(i * 2.7), -43.1), facade([Color(0.28, 0.17, 0.12), Color(0.18, 0.18, 0.19), Color(0.31, 0.20, 0.15)][i % 3], 90.0 + i, 0.4))
+	# back street
+	for i in 7:
+		var high := 9.5 + sin(i * 1.9) * 2.5
+		solid(into, Vector3(13.3, high, 8.0), Vector3(-39.0 + i * 13.4, high * 0.5, -62.95), facade([Color(0.17, 0.15, 0.15), Color(0.27, 0.15, 0.11), Color(0.21, 0.20, 0.17)][i % 3], 100.0 + i, 0.3))
+	_shopfront(into, Vector3(10.0, FLOOR, -58.9), 10.0, "RETURNS & COMPLAINTS", Color(0.95, 0.88, 0.70), 1.0, 4)
+	_shopfront(into, Vector3(-16.0, FLOOR, -58.9), 9.0, "THE EEL WAREHOUSE", Color(1.0, 0.55, 0.85), 1.0, 6)
+	_shopfront(into, Vector3(30.0, FLOOR, -58.9), 9.0, "SECOND OPINIONS", Color(0.5, 0.95, 0.85), 1.0, 5)
+	_shopfront(into, Vector3(-4.0, FLOOR, -47.15), 9.0, "NOSES (USED)", Color(1.0, 0.7, 0.4), -1.0, 2)
+	_shopfront(into, Vector3(22.0, FLOOR, -47.15), 9.0, "WE BUY ANY LEG", Color(0.6, 1.0, 0.5), -1.0, 9)
+	var crate := BackRoom.mat(Color(0.26, 0.18, 0.10), 0.8, 0.5, 3.0)
+	solid(into, Vector3(1.1, 0.75, 0.8), Vector3(12.6, FLOOR + 0.375, -58.1), crate)
+	sign_(into, "RETURNS", Vector3(12.6, FLOOR + 0.45, -57.68), Color(0.9, 0.8, 0.6), 34)
+	for i in 5:
+		_lamp_post(into, Vector3(-30.0 + i * 15.0, FLOOR, -49.75 if i % 2 == 0 else -56.25), -1.0 if i % 2 == 1 else 1.0, i * 2 + 1)
+	for i in 3:
+		_lamp_post(into, Vector3(-43.6, FLOOR, -10.0 - i * 16.0), 1.0, i * 2 + 1, PI / 2)
+		_lamp_post(into, Vector3(45.6, FLOOR, -10.0 - i * 16.0), -1.0, i * 2 + 1, PI / 2)
+	# somebody else's cars, none of which will ever move again
+	for p: Array in [[Vector3(-26, 0, 2.4), PI / 2, Color(1.7, 0.55, 0.45)], [Vector3(-3, 0, -50.4), -PI / 2, Color(1.6, 1.4, 1.1)], [Vector3(44.2, 0, -36), 0.0, Color(0.6, 0.7, 1.3)]]:
+		_parked(into, p[0], p[1], p[2])
+	_wardrobe(into, Vector3(5.2, FLOOR, 14.6))
 	for i in 6:
 		_lamp_post(into, Vector3(-27.0 + i * 10.8, FLOOR, 3.75 if i % 2 == 0 else -3.75), 1.0 if i % 2 == 0 else -1.0, i)
 	_clutter(into)
+
+
+static func _pavement(into: Node3D, r: Rect2, m: Material) -> void:
+	var c := r.get_center()
+	solid(into, Vector3(r.size.x, 0.25, r.size.y), Vector3(c.x, 0.025, c.y), m)
+	# low ramps, so wheels, crawlers and heads can get up the kerb
+	for s: float in [-1.0, 1.0]:
+		var a := solid(into, Vector3(r.size.x, 0.05, 0.5), Vector3(c.x, 0.045, c.y + s * (r.size.y * 0.5 + 0.18)), m)
+		a.rotation.x = s * 0.36
+		var b := solid(into, Vector3(0.5, 0.05, r.size.y), Vector3(c.x + s * (r.size.x * 0.5 + 0.18), 0.045, c.y), m)
+		b.rotation.z = s * -0.36
+		a.get_child(0).visible = false
+		b.get_child(0).visible = false
+
+
+static func _parked(into: Node3D, at: Vector3, turn: float, dye: Color) -> void:
+	var b := StaticBody3D.new()
+	into.add_child(b)
+	b.position = at
+	b.rotation.y = turn
+	var c := CollisionShape3D.new()
+	var s := BoxShape3D.new()
+	s.size = Vector3(1.7, 1.45, 4.2)
+	c.shape = s
+	c.position.y = 0.8
+	b.add_child(c)
+	var car := (load("res://assets/vehicles/car.glb") as PackedScene).instantiate() as Node3D
+	b.add_child(car)
+	car.rotation.z = 0.03
+	for m: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
+		m.visibility_range_end = 60.0
+		if m.name.to_lower().contains("body"):
+			var paint := (m.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+			paint.albedo_color = dye
+			m.material_override = paint
+	for x: float in [0.74, -0.74]:
+		for z: float in [1.32, -1.32]:
+			if x > 0 and z < 0:                                             # somebody needed one
+				continue
+			var w := (load("res://assets/vehicles/car_wheel.glb") as PackedScene).instantiate() as Node3D
+			b.add_child(w)
+			w.position = Vector3(x, 0.335, z)
+			w.rotation.y = 0.0 if x > 0 else PI
+
+
+static func _wardrobe(into: Node3D, at: Vector3) -> void:
+	var wood := BackRoom.mat(Color(0.17, 0.09, 0.05), 0.5, 0.5, 2.0)
+	solid(into, Vector3(0.8, 2.1, 1.5), at + Vector3(0, 1.05, 0), wood)
+	for s: float in [-1.0, 1.0]:
+		BackRoom.box(into, Vector3(0.04, 1.8, 0.66), at + Vector3(-0.42, 1.08, s * 0.36), BackRoom.mat(Color(0.23, 0.12, 0.07), 0.45, 0.5, 2.0))
+		BackRoom.tube(into, 0.022, 0.022, 0.05, at + Vector3(-0.46, 1.05, s * 0.06), BackRoom.mat(Color(0.7, 0.5, 0.2), 0.3), 10).rotation.z = PI / 2
 
 
 static func _shopfront(into: Node3D, at: Vector3, w: float, text: String, colour: Color, out: float, n: int) -> void:
@@ -144,9 +215,30 @@ static func _shopfront(into: Node3D, at: Vector3, w: float, text: String, colour
 	glass.roughness = 0.06
 	glass.emission_enabled = true
 	glass.emission = colour.lerp(Color(1.0, 0.65, 0.35), 0.6)
-	glass.emission_energy_multiplier = 0.10 + 0.10 * (n % 3)
+	glass.emission_energy_multiplier = 0.55 + 0.25 * (n % 3)
+	var glow := GradientTexture2D.new()                                      # one weak lamp somewhere behind the glass
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.3 + 0.2 * (n % 3), 0.05)
+	glow.fill_to = Vector2(0.5, 1.05)
+	glow.gradient = Gradient.new()
+	glow.gradient.set_color(0, Color(0.85, 0.85, 0.85))
+	glow.gradient.set_color(1, Color(0.015, 0.015, 0.015))
+	glow.gradient.add_point(0.35, Color(0.16, 0.16, 0.16))
+	glass.emission_texture = glow
+	glass.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY
 	BackRoom.box(into, Vector3(w, 3.1, 0.10), at + Vector3(0, 1.55, 0), wood)
-	BackRoom.box(into, Vector3(w * 0.52, 1.75, 0.06), at + Vector3(-w * 0.17, 1.55, out * 0.05), glass)
+	var pane := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(w * 0.52, 1.75)
+	quad.material = glass
+	pane.mesh = quad
+	into.add_child(pane)
+	pane.position = at + Vector3(-w * 0.17, 1.55, out * 0.075)
+	pane.rotation.y = 0.0 if out > 0 else PI
+	for k in 4:                                                              # window bars
+		BackRoom.box(into, Vector3(0.05, 1.85, 0.07), at + Vector3(-w * 0.43 + k * w * 0.52 / 3.0, 1.55, out * 0.08), wood)
+	for y: float in [0.66, 2.44]:
+		BackRoom.box(into, Vector3(w * 0.53, 0.07, 0.16), at + Vector3(-w * 0.17, y, out * 0.10), wood)
 	BackRoom.box(into, Vector3(0.95, 2.15, 0.08), at + Vector3(w * 0.30, 1.08, out * 0.05), BackRoom.mat(colour * 0.25, 0.4, 0.4, 1.5))
 	BackRoom.box(into, Vector3(w * 1.02, 0.60, 0.22), at + Vector3(0, 3.02, out * 0.08), wood).rotation.z = sin(n * 3.1) * 0.012
 	sign_(into, text, at + Vector3(0, 3.02, out * 0.21), colour, int(clampf(w * 1050.0 / text.length() / 6.0, 50, 105)), 0.0 if out > 0 else PI)
@@ -164,12 +256,12 @@ static func _shopfront(into: Node3D, at: Vector3, w: float, text: String, colour
 			m.position = at + Vector3(-w * 0.17 + (i - 1) * w * 0.15, 0.78 + b.size.y * k * 0.5, out * 0.17) + Vector3(b.get_center().x, -b.get_center().y, b.get_center().z) * k
 
 
-static func _lamp_post(into: Node3D, at: Vector3, side: float, n: int) -> void:
+static func _lamp_post(into: Node3D, at: Vector3, side: float, n: int, turn := 0.0) -> void:
 	var iron := BackRoom.mat(Color(0.07, 0.08, 0.08), 0.5, 0.3, 2.0)
 	var post := Node3D.new()
 	into.add_child(post)
 	post.position = at
-	post.rotation = Vector3(0, 0, sin(n * 1.7) * 0.035)
+	post.rotation = Vector3(0, turn, sin(n * 1.7) * 0.035)
 	BackRoom.tube(post, 0.045, 0.075, 5.0, Vector3(0, 2.5, 0), iron, 12)
 	BackRoom.box(post, Vector3(0.07, 0.07, 1.3), Vector3(0, 4.95, -side * 0.6), iron)
 	var bulb := StandardMaterial3D.new()
@@ -243,12 +335,17 @@ static func _clutter(into: Node3D) -> void:
 		s.scale_amount_max = 2.0
 		s.position = p
 		into.add_child(s)
-	# washing line of skins across the road
+	# washing line of skins across the road, and the crank that holds it
+	BackRoom.box(into, Vector3(0.12, 0.5, 0.10), Vector3(-19, 1.25, -5.75), tin)
+	var wheel := BackRoom.tube(into, 0.17, 0.17, 0.03, Vector3(-19, 1.3, -5.66), tin, 20)
+	wheel.rotation.x = PI / 2
+	BackRoom.tube(into, 0.018, 0.018, 0.12, Vector3(-18.89, 1.38, -5.60), tin, 8).rotation.x = PI / 2
 	var rope := BackRoom.mat(Color(0.3, 0.28, 0.25))
 	BackRoom.tube(into, 0.012, 0.012, 11.6, Vector3(-19, 6.6, 0), rope, 6).rotation.x = PI / 2
 	for i in 4:
 		var skin := (load(PartModel.LIGHT % ["skin", "skin_dark", "skin_sunburn", "skin_brown"][i]) as PackedScene).instantiate() as Node3D
 		into.add_child(skin)
+		skin.add_to_group("washing")
 		var b := PartModel.bounds(skin)
 		skin.position = Vector3(-19, 6.6 - b.end.y, -3.3 + i * 2.1)
 		skin.rotation.y = PI / 2 + sin(i * 2.0) * 0.2

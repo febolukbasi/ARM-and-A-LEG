@@ -1,0 +1,673 @@
+class_name StoryHost
+extends Node
+## The host's half of everything that happens to you: conversations, quests, suspicion, raids, thefts, trading and who
+## is in the car. What people say and what it leads to is in data/talk.json, data/quests.json and data/cards.json.
+##
+## Conversation effects ("do"): set/add FLAG N, heat N, give KIND [OWNER], give_any PERSON (your least valuable bag part),
+## wear_from_bag / wear_from_me PERSON SLOT, cards NAME, trade PERSON, evidence, let_go, expose, return_stolen, seat_back, free_seat.
+## Conditions ("if"): flag F N, bag SLOT|any, wearing SLOT, heat N, tea. A leading ! means not.
+
+const RAID_AT := 60.0
+const SHOP := "shop:pawl"
+const SHOP_SIZE := 7
+
+var town: TownHost
+var poker: Node                                                  # the PokerHost, once the table exists
+var talk: Dictionary = {}
+var cards: Dictionary = {}
+var actors: Dictionary = {}                                      # "@name" -> {at, to, turn, speed, mode, ...}
+var car: Dictionary = {"driver": "", "passenger": "", "at": Vector3(22, 0, 2.3), "turn": PI / 2}
+var hidden: Dictionary = {}
+var _open: Dictionary = {}                                       # person -> [who, node]
+var _pending: Dictionary = {}                                    # person -> effect to run after the picture cards
+var _calm := 0.0
+var _chase_left := 0.0
+var _tomas_in := 100.0
+var _send := 0.0
+
+
+func _ready() -> void:
+	talk = JSON.parse_string(FileAccess.get_file_as_string("res://data/talk.json"))
+	cards = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
+	Link.from_person.connect(_on_person)
+	Link.person_joined.connect(func(_p: String, _b: bool) -> void: share.call_deferred())
+	Link.person_left.connect(_on_left)
+	for who: String in ["ferris", "rosa", "elbows", "pawl"]:
+		World.ensure(who)
+	_stock()
+	if World.flag("seat") == 1:
+		_start_seat()
+	elif World.flag("seat") == 2:
+		_seat_waits()
+	share()
+
+
+func share() -> void:
+	Link.to_all("story", {"flags": World.flags, "heat": World.heat, "car": [car["driver"], car["passenger"]]})
+
+
+func set_flag(what: String, to: int) -> void:
+	if World.flag(what) == to:
+		return
+	World.flags[what] = to
+	share()
+	Link.to_all("event", {"type": "quest", "quest": what, "stage": to})
+
+
+func heat(by: float) -> void:
+	World.heat = clampf(World.heat + by, 0.0, 100.0)
+	share()
+
+
+func tell(person: String, text: String) -> void:
+	Link.to_person(person, "event", {"type": "note", "text": text})
+
+
+func where(person: String) -> Vector3:
+	return town.where.get(person, Vector3.ZERO)
+
+
+func players() -> Array[String]:
+	var out: Array[String] = []
+	for p: String in Link.roster:
+		if Link.here(p) and town.where.has(p):
+			out.append(p)
+	return out
+
+
+# ---------------------------------------------------------------- talking
+
+func _near(person: String, who: String) -> bool:
+	if who == "whole":
+		return _open.has(person) and _open[person][0] == "whole"
+	if who == "seat":
+		return actors.has("@seat") and (actors["@seat"]["at"] as Vector3).distance_to(where(person)) < 5.0
+	if poker != null and (poker.get("npcs") as Array).has(who):
+		return Ways.room(where(person)) == "casino" and World.flag("chase") == 0
+	var spot: Array = World.people.get(who, {}).get("place", [])
+	return spot.size() == 4 and Vector3(spot[0], spot[1], spot[2]).distance_to(where(person)) < 5.0
+
+
+func start_talk(person: String, who: String) -> void:
+	if not talk.has(who) or not _near(person, who):
+		return
+	for entry: Array in talk[who]["start"]:
+		if _is(person, entry[0]):
+			_go(person, who, entry[1])
+			return
+
+
+func _go(person: String, who: String, node: String) -> void:
+	if node == "":
+		_open.erase(person)
+		Link.to_person(person, "talk", {})
+		return
+	_open[person] = [who, node]
+	var n: Dictionary = talk[who]["nodes"][node]
+	for what: String in n.get("do", []):
+		_do(person, who, what)
+	if not _open.has(person):
+		return
+	var options: Array = []
+	for i in (n["options"] as Array).size():
+		var o: Dictionary = n["options"][i]
+		if (o.get("if", []) as Array).all(func(c: String) -> bool: return _is(person, c)):
+			options.append([i, _filled(person, o["say"])])
+	var text: String = n["text"] if n["text"] is String else (n["text"] as Array).pick_random()
+	Link.to_person(person, "talk", {"who": who, "text": text, "options": options})
+
+
+## Shows the true chance of a check, and names what you would be giving away.
+func _filled(person: String, say: String) -> String:
+	var a := say.find("{check ")
+	if a >= 0:
+		var words := say.substr(a + 7, say.find("}", a) - a - 7).split(" ")
+		say = say.left(a) + "[%d%%]" % roundi(chance(person, words[0], words[1].to_float()) * 100)
+	if say.contains("from your bag") and _cheapest(person) != 0:
+		say = say.trim_suffix(".") + " [%s]" % PartCatalog.part_name(World.ledger.kind_of(_cheapest(person))).to_lower()
+	return say
+
+
+func chance(person: String, stat: String, base: float) -> float:
+	return clampf(base / 100.0 + World.body(person).stat(stat) * 0.07 + World.body(person).stat("luck") + World.luck_from_tea(person), 0.05, 0.95)
+
+
+func _pick(person: String, i: int) -> void:
+	if not _open.has(person):
+		return
+	var who: String = _open[person][0]
+	var node: String = _open[person][1]
+	var options: Array = talk[who]["nodes"][node]["options"]
+	if i < 0 or i >= options.size() or not _near(person, who):
+		_go(person, who, "")
+		return
+	var o: Dictionary = options[i]
+	if not (o.get("if", []) as Array).all(func(c: String) -> bool: return _is(person, c)):
+		return
+	for what: String in o.get("do", []):
+		_do(person, who, what)
+	if o.has("check"):
+		var c: Array = o["check"]
+		_go(person, who, c[2] if randf() < chance(person, c[0], float(c[1])) else c[3])
+	else:
+		_go(person, who, o["to"])
+
+
+func _is(person: String, what: String) -> bool:
+	if what == "":
+		return true
+	if what.begins_with("!"):
+		return not _is(person, what.substr(1))
+	var w := what.split(" ")
+	match w[0]:
+		"flag": return World.flag(w[1]) == w[2].to_int()
+		"heat": return World.heat >= w[1].to_float()
+		"tea": return float(World.cups.get(person, 0.0)) > 0.0
+		"bag": return _cheapest(person) != 0 if w[1] == "any" else _in_bag(person, w[1]) != 0
+		"wearing": return World.body(person).part_in(StringName(w[1])) != 0
+	push_error("unknown condition: " + what)
+	return false
+
+
+func _in_bag(person: String, slot: String) -> int:
+	for id in World.bag(person):
+		if PartCatalog.get_kind(World.ledger.kind_of(id))["slot"] == slot:
+			return id
+	return 0
+
+
+func _cheapest(person: String, dearest := false) -> int:
+	var best := 0
+	for id in World.bag(person):
+		var v := PartCatalog.value(World.ledger.kind_of(id))
+		if best == 0 or (v > PartCatalog.value(World.ledger.kind_of(best))) == dearest:
+			best = id
+	return best
+
+
+func _do(person: String, who: String, what: String) -> void:
+	var w := what.split(" ")
+	match w[0]:
+		"set": set_flag(w[1], w[2].to_int())
+		"add": set_flag(w[1], World.flag(w[1]) + w[2].to_int())
+		"heat": heat(w[1].to_float())
+		"give":
+			World.touch(World.ledger.create(w[1], w[2] if w.size() > 2 else "house", "bag:" + person))
+			tell(person, "%s goes in your bag." % PartCatalog.part_name(w[1]))
+		"give_any":
+			var id := _cheapest(person)
+			if id != 0:
+				World.ledger.move(id, "bag:" + w[1])
+		"wear_from_bag", "wear_from_me":
+			var id := _in_bag(person, w[2]) if w[0] == "wear_from_bag" else World.body(person).part_in(StringName(w[2]))
+			if id == 0:
+				return
+			if w[0] == "wear_from_me":
+				World.body(person).lose(StringName(w[2]), "bag:" + w[1])
+			World.body(w[1]).lose(StringName(w[2]), "city")
+			World.body(w[1]).attach(id, StringName(w[2]))
+			World.touch(id)
+		"cards":
+			var skin: Dictionary = World.ledger.part(World.body("barry").part_in(&"skin"))
+			_show_cards(person, w[1], {"owner": "tattoo", "owner_part": World.person_name(skin.get("owner", "house")) + "'s arm"})
+			if w[1] == "date":
+				World.touch(World.ledger.create("pianist_hand", "barry", "bag:" + person))
+		"trade": Link.to_person(person, "event", {"type": "trade"})
+		"evidence":
+			var id := _cheapest(person, true)
+			if id != 0:
+				World.ledger.move(id, "police")
+				tell(person, "Evidence: one %s. The receipt is very neat." % PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
+		"let_go": end_chase("")
+		"expose": _expose()
+		"return_stolen": _return_stolen(person)
+		"seat_back":
+			for id in World.ledger.parts_at("roam:seat"):
+				if not World.body(World.ledger.part(id)["owner"]).attach(id, &"buttocks", "born"):
+					World.ledger.move(id, "bag:" + person)
+				World.touch(id)
+			actors.erase("@seat")
+			Link.to_all("event", {"type": "gone", "who": "@seat"})
+		"free_seat":
+			for id in World.ledger.parts_at("roam:seat"):
+				World.ledger.move(id, "sea")
+			actors.erase("@seat")
+			Link.to_all("event", {"type": "gone", "who": "@seat"})
+		_: push_error("unknown effect: " + what)
+
+
+func _show_cards(person: String, which: String, fill := {}) -> void:
+	var out: Array = []
+	for line: String in cards[which]:
+		out.append(line.format(fill))
+	Link.to_person(person, "event", {"type": "cards", "lines": out})
+
+
+# ---------------------------------------------------------------- messages from players
+
+func _on_person(person: String, kind: String, data: Dictionary) -> void:
+	match kind:
+		"look": share()
+		"talk":
+			if data.has("who"):
+				start_talk(person, str(data["who"]))
+			else:
+				_pick(person, int(data.get("pick", -1)))
+		"trade": _trade(person, data)
+		"car": _car(person, str(data.get("do", "")))
+		"grab": _grab(person, str(data.get("what", "")))
+		"crash":
+			if car["driver"] == person:
+				for who: String in [car["driver"], car["passenger"]]:
+					if who != "":
+						town.sneeze(who, clampf(float(data.get("force", 0.3)), 0.0, 1.0))
+		"bump":
+			if car["driver"] == person:
+				_bump(str(data.get("what", "")))
+		"hide":
+			if data.get("on", false):
+				var seen := false
+				for a: String in actors:
+					seen = seen or (actors[a].get("mode", "") == "chase" and (actors[a]["at"] as Vector3).distance_to(where(person)) < 5.0)
+				if seen:
+					tell(person, "They're looking straight at you. And at the wardrobe.")
+				else:
+					hidden[person] = true
+					Link.to_person(person, "event", {"type": "hidden", "on": true})
+			else:
+				hidden.erase(person)
+				Link.to_person(person, "event", {"type": "hidden", "on": false})
+
+
+func _on_left(person: String) -> void:
+	_open.erase(person)
+	hidden.erase(person)
+	for seat: String in ["driver", "passenger"]:
+		if car[seat] == person:
+			car[seat] = ""
+	share()
+
+
+# ---------------------------------------------------------------- the car
+
+func _car(person: String, what: String) -> void:
+	if what == "out" or person in [car["driver"], car["passenger"]]:
+		for seat: String in ["driver", "passenger"]:
+			if car[seat] == person:
+				car[seat] = ""
+	elif what == "in" and where(person).distance_to(car["at"]) < 5.0:
+		if car["driver"] == "":
+			car["driver"] = person
+		elif car["passenger"] == "":
+			car["passenger"] = person
+	share()
+
+
+## The driver's computer noticed it hit somebody. Things come off, nobody dies, everybody complains.
+func _bump(what: String) -> void:
+	if what.begins_with("ped"):
+		heat(5)
+		Link.to_all("event", {"type": "bump", "number": what.trim_prefix("ped").to_int()})
+	elif what == "@seat" and World.flag("seat") == 1:
+		_seat_caught(car["driver"])
+	elif what == "@tomas":
+		_tomas_caught(car["driver"])
+	elif actors.has(what) and actors[what].get("mode", "") == "chase" and float(actors[what].get("out", 0.0)) <= 0.0:
+		actors[what]["out"] = 9.0
+		heat(4)
+		Link.to_all("event", {"type": "knocked", "who": what})
+
+
+# ---------------------------------------------------------------- things that move by themselves
+
+func _actor(who: String, at: Vector3, mode: String) -> Dictionary:
+	actors[who] = {"at": at, "turn": 0.0, "speed": 0.0, "mode": mode}
+	return actors[who]
+
+
+func _process(delta: float) -> void:
+	_calm = maxf(0.0, _calm - delta)
+	if World.heat > 0.0 and World.flag("chase") == 0:
+		World.heat = maxf(0.0, World.heat - delta * 0.05)
+	if car["driver"] != "" and town.where.has(car["driver"]):
+		car["at"] = town.where[car["driver"]]
+	_run_chase(delta)
+	_run_seat(delta)
+	_run_tomas(delta)
+	_send += delta
+	if _send > 0.08:
+		_send = 0.0
+		for who: String in actors:
+			var a: Dictionary = actors[who]
+			Link.stream_as(who, [a["at"], a["turn"], a["speed"], 0 if float(a.get("out", 0.0)) > 0.0 else 1])
+
+
+func _step(a: Dictionary, goal: Vector3, speed: float, delta: float) -> void:
+	var here: Vector3 = a["at"]
+	var d := goal - here
+	d.y = 0.0
+	var go := minf(speed * delta, d.length())
+	if d.length() > 0.01:
+		a["turn"] = lerp_angle(a["turn"], atan2(d.x, d.z), 1.0 - exp(-8.0 * delta))
+		here += d.normalized() * go
+	here.y = 0.15 if Ways.room(here) != "" or absf(here.z) > 3.4 else 0.0
+	a["at"] = here
+	a["speed"] = speed if d.length() > 0.1 else 0.0
+
+
+# ---------------------------------------------------------------- police
+
+## Called by the table after each hand. It is an illegal game, after all.
+func after_hand(npcs: Array) -> void:
+	heat(12.0 if npcs.has("dave") else 5.0)
+	if World.heat >= RAID_AT and World.flag("chase") == 0 and _calm <= 0.0:
+		raid()
+
+
+func caught_cheating() -> void:
+	heat(6)
+
+
+## Dave takes Lenny's chair now and then. He is a policeman.
+func wants_dave() -> bool:
+	return World.flag("dave_out") == 0 and World.hands_played >= 2 and World.hands_played % 5 in [2, 3, 4]
+
+
+func _expose() -> void:
+	if World.flag("dave_out") == 0:
+		set_flag("dave_out", 1)
+		heat(-20)
+		if poker != null:
+			poker.call("share_table")
+
+
+func raid() -> void:
+	set_flag("chase", 1)
+	_chase_left = 75.0
+	var warned := World.flag("rosa_kind") >= 3
+	Link.to_all("event", {"type": "raid", "warned": warned})
+	if poker != null:
+		poker.call("clear_out")
+	var far := 9.0 if warned else 0.0                                    # friends in low places buy you a few seconds
+	_actor("@constable#1", Vector3(-1.5, 0.15, 4.4 - far * 0.3), "chase")["wait"] = 2.0 + far
+	_actor("@constable#2", Vector3(1.5, 0.15, 4.0 - far * 0.3), "chase")["wait"] = 3.0 + far
+	_actor("@whole", Vector3(0, 0.15, 3.0), "chase")["wait"] = 4.0 + far
+
+
+func _run_chase(delta: float) -> void:
+	if World.flag("chase") == 0:
+		return
+	_chase_left -= delta
+	var free: Array[String] = []
+	for p in players():
+		if not hidden.has(p) and not _open.has(p):
+			free.append(p)
+	var nearest := INF
+	for who: String in actors:
+		var a: Dictionary = actors[who]
+		if a["mode"] != "chase":
+			continue
+		a["wait"] = float(a.get("wait", 0.0)) - delta
+		a["out"] = maxf(0.0, float(a.get("out", 0.0)) - delta)
+		if a["wait"] > 0.0 or a["out"] > 0.0:
+			a["speed"] = 0.0
+			continue
+		var target := ""
+		for p in free:
+			if target == "" or where(p).distance_to(a["at"]) < where(target).distance_to(a["at"]):
+				target = p
+		if target == "":                                                  # nobody in sight: look behind the curtains
+			a["speed"] = 0.0
+			a["turn"] = float(a["turn"]) + delta * 1.5
+			continue
+		var away := where(target).distance_to(a["at"])
+		nearest = minf(nearest, away)
+		_step(a, Ways.next(a["at"], where(target)), 1.7 if who == "@whole" else 3.35, delta)
+		var driving: bool = target in [car["driver"], car["passenger"]]
+		if away < 1.15 and not driving:
+			if who.begins_with("@collector"):
+				_do(target, "tibia", "give_any tibia")
+				tell(target, "He takes something from your bag, straightens your collar, and hands you a survey.")
+				end_chase("")
+			else:
+				_open[target] = ["whole", "caught"]
+				_go(target, "whole", "caught")
+			return
+	if _chase_left <= 0.0 or (nearest > 30.0 and nearest < INF and _chase_left < 60.0) or (free.is_empty() and _open.is_empty() and _chase_left < 58.0):
+		end_chase("They've gone back to the station to fill in a form about it.")
+
+
+func end_chase(why: String) -> void:
+	if World.flag("chase") == 0:
+		return
+	World.flags["chase"] = 0
+	World.heat = minf(World.heat, 25.0)
+	_calm = 120.0
+	for who: String in actors.keys():
+		if actors[who]["mode"] == "chase":
+			actors.erase(who)
+			Link.to_all("event", {"type": "gone", "who": who})
+	for p: String in hidden.keys():
+		hidden.erase(p)
+		Link.to_person(p, "event", {"type": "hidden", "on": false})
+	share()
+	Link.to_all("event", {"type": "calm", "text": why})
+	if poker != null:
+		poker.call("come_back")
+
+
+# ---------------------------------------------------------------- nights
+
+## One strange thing per night at most, and never while something else is going on.
+func new_day() -> void:
+	_stock()
+	var who: String = players().pick_random() if not players().is_empty() else Link.me
+	var body := World.body(who)
+	if World.flag("seat") == 0 and World.day >= 2 and World.ledger.part(body.part_in(&"buttocks")).get("owner", "") == who:
+		body.lose(&"buttocks", "roam:seat")
+		set_flag("seat", 1)
+		_start_seat()
+		_show_cards(who, "seat")
+	elif World.flag("survey") == 0 and World.day >= 3 and (randf() < 0.35 or World.day >= 6):
+		for socket: StringName in [&"kidney_l", &"ear_l", &"nose", &"kneecaps", &"ear_r"]:
+			if body.part_in(socket) != 0:
+				var part := PartCatalog.part_name(body.kind_in(socket)).to_lower()
+				body.lose(socket, "crate:" + who)
+				set_flag("survey", 1)
+				_show_cards(who, "theft", {"part": part})
+				return
+
+
+func _return_stolen(person: String) -> void:
+	for id in World.ledger.parts_at("crate:"):
+		var owner := World.ledger.place_of(id).trim_prefix("crate:")
+		World.ledger.move(id, "bag:" + (owner if Link.here(owner) else person))
+		tell(person, "Your %s is in the bag. It smells of aftershave." % PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
+
+
+## Mr. Tibia looks out of the window for four seconds out of every nine.
+static func tibia_looks_away(clock: float) -> bool:
+	return fposmod(clock, 9.0) > 5.0
+
+
+func _grab(person: String, what: String) -> void:
+	match what:
+		"crate":
+			if where(person).distance_to(Vector3(12.6, 0.15, -57.8)) > 4.0:
+				return
+			if World.ledger.parts_at("crate:").is_empty():
+				tell(person, "A crate of other people's knees. None of them are yours.")
+			else:
+				var clean := tibia_looks_away(World.clock)
+				_return_stolen(person)
+				set_flag("survey", 9)
+				if clean:
+					tell(person, "He's admiring the view. You were never here. You leave the survey: two stars.")
+				elif World.flag("chase") == 0:
+					tell(person, "\"I did ask about the crate,\" says Mr. Tibia, and folds his newspaper.")
+					World.flags["chase"] = 1
+					_chase_left = 40.0
+					_actor("@collector#1", Vector3(7.0, 0.15, -58.0), "chase")["wait"] = 1.5
+					share()
+		"seat":
+			if actors.has("@seat") and (actors["@seat"]["at"] as Vector3).distance_to(where(person)) < 4.0:
+				if World.flag("seat") == 1:
+					_seat_caught(person)
+				else:
+					start_talk(person, "seat")
+		"tomas":
+			if actors.has("@tomas") and (actors["@tomas"]["at"] as Vector3).distance_to(where(person)) < 4.0:
+				_tomas_caught(person)
+		"skin":                                                             # the crank of the washing line
+			if World.flag("line") == 0 and where(person).distance_to(Vector3(-19, 0.15, -5)) < 4.0:
+				set_flag("line", 1)
+				heat(6)
+				World.touch(World.ledger.create("plain_skin", "elbows", TownHost.ground(Vector3(-18.6, 0.15, -4.3))))
+				tell(person, "The line squeaks. A skin flops down onto the pavement and lies there, embarrassed.")
+
+
+# ---------------------------------------------------------------- the runaway
+
+func _start_seat() -> void:
+	_actor("@seat", Ways.at(60.0), "seat")["s"] = 60.0
+
+
+func _seat_waits() -> void:
+	_actor("@seat", Vector3(17.6, 0.15, 4.9), "wait")["turn"] = 0.0
+
+
+func _run_seat(delta: float) -> void:
+	if not actors.has("@seat") or actors["@seat"]["mode"] != "seat":
+		return
+	var a: Dictionary = actors["@seat"]
+	var speed := 4.9
+	var dodge := 0.0
+	for p in players():
+		var d := where(p).distance_to(a["at"])
+		if d < 7.0 and not p in [car["driver"], car["passenger"]]:           # they see you coming, somehow
+			speed = 5.6
+			dodge = 2.4 if (where(p) - (a["at"] as Vector3)).dot(Vector3(cos(a["turn"]), 0, -sin(a["turn"]))) < 0.0 else -2.4
+	a["s"] = fposmod(float(a["s"]) + speed * delta, Ways.length())
+	a["side"] = lerpf(float(a.get("side", 0.0)), dodge + sin(float(a["s"]) * 0.15), 1.0 - exp(-2.5 * delta))
+	var ahead := Ways.at(float(a["s"]) + 0.5) - Ways.at(float(a["s"]))
+	if ahead.length() > 0.01:
+		a["turn"] = lerp_angle(a["turn"], atan2(ahead.x, ahead.z), 1.0 - exp(-6.0 * delta))
+	a["at"] = Ways.at(a["s"]) + Vector3(cos(a["turn"]), 0, -sin(a["turn"])) * float(a["side"])
+	a["speed"] = speed
+
+
+func _seat_caught(person: String) -> void:
+	set_flag("seat", 2)
+	_seat_waits()
+	Link.to_all("event", {"type": "caught_seat", "who": person})
+
+
+# ---------------------------------------------------------------- Little Tomas
+
+func _run_tomas(delta: float) -> void:
+	if not actors.has("@tomas"):
+		_tomas_in -= delta
+		if _tomas_in > 0.0 or World.flag("chase") == 1:
+			return
+		_tomas_in = randf_range(140, 260)
+		for p in players():
+			if Ways.room(where(p)) == "" and _cheapest(p) != 0 and not p in [car["driver"], car["passenger"]] and not _open.has(p):
+				var a := _actor("@tomas", where(p) + Vector3([-5.0, 5.0].pick_random(), 0, 0), "creep")
+				a["mark"] = p
+				a["t"] = 0.0
+				Link.to_person(p, "event", {"type": "subtitle", "text": "Something small is walking behind you."})
+				return
+		return
+	var a: Dictionary = actors["@tomas"]
+	a["t"] = float(a["t"]) + delta
+	var mark: String = a["mark"]
+	if a["mode"] == "creep":
+		if not Link.here(mark) or Ways.room(where(mark)) != "" or float(a["t"]) > 25.0:
+			_tomas_gone()
+			return
+		var away := where(mark).distance_to(a["at"])
+		_step(a, Ways.next(a["at"], where(mark)), 3.4 if away > 1.2 else 0.0, delta)
+		if away <= 1.3 and not a.has("tug"):
+			a["tug"] = 2.6
+			Link.to_person(mark, "event", {"type": "subtitle", "text": "A hand is resting on your bag. It isn't one of yours."})
+		if a.has("tug"):
+			a["tug"] = float(a["tug"]) - delta
+			if float(a["tug"]) <= 0.0:
+				var id := _cheapest(mark)
+				if id == 0:
+					_tomas_gone()
+					return
+				World.ledger.move(id, "tomas", "bag:" + mark)
+				a["mode"] = "flee"
+				a["t"] = 0.0
+				a["s"] = Ways.along(a["at"])
+				a["way"] = 1.0 if randf() < 0.5 else -1.0
+				Link.to_person(mark, "event", {"type": "note", "text": "Little Tomas has your %s.\nNobody has ever seen the rest of him. Get after it!" % PartCatalog.part_name(World.ledger.kind_of(id)).to_lower()})
+	else:
+		a["s"] = float(a["s"]) + delta * 4.3 * float(a["way"])
+		_step(a, Ways.at(a["s"]) + Vector3(0, 0, sin(float(a["t"]) * 1.7) * 1.8), 4.6, delta)
+		if float(a["t"]) > 28.0:
+			for id in World.ledger.parts_at("tomas"):
+				World.ledger.move(id, SHOP)                              # you can always buy it back
+			Link.to_person(mark, "event", {"type": "subtitle", "text": "The hand is gone. Captain Pawl may have something new in the window."})
+			_tomas_gone()
+
+
+func _tomas_caught(person: String) -> void:
+	if not actors.has("@tomas"):
+		return
+	var mark: String = actors["@tomas"]["mark"]
+	for id in World.ledger.parts_at("tomas"):
+		World.ledger.move(id, "bag:" + mark)
+	tell(person, "Got him! He shakes your hand, waves, and counts your fingers. You count them too.")
+	_tomas_gone()
+
+
+func _tomas_gone() -> void:
+	actors.erase("@tomas")
+	Link.to_all("event", {"type": "gone", "who": "@tomas"})
+
+
+# ---------------------------------------------------------------- Captain Pawl
+
+func _stock() -> void:
+	var have := World.ledger.parts_at(SHOP)
+	if have.size() >= SHOP_SIZE and World.day > 1:
+		World.ledger.move(have.pick_random(), "city")
+	var kinds := PartCatalog.kinds().keys().filter(func(k: String) -> bool: return not PartCatalog.get_kind(k)["slot"] in ["heart", "head", "brain"])
+	while World.ledger.parts_at(SHOP).size() < SHOP_SIZE:
+		World.touch(World.ledger.create(kinds.pick_random(), ["pawl", "ferris", "rosa", "tibia", "elbows"].pick_random(), SHOP))
+
+
+## What he wants for a part. Charm helps a little.
+func price(person: String, id: int) -> int:
+	return ceili(PartCatalog.value(World.ledger.kind_of(id)) * clampf(1.2 - 0.05 * World.body(person).stat("charm"), 0.95, 1.4))
+
+
+func _trade(person: String, data: Dictionary) -> void:
+	if not _near(person, "pawl"):
+		return
+	var want := int(data.get("take", 0))
+	if want == 0:
+		var stock: Array = []
+		for id in World.ledger.parts_at(SHOP):
+			stock.append([id, price(person, id)])
+		Link.to_person(person, "shop", {"stock": stock})
+		return
+	if World.ledger.place_of(want) != SHOP or not data.get("give") is Array:
+		return
+	var sum := 0
+	var give: Dictionary = {}
+	for id: Variant in (data["give"] as Array).slice(0, 40):
+		if id is int and World.ledger.place_of(id) == "bag:" + person:
+			give[id] = true
+	for id: int in give:
+		sum += PartCatalog.value(World.ledger.kind_of(id))
+	if sum < price(person, want):
+		tell(person, "\"I'm a pirate,\" says Pawl, \"not a charity.\"")
+		return
+	for id: int in give:
+		World.ledger.move(id, SHOP)
+	World.ledger.move(want, "bag:" + person)
+	World.save_game()
+	_trade(person, {})

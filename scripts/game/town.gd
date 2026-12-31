@@ -25,6 +25,22 @@ var _black: ColorRect
 var _pause: PanelContainer
 var _screen: Control
 var _bag: BagScreen
+var story: StoryHost
+var actors: Actors
+var car: Car
+var _talk: TalkScreen
+var _trade: TradeScreen
+var _journal: PanelContainer
+var _journal_text: Label
+var _todo: Label
+var _quests: Dictionary = {}
+var _seat := ""
+var _hiding := false
+var _cards: Array[String] = []
+var _hit: Dictionary = {}
+var _beacon := OmniLight3D.new()
+var _car_send := 0.0
+var _dark: Tween
 var _time := 0.0
 var _intro := -1
 var _low_pass := AudioEffectLowPassFilter.new()
@@ -59,6 +75,28 @@ func _ready() -> void:
 	table.position = TABLE_AT
 	table.rotation.y = PI
 	add_child(table)
+	table.connect("talk_to", func(who: String) -> void: Link.to_host("talk", {"who": who}))
+	_quests = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests.json"))
+	actors = Actors.new()
+	add_child(actors)
+	actors.use.connect(func(who: String) -> void: Link.to_host("grab", {"what": who.trim_prefix("@").get_slice("#", 0)}))
+	var locals := Locals.new()
+	add_child(locals)
+	locals.talk_to.connect(func(who: String) -> void: Link.to_host("talk", {"who": who}))
+	_make_car()
+	if host != null:
+		story = StoryHost.new()
+		story.town = host
+		story.poker = table.get_node("Host")
+		host.story = story
+		story.poker.set("story", story)
+		add_child(story)
+	Link.to_host("look")
+	World.changed.connect(_show_story)
+	_beacon.position = Vector3(0, 3.2, 3.6)
+	_beacon.omni_range = 16.0
+	_beacon.visible = false
+	add_child(_beacon)
 	table.connect("stood_up", _stood_up)
 	_make_uses()
 	_make_rain()
@@ -70,10 +108,7 @@ func _ready() -> void:
 	if World.hands_played == 0 and Link.is_host():
 		walker.global_position = TABLE_AT + Vector3(0.9, 0.05, -2.0)
 		_sit()
-		_intro = 0
-		_black.color.a = 1.0
-		_note.text = INTRO[0]
-		Sounds.play("loaner_heart")
+		_show_cards(INTRO)
 	else:
 		walker.global_position = BED if Link.is_host() else Vector3(randf_range(-2, 2), 0.2, 4.4)
 		walker.rotation.y = 0.0 if Link.is_host() else PI
@@ -104,6 +139,9 @@ func _make_uses() -> void:
 			subtitle(["The arm gives you a firm, professional handshake. You feel you have lost something.", "The arm waves you on. It's on its break.", "Three kidneys! The arm applauds, as best it can.", "It won't let go. It's lonely. You wait."].pick_random()))
 	Usable.make(self, _singer.position, Vector3(0.8, 1.0, 0.8), "Applaud Lungciano", func() -> void:
 		subtitle("Lungciano: \"%s\"" % ["Grazie. I am nothing but breath.", "You are too kind. I have no hands to clap back.", "The horn section is at the dentist."].pick_random()))
+	Usable.make(self, Vector3(5.0, 1.2, 14.6), Vector3(0.6, 2.0, 1.4), "Hide in the wardrobe", func() -> void: Link.to_host("hide", {"on": true}))
+	Usable.make(self, Vector3(-19, 1.3, -5.65), Vector3(0.6, 0.7, 0.4), "Turn the washing line's crank", func() -> void: Link.to_host("grab", {"what": "skin"}))
+	Usable.make(self, Vector3(12.6, 0.6, -58.0), Vector3(1.2, 1.0, 1.0), "Look in the crate marked RETURNS", func() -> void: Link.to_host("grab", {"what": "crate"}))
 	var flat := Vector3(15.5, 0.15, 10.0)
 	Usable.make(self, flat + Vector3(-0.8, 1.05, 3.45), Vector3(0.9, 0.5, 0.7), "Make a cup of tea", func() -> void:
 		Sounds.play("kettle", 1.0, -6)
@@ -151,31 +189,189 @@ func _open_mirror() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _intro >= 0 and (event.is_action_pressed("use") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.is_pressed())):
+	if _hiding and event.is_action_pressed("use"):
+		Link.to_host("hide", {"on": false})
+	elif _seat != "" and event.is_action_pressed("use"):
+		Link.to_host("car", {"do": "out"})
+	elif event.is_action_pressed("journal") and _intro < 0:
+		_journal.visible = not _journal.visible
+	elif _intro >= 0 and (event.is_action_pressed("use") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.is_pressed())):
 		next_intro()
-	elif event.is_action_pressed("ui_cancel") and _bag == null and _intro < 0:
+	elif event.is_action_pressed("ui_cancel") and _bag == null and _talk == null and _trade == null and _intro < 0:
 		toggle_pause()
 
 
 func next_intro() -> void:
 	_intro += 1
-	if _intro >= INTRO.size():
+	if _intro >= _cards.size():
 		_intro = -1
 		_note.text = ""
-		create_tween().tween_property(_black, "color:a", 0.0, 2.0)
+		if not table.get("sitting") and _talk == null and _seat == "":
+			walker.frozen = false
+		_lift(2.0)
 		return
-	_note.text = INTRO[_intro]
+	_note.text = _cards[_intro]
 	Sounds.play("loaner_heart")
 
 
 func toggle_pause() -> void:
 	_pause.visible = not _pause.visible
 	if not table.get("sitting"):
-		walker.frozen = _pause.visible
+		walker.frozen = _pause.visible or _seat != "" or _hiding
 		if _pause.visible:
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		else:
 			_grab_mouse()
+
+
+# ---------------------------------------------------------------- people, papers and the car
+
+func _lift(seconds: float) -> void:
+	if _dark != null:
+		_dark.kill()
+	_dark = create_tween()
+	_dark.tween_property(_black, "color:a", 0.0, seconds)
+
+
+func _show_cards(lines: Array) -> void:
+	if _dark != null:
+		_dark.kill()
+	_cards.assign(lines)
+	_intro = 0
+	_black.color.a = 1.0
+	_note.text = _cards[0]
+	walker.frozen = true
+	Sounds.play("loaner_heart")
+
+
+func _show_talk(data: Dictionary) -> void:
+	if data.is_empty():
+		if _talk != null:
+			_talk.queue_free()
+			_talk = null
+			if _trade == null and _intro < 0:
+				walker.frozen = _seat != ""
+				_grab_mouse()
+		return
+	if _talk == null:
+		_talk = TalkScreen.new()
+		_screen.add_child(_talk)
+		_talk.picked.connect(func(i: int) -> void: Link.to_host("talk", {"pick": i}))
+	walker.frozen = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var who: String = data["who"]
+	_talk.show_line("Your buttocks" if who == "seat" else World.person_name(who), data["text"], data["options"])
+	_talk.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40)
+	_talk.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
+
+func _open_trade() -> void:
+	if _trade != null:
+		return
+	walker.frozen = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_trade = TradeScreen.new()
+	_screen.add_child(_trade)
+	_trade.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_trade.closed.connect(func() -> void:
+		_trade.queue_free()
+		_trade = null
+		walker.frozen = false
+		_grab_mouse())
+
+
+func _show_players(on: bool) -> void:
+	var rigs: Dictionary = table.get("rigs")
+	for who: String in rigs:
+		if World.people.has(who):
+			(rigs[who] as Node3D).visible = on
+
+
+func _show_story() -> void:
+	var book := "JOURNAL\n\n"
+	var short := ""
+	for id: String in _quests:
+		var stage := str(World.flag(id))
+		if (_quests[id]["stages"] as Dictionary).has(stage):
+			book += "%s%s\n%s\n\n" % [_quests[id]["title"], "  (done)" if stage == "9" else "", _quests[id]["stages"][stage]]
+			if stage != "9":
+				short += str(_quests[id]["title"]) + "\n"
+	_journal_text.text = book if book.length() > 12 else book + "Nothing yet. Talk to people. They need things."
+	var law := "" if World.heat < 15 else ("The police are curious." if World.heat < 35 else ("The police are taking notes." if World.heat < 50 else "The police are putting their boots on."))
+	_todo.text = "" if table != null and table.get("sitting") else (law + "\n" + short).strip_edges()
+	if World.flag("line") == 1:
+		var skins := get_tree().get_nodes_in_group("washing")
+		if not skins.is_empty():
+			(skins[0] as Node3D).visible = false
+
+
+func _make_car() -> void:
+	car = Car.new()
+	add_child(car)
+	car.position = Vector3(22, 0.05, 2.3)
+	car.rotation.y = -PI / 2
+	car.to_at = car.position
+	car.to_turn = car.rotation.y
+	Usable.make(car, Vector3(0, 0.9, 0), Vector3(1.9, 1.3, 4.3), "Get in the car", func() -> void: Link.to_host("car", {"do": "in"}))
+	car.crashed.connect(func(force: float) -> void: Link.to_host("crash", {"force": force}))
+
+
+## seats: who drives and who sits beside them.
+func _take_seat(seats: Array) -> void:
+	var now := "driver" if seats[0] == Link.me else ("passenger" if seats[1] == Link.me else "")
+	car.running(seats[0] != "")
+	if seats[1] == "":
+		car.helper = 0.0
+	if now == _seat:
+		return
+	_seat = now
+	car.sit(now)
+	walker.riding = now != ""
+	walker.frozen = now != ""
+	walker.visible = now == ""
+	(walker.get_child(0) as CollisionShape3D).disabled = now != ""
+	if now == "":
+		car.speed = 0.0
+		walker.velocity = Vector3.ZERO
+		walker.camera.current = true
+		walker.rotation.y = car.rotation.y + PI
+		for side: Vector3 in [Vector3(1.45, 0.25, 0), Vector3(-1.45, 0.25, 0), Vector3(0, 0.25, -2.7), Vector3(0, 0.25, 2.7)]:
+			walker.global_position = car.to_global(side)
+			if not walker.test_move(walker.global_transform, Vector3(0, 0.01, 0)):
+				break
+	else:
+		_prompt.text = ""
+		note("W and S: pedals.  A and D: steer.  Shift: brake.  E: get out." if now == "driver" else "If your driver has no legs, W and S are yours.")
+
+
+func _ride(delta: float) -> void:
+	car.running(car.riding or absf(car.speed) > 0.1)
+	if _seat == "":
+		return
+	walker.global_position = car.global_position
+	_car_send += delta
+	if _car_send > 0.05:
+		_car_send = 0.0
+		var pedal := -Input.get_axis("forward", "back")
+		if _seat == "passenger" and Link.is_host():
+			car.helper = pedal
+		Link.stream([car.global_position, car.rotation.y, car.speed, 2 if _seat == "driver" else 3, car.steer if _seat == "driver" else pedal])
+	if _seat != "driver" or absf(car.speed) < 2.0:
+		return
+	for i in people.count():
+		if absf(car.speed) > 3.5:
+			_run_into("ped%d" % i, people.place(i))
+	for who: String in actors.names():
+		_run_into(who, actors.place(who))
+
+
+func _run_into(what: String, at: Vector3) -> void:
+	if float(_hit.get(what, -10.0)) > _time - 4.0:
+		return
+	var p := car.to_local(at)
+	if absf(p.x) < 1.15 and absf(p.z) < 2.5:
+		_hit[what] = _time
+		Link.to_host("bump", {"what": what})
 
 
 # ---------------------------------------------------------------- messages
@@ -188,20 +384,67 @@ func _on_host(kind: String, data: Dictionary) -> void:
 		_show_day()
 	elif kind == "event":
 		_event(data)
+	elif kind == "talk":
+		_show_talk(data)
+	elif kind == "story":
+		_take_seat(data["car"])
+		_show_story()
 
 
 func _event(e: Dictionary) -> void:
 	match e["type"]:
 		"tea":
 			var how := "The tongue is soothed." if e["tongue"] else "Without a tongue, most of it goes down your shirt. It still counts."
-			note("+0.01% LUCK\n%s Total: %.2f%%.%s" % [how, float(e["luck"]) * 100.0, "\nYou need the toilet. This will show in your hands." if e["bursting"] else ""])
+			note("+0.01%% LUCK\n%s Total: %.2f%%.%s" % [how, float(e["luck"]) * 100.0, "\nYou need the toilet. This will show in your hands." if e["bursting"] else ""])
 		"toilet":
 			note("\"Occupied,\" says the stranger, and moves over. Much better.")
 		"note":
 			note(e["text"])
+		"subtitle":
+			subtitle(e["text"])
+		"cards":
+			_show_cards(e["lines"])
+		"quest":
+			if _quests.has(e["quest"]):
+				var q: Dictionary = _quests[e["quest"]]
+				var stage := str(int(e["stage"]))
+				if (q["stages"] as Dictionary).has(stage):
+					Sounds.play("win" if stage == "9" else "card", 1.0, -8)
+					subtitle("%s: %s\n[J] journal" % [q["title"], q["stages"][stage]])
+		"trade":
+			_open_trade()
+		"raid":
+			Sounds.play("whistle")
+			_beacon.visible = true
+			if table.get("sitting"):
+				table.call("stand")
+			_show_players(false)
+			note("POLICE! STAY WHERE YOU ARE, AS MUCH OF YOU AS POSSIBLE!" + ("\nRosa warned you: they never look in the wardrobe." if e["warned"] else "\nRun, drive or hide."))
+		"calm":
+			_beacon.visible = false
+			_show_players(true)
+			if e["text"] != "":
+				subtitle(e["text"])
+		"gone":
+			actors.gone(e["who"])
+		"knocked":
+			actors.say(e["who"], "That's going in the report!")
+			Sounds.play("thud")
+		"bump":
+			Sounds.play("thud", 0.8)
+			Sounds.squelch()
+			people.bump(int(e["number"]))
+		"caught_seat":
+			Sounds.play("win", 1.2, -6)
+		"hidden":
+			_hiding = e["on"]
+			walker.frozen = _hiding
+			_black.color.a = 0.9 if _hiding else 0.0
+			if _hiding:
+				note("You are a coat. Breathe like a coat.   [E] come out")
 		"day":
 			_black.color.a = 1.0
-			create_tween().tween_property(_black, "color:a", 0.0, 3.0)
+			_lift(3.0)
 			note("Day %d. The heart is still ticking." % int(e["day"]))
 		"sneeze":
 			Sounds.play("sneeze")
@@ -215,7 +458,7 @@ func _event(e: Dictionary) -> void:
 
 
 func _on_stream(person: String, data: Array) -> void:
-	if data.size() < 4 or not (data[0] is Vector3) or not (data[0] as Vector3).is_finite():
+	if person.begins_with("@") or data.size() < 4 or not (data[0] is Vector3) or not (data[0] as Vector3).is_finite():
 		return
 	if not _others.has(person):
 		var rig := CharacterRig.create(World.look(person))
@@ -234,7 +477,17 @@ func _on_stream(person: String, data: Array) -> void:
 	o["to"] = data[0]
 	o["turn"] = float(data[1]) + PI
 	(o["rig"] as CharacterRig).speed = clampf(float(data[2]), 0, 6)
-	(o["rig"] as CharacterRig).visible = int(data[3]) == 1
+	var how := int(data[3])
+	(o["rig"] as CharacterRig).visible = how >= 1
+	(o["rig"] as CharacterRig).sitting = how >= 2
+	o["seat"] = "driver" if how == 2 else ("passenger" if how == 3 else "")
+	if how == 2 and data.size() >= 5 and not car.mine:
+		car.to_at = data[0]
+		car.to_turn = float(data[1])
+		car.speed = clampf(float(data[2]), -8, 20)
+		car.steer = clampf(float(data[4]), -1, 1)
+	elif how == 3 and data.size() >= 5:
+		car.helper = clampf(float(data[4]), -1, 1)
 	if host != null:
 		host.where[person] = data[0]
 
@@ -381,9 +634,17 @@ func _process(delta: float) -> void:
 	for person: String in _others:
 		var o: Dictionary = _others[person]
 		var rig: CharacterRig = o["rig"]
+		if o.get("seat", "") != "":
+			rig.position = car.to_global((Car.SEATS[o["seat"]] as Vector3) + Vector3(0, 0.05, 0.05))
+			rig.rotation.y = car.rotation.y
+			continue
 		rig.position = rig.position.lerp(o["to"], 1.0 - exp(-12.0 * delta))
 		rig.rotation.y = lerp_angle(rig.rotation.y, o["turn"], 1.0 - exp(-12.0 * delta))
 	_move_doors(delta)
+	_ride(delta)
+	if _beacon.visible:                                                    # a slow sweep, not a strobe
+		_beacon.light_color = Color(1, 0.1, 0.1).lerp(Color(0.15, 0.25, 1.0), 0.5 + 0.5 * sin(_time * 5.0))
+		_beacon.light_energy = 4.0
 	var p := walker.global_position
 	var now := "casino" if absf(p.x) < 5.8 and p.z > 6.0 else ("flat" if absf(p.x - 15.5) < 4.3 and p.z > 6.0 else "")
 	if now != _inside:
@@ -391,7 +652,7 @@ func _process(delta: float) -> void:
 		if now == "casino":
 			_someone_is_missing()
 	_rain.visible = _inside == ""
-	_rain.position = Vector3(p.x, 8.0, clampf(p.z, -5.0, 5.0)) + walker.basis * Vector3(0, 0, -3)
+	_rain.position = Vector3(p.x, 8.0, p.z if p.z < 5.0 else 5.0) + walker.basis * Vector3(0, 0, -3)
 	_rain_sound.volume_db = lerpf(_rain_sound.volume_db, -9.0 if _inside == "" else -26.0, 1.0 - exp(-4.0 * delta))
 	var breath := 1.0 + 0.07 * sin(_time * 4.8) + 0.03 * sin(_time * 11.0)
 	_singer.scale = Vector3(breath, 1.0 + (breath - 1.0) * 0.5, breath)
@@ -421,6 +682,21 @@ func _make_screen() -> void:
 	_day.anchor_left = 0.0
 	_day.offset_left = 24
 	_day.offset_top = 16
+	_todo = _words(20, 0.0, 0.2)
+	_todo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_todo.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_todo.anchor_right = 1.0
+	_todo.offset_right = -24
+	_todo.offset_top = 16
+	_journal = PanelContainer.new()
+	_screen.add_child(_journal)
+	_journal_text = Label.new()
+	_journal_text.custom_minimum_size = Vector2(860, 420)
+	_journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_journal_text.add_theme_font_size_override("font_size", 23)
+	_journal.add_child(_journal_text)
+	_journal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_journal.hide()
 	_pause = PanelContainer.new()
 	_screen.add_child(_pause)
 	var box := VBoxContainer.new()
@@ -429,7 +705,7 @@ func _make_screen() -> void:
 	_pause.add_child(box)
 	GameHud.button(box, "Carry on", toggle_pause)
 	var l := Label.new()
-	l.text = "WASD or arrows: move\nShift: hurry    E: use    Esc: this\nMouse or right stick: look\n\nVolume"
+	l.text = "WASD or arrows: move\nShift: hurry    E: use    J: journal    Esc: this\nMouse or right stick: look\n\nVolume"
 	box.add_child(l)
 	var volume := HSlider.new()
 	volume.max_value = 1.0

@@ -12,6 +12,8 @@ var minds: Dictionary = {}
 var ready_people: Dictionary = {}
 var quick := false
 var seated: Dictionary = {}
+var story: Node                                                      # the StoryHost, when there is a town around the table
+var _closed := false
 var _wait := 0.0
 var _turn_left := TURN_SECONDS
 var _last_turn := ""
@@ -45,7 +47,36 @@ func seats() -> Array[String]:
 	return out
 
 
+## The police are here. Whatever is on the table goes back where it came from, more or less.
+func clear_out() -> void:
+	_closed = true
+	if game != null and not between_hands():
+		for id in World.ledger.parts_at("table:"):
+			var back: String = World.ledger.part(id)["owner"]
+			World.ledger.move(id, "bag:" + (back if World.bodies.has(back) else "tony"))
+		game = null
+	seated.clear()
+	ready_people.clear()
+	share_table()
+	Link.to_all("event", {"type": "scatter"})
+
+
+func come_back() -> void:
+	_closed = false
+	share_table()
+
+
+func _change_chairs() -> void:
+	if story != null:
+		npcs.assign(["tony", "barry", "dave" if story.call("wants_dave") else "lenny"])
+		for npc in npcs:
+			World.ensure(npc)
+			if not minds.has(npc):
+				minds[npc] = PokerMind.new(npc, World.people[npc].get("poker", {}))
+
+
 func start_hand() -> void:
+	_change_chairs()
 	ready_people.clear()
 	var bodies: Dictionary = {}
 	for person in seats():
@@ -136,6 +167,8 @@ func _on_event(event: Dictionary) -> void:
 		Link.to_person(event["who"], "event", event)
 		return
 	Link.to_all("event", event)
+	if event["type"] == "caught" and story != null and Link.roster.has(event["who"]):
+		story.call("caught_cheating")
 	if event["type"] == "won":
 		World.hands_played += 1
 		_after_hand.call_deferred()
@@ -145,6 +178,11 @@ func _after_hand() -> void:
 	for npc in npcs:
 		_mend(npc)
 	World.save_game()
+	if story != null:
+		story.call("after_hand", game.order)
+	if game == null:                                                   # raided
+		return
+	_change_chairs()
 	share_views()
 	share_table()
 	_last_turn = ""
@@ -156,6 +194,8 @@ func _mend(npc: String) -> void:
 	for source: String in ["bag:" + npc, "city"]:
 		for id in World.ledger.parts_at(source):
 			for socket in b.missing():
+				if npc == "barry" and socket == &"skin":                     # he is waiting for the right one
+					continue
 				if Body.SOCKETS[socket] == PartCatalog.get_kind(World.ledger.kind_of(id))["slot"]:
 					b.attach(id, socket, "sewn", randf_range(0.5, 1.0))
 					World.touch(id)
@@ -191,6 +231,8 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 			share_table()
 			share_views()
 		"sit":
+			if _closed:
+				return
 			seated[person] = true
 			share_table()
 			share_views()

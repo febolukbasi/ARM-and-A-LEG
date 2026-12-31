@@ -2,7 +2,7 @@
 
 A first-person 3D game about gambling with body parts, for solo play or 2-6 friends online. Made in Godot 4.
 
-**Status: early but playable.** You wake up at the casino table, play Flesh Poker with your own body parts, then walk around one street with a casino and your apartment. Works alone or online.
+**Status: early but playable.** You wake up at the casino table, play Flesh Poker with your own body parts, then walk or drive around one block with a casino and your apartment, help people, and avoid the police. Works alone or online.
 
 - [Brief](docs/BRIEF.md): what the game should be
 - [Plan](docs/PLAN.md): timeline, architecture, performance, new ideas
@@ -20,6 +20,8 @@ A first-person 3D game about gambling with body parts, for solo play or 2-6 frie
 | Mouse, right stick | look |
 | E, controller A | use, talk, pick up |
 | Shift | hurry |
+| W/S, A/D, Shift, E in the car | pedals, steering, brake, get out |
+| J, controller Back | journal |
 | Esc | pause, volume, save and leave |
 
 At the table everything is done with the mouse; **Rules** explains the game. The mirror in your flat (the building on the same side as the House, green door) is where you take parts off and sew others on.
@@ -29,7 +31,7 @@ One person picks **Host for friends**, the others type that person's address and
 If somebody drops out they can rejoin, and their parts are kept.
 
 ## Tests
-Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town).
+Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town). With `--fixed-fps 60` added: `tests/test_story.gd` (every conversation, quests, raids, two laps in the car).
 Network: `tests/run_net_test.sh GODOT` (3 players, one drops mid-bet) and `tests/run_town_net.sh GODOT`.
 Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 
@@ -56,6 +58,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M2: Flesh Poker, alone or online
 - [x] M3: Lenny, Tony and Barry, with walks for every injury
 - [x] M4: menu, wake-up, street, casino, apartment, tea, sleep, sneezing
-- [ ] M5: car, quests, raid, theft, trial, smuggling, cooking (next)
+- [x] M5a: car, 5 small quests, conversations, police raid, undercover officer, theft, pickpocket, pawnshop
+- [ ] M5b: courtroom trial, smuggling job, cooking (next)
 
 Known gaps: buildings other than the House and the flats are fronts only; Most special part powers in `data/parts.json` are descriptions; working so far: stats, accountant's eye (exact odds), luck, and hearing/seeing/moving losses. The bandits only shake hands.

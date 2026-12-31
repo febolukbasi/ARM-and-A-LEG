@@ -10,6 +10,7 @@ var sitting := false
 var hud: GameHud
 var rigs: Dictionary = {}
 var worn: Dictionary = {}
+var _looks: Dictionary = {}
 var seats: Array[String] = []
 var _view: Dictionary = {}
 var _tags: Dictionary = {}
@@ -60,6 +61,7 @@ func _ready() -> void:
 
 
 signal stood_up
+signal talk_to(who: String)
 
 
 func sit() -> void:
@@ -142,7 +144,10 @@ func _add_person(who: String) -> void:
 	rig.seat = 0.60
 	add_child(rig)
 	rigs[who] = rig
+	_looks[who] = look
 	worn[who] = {}
+	if embedded and World.people.has(who):
+		Usable.make(rig, Vector3(0, 0.95, 0), Vector3(0.6, 1.2, 0.6), "Talk to " + World.person_name(who), func() -> void: talk_to.emit(who))
 	for pair: Array in [[_tags, 34, GameHud.PAPER], [_captions, 30, GameHud.PINK]]:
 		var l := Label3D.new()
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -160,6 +165,12 @@ func _add_person(who: String) -> void:
 
 
 func _dress_all() -> void:
+	for who: String in rigs:                                               # somebody has a whole new skin
+		var look := World.look(who)
+		if look["outfit"] != _looks[who]["outfit"] or look["head"] != _looks[who]["head"]:
+			_looks[who] = look
+			(rigs[who] as CharacterRig).dress(look)
+			worn[who] = {}
 	for who: String in rigs:
 		var rig: CharacterRig = rigs[who]
 		PartModel.dress(rig, World.body(who), worn[who])

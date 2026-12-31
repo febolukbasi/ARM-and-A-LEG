@@ -1,0 +1,342 @@
+extends SceneTree
+## Quests, police, thieves and the car, played without graphics.
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car]   (no argument: everything)
+
+var _checks := 0
+var _failures := 0
+var town: Node
+var link: Node
+var world: Node
+var story: Node
+var last_talk: Dictionary = {}
+
+
+func check(ok: bool, what: String) -> void:
+	_checks += 1
+	if not ok:
+		_failures += 1
+		print("FAIL ", what)
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _wait(seconds: float) -> void:
+	await create_timer(seconds).timeout
+
+
+func _until(what: Callable, seconds: float) -> bool:
+	var t := 0.0
+	while t < seconds:
+		if what.call():
+			return true
+		await _wait(0.05)
+		t += 0.05
+	return false
+
+
+func _run() -> void:
+	link = root.get_node("Link")
+	world = root.get_node("World")
+	link.from_host.connect(func(kind: String, data: Dictionary) -> void:
+		if kind == "talk":
+			last_talk = data)
+	var only := OS.get_cmdline_user_args()
+	for part: String in ["talk", "quests", "police", "car"]:
+		if only.is_empty() or only.has(part):
+			await _open()
+			await call("_" + part)
+			check(world.ledger.problems().is_empty(), part + ": every part is in one place")
+			town.free()
+	print("%d checks, %d failed" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _open() -> void:
+	link.solo()
+	world.reset()
+	world.hands_played = 1
+	town = (load("res://scenes/town.tscn") as PackedScene).instantiate()
+	root.add_child(town)
+	await _wait(0.2)
+	story = town.story
+	story._tomas_in = 9999.0
+
+
+func _go(at: Vector3) -> void:
+	town.walker.global_position = at
+	town.host.where["p1"] = at
+
+
+func _bag(kind: String) -> int:
+	return world.ledger.create(kind, "p1", "bag:p1")
+
+
+func _say(start: String) -> bool:
+	for o: Array in last_talk.get("options", []):
+		if (o[1] as String).begins_with(start):
+			link.to_host("talk", {"pick": o[0]})
+			return true
+	print("  no such option: ", start, " in ", last_talk)
+	return false
+
+
+## Every sentence of every conversation, with every effect, never leaves you stuck.
+func _talk() -> void:
+	for who: String in story.talk:
+		if who == "seat":
+			story.actors["@seat"] = {"at": Vector3(0, 0, 0), "turn": 0.0, "speed": 0.0, "mode": "wait"}
+			_go(Vector3(0, 0, 1))
+		elif who in ["barry", "tony", "lenny", "dave"]:
+			_go(Vector3(0, 0.15, 9))
+			if who == "dave":
+				town.table.get_node("Host").npcs.assign(["tony", "barry", "dave"])
+		elif who != "whole":
+			var at: Array = world.people[who]["place"]
+			_go(Vector3(at[0], at[1], at[2] + 1.2))
+		for node: String in story.talk[who]["nodes"]:
+			var n: Dictionary = story.talk[who]["nodes"][node]
+			for i in (n["options"] as Array).size():
+				_bag("plain_foot")
+				_bag("plain_skin")
+				world.heat = 20.0
+				world.cups["p1"] = 1.0
+				story._open["p1"] = [who, node]
+				story._go("p1", who, node)
+				if who == "whole":
+					world.flags["chase"] = 1
+				check(not (last_talk.get("options", []) as Array).is_empty(), "%s/%s has an answer" % [who, node])
+				story._pick("p1", i)
+				world.flags.erase("chase")
+		story._go("p1", who, "")
+		check(story._open.is_empty() and town._talk == null, who + ": conversations close")
+	check(not town.walker.frozen or town._trade != null or town._intro >= 0, "you can walk after talking")
+
+
+func _quests() -> void:
+	# Barry's date
+	_go(Vector3(0, 0.15, 9.0))
+	link.to_host("talk", {"who": "barry"})
+	check(_say("You look worried") and _say("You need skin") and _say("I'll find you"), "Barry asks for skin")
+	check(world.flag("skin") == 1, "the quest starts")
+	_go(Vector3(-19, 0.15, -4.4))
+	link.to_host("grab", {"what": "skin"})
+	var fallen: Array = world.ledger.parts_at("ground:")
+	check(fallen.size() == 1, "the washing line gives up a skin")
+	link.to_host("grab", {"what": "skin"})
+	check(world.ledger.parts_at("ground:").size() == 1, "but only one")
+	link.to_host("pickup", {"part": fallen[0]})
+	_go(Vector3(0, 0.15, 9.0))
+	link.to_host("talk", {"who": "barry"})
+	check(_say("Try this on") and _say("There.") and _say("Go get her"), "Barry gets dressed")
+	check(world.flag("skin") == 9 and world.look("barry")["outfit"] == "barryskin", "Barry has skin")
+	check(town._intro >= 0, "the date is told in cards")
+	while town._intro >= 0:
+		town.next_intro()
+	check(world.bag("p1").any(func(id: int) -> bool: return world.ledger.kind_of(id) == "pianist_hand"), "and there's a reward")
+	await _wait(0.2)
+	# the runaway, on foot, by cutting it off
+	_go(Vector3(17, 0.2, 9))
+	link.to_host("sleep")
+	check(world.flag("seat") == 1 and world.body("p1").part_in(&"buttocks") == 0, "day two: something has left")
+	while town._intro >= 0:
+		town.next_intro()
+	await _wait(1.0)
+	check(town.actors.has("@seat"), "it can be seen running")
+	var was: Vector3 = story.actors["@seat"]["at"]
+	await _wait(3.0)
+	check((story.actors["@seat"]["at"] as Vector3).distance_to(was) > 8.0, "it runs")
+	_go((story.actors["@seat"]["at"] as Vector3) + Vector3(1, 0, 1))
+	link.to_host("grab", {"what": "seat"})
+	check(world.flag("seat") == 2, "caught")
+	_go(Vector3(17.6, 0.15, 3.6))
+	link.to_host("talk", {"who": "seat"})
+	check(_say("I'm sorry") and _say("Velvet") and _say("(Turn"), "you make up")
+	check(world.flag("seat") == 9 and world.body("p1").part_in(&"buttocks") != 0, "back where they belong")
+	# the theft
+	seed(3)
+	_go(Vector3(17, 0.2, 9))
+	for i in 8:
+		if world.flag("survey") == 0:
+			link.to_host("sleep")
+			while town._intro >= 0:
+				town.next_intro()
+	check(world.flag("survey") == 1 and world.ledger.parts_at("crate:").size() == 1, "one part is stolen by day six at the latest")
+	_go(Vector3(10, 0.15, -57.2))
+	link.to_host("talk", {"who": "tibia"})
+	check(_say("Five.") and _say("Is the pen") and _say("It does"), "five stars")
+	check(world.flag("survey") == 9 and world.ledger.parts_at("crate:").is_empty(), "and it comes back")
+	# Ferris
+	_go(Vector3(-7.6, 0.15, -3.4))
+	link.to_host("talk", {"who": "ferris"})
+	check(_say("Would a cup") and _say("I'll put"), "Ferris would like tea")
+	link.to_host("tea")
+	link.to_host("talk", {"who": "ferris"})
+	check(_say("Here. Two") and world.flag("ferris") == 9, "Ferris gets tea")
+	# the shop
+	_go(Vector3(2.9, 0.15, -4.0))
+	for id: int in world.bag("p1"):
+		world.ledger.move(id, "city")
+	var want: int = world.ledger.parts_at("shop:pawl")[0]
+	link.to_host("trade", {"take": want, "give": [_bag("smoker_lungs")]})
+	var cheap: bool = story.price("p1", want) <= 7
+	check((world.ledger.place_of(want) == "bag:p1") == cheap, "Pawl refuses a bad swap")
+	var head := _bag("plain_head")
+	link.to_host("trade", {"take": want, "give": [head, head, head, 999999, "x"]})
+	check(world.ledger.place_of(want) == "bag:p1" and world.ledger.place_of(head) == "shop:pawl", "and accepts a good one")
+	# Little Tomas
+	story._go("p1", "ferris", "")
+	_go(Vector3(-2, 0.15, 4.5))
+	var before: Array = world.bag("p1")
+	story._tomas_in = 0.0
+	check(await _until(func() -> bool: return story.actors.has("@tomas"), 2), "Tomas turns up")
+	check(await _until(func() -> bool: return not world.ledger.parts_at("tomas").is_empty(), 15), "and takes something if you let him")
+	if not story.actors.has("@tomas"):
+		return
+	_go((story.actors["@tomas"]["at"] as Vector3) + Vector3(0.5, 0, 0))
+	link.to_host("grab", {"what": "tomas"})
+	check(world.bag("p1").size() == before.size() and not story.actors.has("@tomas"), "you can catch him")
+	story._tomas_in = 0.0
+	_go(Vector3(-2, 0.15, 4.5))
+	await _until(func() -> bool: return not world.ledger.parts_at("tomas").is_empty(), 15)
+	check(await _until(func() -> bool: return world.ledger.parts_at("tomas").is_empty(), 32) and world.bag("p1").size() == before.size() - 1, "or buy it back from Pawl later")
+
+
+func _police() -> void:
+	var table: Node = town.table
+	table.get_node("Host").quick = true
+	world.hands_played = 2
+	world.heat = 58.0
+	town._sit()
+	await _wait(0.2)
+	link.to_host("ready")
+	await _wait(0.3)
+	check((table.get_node("Host").npcs as Array).has("dave"), "Dave sits down")
+	await _until(func() -> bool: return table.hud.my_turn(), 5)
+	link.to_host("poker", {"do": "bet", "sockets": [&"liver"]})
+	for i in 200:
+		if world.flag("chase") == 1:
+			break
+		if table.hud.my_turn():
+			link.to_host("poker", {"do": "fold" if table._view["owed"] > 0 else "check"})
+		await _wait(0.1)
+	check(world.flag("chase") == 1, "too much heat ends in a raid")
+	await _wait(0.3)
+	check(not table.sitting and not town.walker.frozen, "everybody is on their feet")
+	check(world.ledger.parts_at("table:").is_empty(), "nothing is left on the table")
+	_go(Vector3(4.6, 0.15, 14.6))
+	link.to_host("hide", {"on": true})
+	check(town._hiding, "the wardrobe is free")
+	check(await _until(func() -> bool: return world.flag("chase") == 0, 40), "they give up")
+	check(not town._hiding and not town.walker.frozen and world.heat <= 25.0, "and you come out")
+	await _wait(0.3)
+	town._sit()
+	await _wait(0.3)
+	check(table.get_node("Host").seated.has("p1"), "the table opens again")
+	town.table.stand()
+	# getting caught, all the way round the block
+	for spot: Vector3 in [Vector3(-39, 0, -30), Vector3(30, 0.15, -4.5), Vector3(15.5, 0.15, 12)]:
+		_go(spot)
+		story.raid()
+		check(await _until(func() -> bool: return story._open.has("p1"), 74), "they find you at %s" % spot)
+		if story._open.has("p1"):
+			_bag("plain_leg")
+			_say("It's a fair cop")
+			_say("Goodnight")
+		check(world.flag("chase") == 0, "and let you go")
+		await _wait(0.2)
+	# running works
+	_go(Vector3(0, 0.15, 9))
+	story.raid()
+	_go(Vector3(41, 0, -50))
+	check(await _until(func() -> bool: return world.flag("chase") == 0, 30), "far away is safe")
+	# exposing the wrong and the right man
+	_go(Vector3(0, 0.15, 9))
+	table.get_node("Host").npcs.assign(["tony", "barry", "dave"])
+	link.to_host("talk", {"who": "dave"})
+	check(_say("(Loudly)") and world.flag("dave_out") == 1, "Dave is exposed")
+	check(not story.wants_dave(), "and does not come back")
+
+
+func _car() -> void:
+	var car: Node = town.car
+	_go(car.global_position + Vector3(0, 0.1, 2))
+	link.to_host("car", {"do": "in"})
+	check(car.mine and town.walker.riding, "you can get in")
+	link.to_host("car", {"do": "out"})
+	await _wait(0.2)
+	check(not car.mine and not town.walker.frozen and town.walker.global_position.distance_to(car.global_position) < 4.0, "and out")
+	world.body("p1").lose(&"buttocks", "roam:seat")
+	story.set_flag("seat", 1)
+	story._start_seat()
+	story.actors["@seat"]["s"] = Ways.along(car.global_position) - 60.0
+	for way: String in ["two arms and legs", "one arm, no legs"]:
+		if way != "two arms and legs":
+			for s: StringName in [&"arm_l", &"leg_l", &"leg_r"]:
+				world.body("p1").lose(s, "bag:p1")
+		link.to_host("car", {"do": "in"})
+		var s0: float = Ways.along(car.global_position)
+		var done := 0.0
+		var time := 0.0
+		var stuck := 0.0
+		var fast := 9.0 if way == "two arms and legs" else 6.5
+		var turn_way := 1.0 if car.global_basis.z.x > 0.0 else -1.0
+		Input.action_press("forward")
+		while time < 100.0 and done < Ways.length():
+			await physics_frame
+			time += 1.0 / 60.0
+			var s: float = Ways.along(car.global_position)
+			done += wrapf((s - s0) * turn_way, -Ways.length() / 2, Ways.length() / 2)
+			s0 = s
+			var goal: Vector3 = car.to_local(Ways.at(s + turn_way * (5.0 + car.speed * 0.45)))
+			var want := clampf(atan2(goal.x, goal.z) * 1.8, -1, 1)
+			Input.action_release("left")
+			Input.action_release("right")
+			if absf(want) > 0.02:
+				Input.action_press("left" if want > 0 else "right", absf(want))
+			stuck = stuck + 1.0 / 60.0 if absf(car.speed) < 0.7 or stuck < 0.0 else 0.0
+			if stuck > 1.2:
+				stuck = -1.6
+			if stuck < 0.0:                                                   # back off and try again, like anybody
+				Input.action_release("forward")
+				Input.action_press("back")
+				Input.action_release("left")
+				Input.action_release("right")
+				Input.action_press("right" if want > 0 else "left")
+				continue
+			if car.speed > fast:
+				Input.action_release("forward")
+				if way != "two arms and legs":
+					Input.action_press("back")
+			elif car.speed < fast - 1.0:
+				Input.action_release("back")
+				Input.action_press("forward")
+		for a: String in ["forward", "back", "left", "right"]:
+			Input.action_release(a)
+		print("lap with %s: %.0f m in %.0f s" % [way, done, time])
+		check(done >= Ways.length(), "a lap with " + way)
+		link.to_host("car", {"do": "out"})
+	check(world.flag("seat") == 2, "the car catches the runaway")
+	# into a wall
+	_go(car.global_position)
+	link.to_host("car", {"do": "in"})
+	car.global_position = Vector3(10, 0.05, 0)
+	car.rotation.y = PI
+	car.speed = 12.0
+	world.ledger.part(world.body("p1").part_in(&"ear_l"))["hold"] = 0.1
+	var off := false
+	for i in 12:
+		car.global_position = Vector3(10, 0.05, 0)
+		car.speed = 14.0
+		await _wait(1.0)
+		off = off or world.body("p1").part_in(&"ear_l") == 0
+	check(off, "crashing shakes loose parts off")
+	check(car.global_position.y < 0.4 and car.global_position.z > -7.0, "the car does not go through the wall")
+	var hops := 0
+	for i in 6:
+		hops += 1 if absf(town.people.place(0).y - 0.15) < 0.1 else 0
+	check(hops == 6, "pedestrians keep their feet on the ground")
+	link.to_host("bump", {"what": "ped1"})
+	link.to_host("bump", {"what": "ped999"})
+	link.to_host("bump", {"what": "nonsense"})

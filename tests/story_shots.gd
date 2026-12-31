@@ -1,0 +1,99 @@
+extends SceneTree
+## Pictures of the story content. xvfb-run godot --path . --fixed-fps 60 -s tests/story_shots.gd -- OUT_PREFIX a|b|c
+
+var town: Node
+var out := ""
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _wait(seconds: float) -> void:
+	RenderingServer.render_loop_enabled = false                       # faster without a GPU; needs --fixed-fps 60
+	for i in int(seconds * 60):
+		await process_frame
+	RenderingServer.render_loop_enabled = true
+
+
+func _shot(name_: String) -> void:
+	for f in 5:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png("%s_%s.png" % [out, name_])
+
+
+func _look(from: Vector3, to: Vector3, wait := 0.5) -> void:
+	town.walker.global_position = from
+	town.host.where["p1"] = from
+	town.walker.face_towards(to)
+	await _wait(wait)
+
+
+func _run() -> void:
+	var args := OS.get_cmdline_user_args()
+	out = args[0]
+	var link := root.get_node("Link")
+	link.solo()
+	var world := root.get_node("World")
+	world.reset()
+	world.hands_played = 1
+	world.clock = 30.0
+	town = (load("res://scenes/town.tscn") as PackedScene).instantiate()
+	root.add_child(town)
+	await _wait(0.4)
+	var story: Node = town.story
+	story._tomas_in = 9999.0
+	match args[1]:
+		"a":
+			await _look(Vector3(-6.6, 0.15, -2.6), Vector3(-7.6, 1.45, -4.4))
+			link.to_host("talk", {"who": "ferris"})
+			await _shot("ferris")
+			story._go("p1", "ferris", "")
+			await _look(Vector3(-6.0, 0.15, 2.9), Vector3(-6.7, 0.7, 4.7))
+			await _shot("rosa")
+			await _look(Vector3(-16.4, 0.15, -3.2), Vector3(-17.4, 1.35, -5.1))
+			await _shot("elbows")
+			await _look(Vector3(3.6, 0.15, -3.0), Vector3(2.9, 1.4, -5.1))
+			await _shot("pawl")
+		"b":
+			await _look(Vector3(18.5, 0.0, -0.8), Vector3(22, 0.8, 2.3))
+			await _shot("car")
+			await _look(Vector3(8.4, 0.15, -55.6), Vector3(10.6, 1.3, -58.3))
+			await _shot("tibia")
+			link.to_host("car", {"do": "out"})
+			town.walker.global_position = town.car.global_position + Vector3(0, 0.2, 2)
+			town.host.where["p1"] = town.walker.global_position
+			link.to_host("car", {"do": "in"})
+			await _wait(5.2)
+			await _shot("drive")
+			var body: Object = world.body("barry")
+			world.touch(world.ledger.create("plain_skin", "elbows", "bag:p1"))
+			for id: int in world.bag("p1"):
+				body.attach(id, &"skin")
+			link.to_host("car", {"do": "out"})
+			await _look(Vector3(-0.3, 0.15, 11.0), Vector3(0, 1.2, 13.5), 0.8)
+			await _shot("barry")
+		"c":
+			story.raid()
+			await _look(Vector3(0.6, 0.15, 8.2), Vector3(-0.2, 1.3, 4.0), 5.0)
+			town.walker.global_position = Vector3(1.0, 0.15, 11.5)
+			town.walker.face_towards(Vector3(0, 1.3, 7.0))
+			await _shot("raid")
+			story.end_chase("")
+			world.flags["seat"] = 1
+			story._start_seat()
+			story.actors["@seat"]["s"] = Ways.along(Vector3(6, 0, 0)) - 4.0
+			town.walker.global_position = Vector3(9.5, 0.0, 1.8)
+			town.walker.face_towards(Vector3(4.5, 0.6, 0))
+			await _wait(0.35)
+			await _shot("seat")
+			story.actors.erase("@seat")
+			world.touch(world.ledger.create("gold_teeth", "p1", "bag:p1"))
+			await _look(Vector3(2.9, 0.15, -3.6), Vector3(2.9, 1.3, -5.1))
+			town._open_trade()
+			await _wait(0.2)
+			await _shot("trade")
+			await _look(Vector3(-39.9, 0.0, -44.0), Vector3(-30, 1.5, -58))
+			await _shot("back")
+	quit()

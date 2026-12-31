@@ -27,7 +27,7 @@ Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). The hours bel
 | [x] M2 | Flesh Poker with 2 networked players | Two instances finish a match, bet parts, survive a disconnect | 1 |
 | [x] M3 | Three good-looking characters: changed reference man, Raw Barry, Two-Finger Tony | Checked from all sides in bright and dark light; owner approves | 1.5 |
 | [x] M4 | Title screen with logo, wake-up, one street, casino, apartment, seamless interiors (BM 6) | Playable from title to first bet, no teleports | 2 |
-| [ ] M5a | Slice, part 1: car, tea, NPCs, 3 quests, raid, theft | Works solo and co-op | 2 |
+| [x] M5a | Slice, part 1: car, tea, NPCs, 3 quests, raid, theft | Works solo and co-op | 2 |
 | [ ] M5b | Slice, part 2: trial, mirror surgery, shotgun, Skin Laundry, Fever Night | Works solo and co-op | 2 |
 | [ ] M5c | Slice, part 3: one smuggling job, frying, market stall, "Break a Leg" (BM 2-5, 7) | Full loop: steal, improve, cook or sell | 1.5 |
 | [ ] M6 | Windows export; owner playtest | Owner confirms FPS and feel | 0.5 |
@@ -157,5 +157,5 @@ The owner gave full permission to make executive decisions and said to continue 
 Everyone in Marrow is a crooked **human**. No fantasy or monster features: no cat eyes, elf ears, fangs, forked tongues, undead or green skin, no impossible organ colours. The weirdness comes from what people do with body parts. Unusual but real is fine (six fingers, one slightly pointy ear, gold teeth).
 
 ## Next step
-M5a: car, 3 quests, raid, theft; then M5b and M5c. Also give the special parts in data/parts.json their real powers. (M1-M3 work; the owner said not to stop at checkpoints.)
+M5b (trial, smuggling job, cooking, market), then M5c. Also give the special parts in data/parts.json their real powers. (M1-M3 work; the owner said not to stop at checkpoints.)
 Still open from M0: art guide and SPOILERS.md.

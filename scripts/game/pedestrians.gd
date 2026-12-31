@@ -5,7 +5,7 @@ extends Node3D
 const HEADS: Array[String] = ["granny", "boss", "scarface", "nervous", "giggler", "driver", "bruiser", "gary", "punk", "elder", "pirate", "dreamer"]
 const NAMES: Array[String] = ["A grandmother", "A woman in charge", "A man with a scar", "A nervous man", "A laughing man", "A driver", "A large man", "Gary", "A punk", "An old man", "A sailor", "A daydreamer"]
 const DYES: Array[Color] = [Color(0.75, 0.85, 1.0), Color(0.60, 0.75, 0.55), Color(0.95, 0.75, 0.55), Color(0.55, 0.55, 0.62), Color(0.80, 0.55, 0.62), Color(0.92, 0.88, 0.70)]
-const LENGTH := 52.0
+const LENGTH := 64.0
 
 signal spoke(who: String, line: String)
 
@@ -33,7 +33,7 @@ func _ready() -> void:
 		var hop := not rig.has_part(&"leg_l") or not rig.has_part(&"leg_r")
 		var id := i
 		var person := {"rig": rig, "speed": rng.randf_range(0.55, 0.8) if hop else rng.randf_range(0.8, 1.35), "offset": rng.randf() * LENGTH * 2.0,
-			"lane": (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(4.2, 5.2), "name": NAMES[i], "hold": 0.0}
+			"lane": (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(4.2, 5.2), "name": NAMES[i], "hold": 0.0, "outfit": look["outfit"]}
 		_all.append(person)
 		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + NAMES[i].to_lower().replace("gary", "Gary"), func() -> void: chat(id))
 
@@ -76,3 +76,34 @@ func line_for(body: Body, who: String) -> String:
 	if body.original_share() < 0.85 and body.missing().size() < 3: pool.append_array(talk["not_you"])
 	if body.original_share() > 0.95: pool.append_array(talk["whole"])
 	return (pool if not pool.is_empty() and randf() < 0.6 else talk["any"] as Array).pick_random()
+
+
+## Somebody drove into them. Something comes off; it is back on by the time you look again.
+func bump(i: int) -> void:
+	if i < 0 or i >= _all.size() or _all[i]["hold"] > 0.0:
+		return
+	var p := _all[i]
+	var rig: CharacterRig = p["rig"]
+	p["hold"] = 5.0
+	var has := [&"arm_l", &"arm_r", &"leg_l", &"hand_r", &"foot_l"].filter(func(s: StringName) -> bool: return rig.has_part(s))
+	var line: String = ["That's my good side!", "Oi! I've only just had that sewn on!", "You could have killed me! You couldn't, but you could have!", "Mind the paintwork. On me."].pick_random()
+	if p["name"] == "Gary":
+		line = "No harm done. I should have looked."
+	elif not has.is_empty():
+		var socket: StringName = has.pick_random()
+		var off := rig.detach(socket, get_parent(), Vector3(randf_range(-2, 2), 3.5, randf_range(-2, 2)))
+		get_tree().create_timer(22.0).timeout.connect(func() -> void:
+			if is_instance_valid(off):
+				off.queue_free()
+			if is_instance_valid(rig):
+				rig.attach(socket, p["outfit"]))
+	rig.say(line)
+	spoke.emit(p["name"], line)
+
+
+func place(i: int) -> Vector3:
+	return (_all[i]["rig"] as Node3D).position
+
+
+func count() -> int:
+	return _all.size()

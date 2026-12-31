@@ -168,5 +168,207 @@
 				"That's not even my sleeve."
 			]
 		}
+	},
+	"dave": {
+		"name": "Dave",
+		"outfit": "dave",
+		"head": "dave",
+		"nerves": 0.3,
+		"gait": {
+			"bounce": 1.2,
+			"stoop": -0.05
+		},
+		"tell": "click",
+		"poker": {
+			"bluff": 0.02,
+			"brave": 0.2,
+			"cheat": 0,
+			"leaky": 1.0
+		},
+		"cautious": true,
+		"lines": [
+			"So! Who here would you say is the most criminal?",
+			"Is it all right if I write that down? For my memory. For crime.",
+			"Great illegal game, everybody. Very illegal.",
+			"Could you say that again, but towards my tie?"
+		],
+		"barks": {
+			"win": [
+				"Goodness. Is there a form for this?"
+			],
+			"lose": [
+				"That's quite all right. It wasn't mine, it was requisitioned. Bought."
+			],
+			"bet": [
+				"I'll put in this one. I've another at the station. Bus station.",
+				"One small part, please, and a receipt."
+			],
+			"fold": [
+				"I'll sit this out and simply observe."
+			],
+			"caught": [
+				"I can explain. In triplicate."
+			]
+		}
+	},
+	"ferris": {
+		"name": "Ferris",
+		"outfit": "ferris",
+		"head": "ferris",
+		"nerves": 0.6,
+		"special": {
+			"ear_l": "",
+			"kneecaps": ""
+		},
+		"place": [
+			-7.6,
+			0.15,
+			-4.4,
+			0.45
+		],
+		"gait": {
+			"stoop": 0.22,
+			"sway": 0.08,
+			"shiver": 0.35
+		},
+		"lines": [
+			"Ear? Lovely ear.",
+			"Is it Tuesday? It's never Tuesday."
+		]
+	},
+	"rosa": {
+		"name": "Rosa",
+		"outfit": "rosa",
+		"head": "rosa",
+		"nerves": 0.1,
+		"place": [
+			-6.7,
+			0.15,
+			4.7,
+			2.7
+		],
+		"sit": 0.24,
+		"gait": {},
+		"lines": [
+			"Spare an eyelid?",
+			"I had a mansion. I mean a man, Sean."
+		]
+	},
+	"elbows": {
+		"name": "Grandma Elbows",
+		"outfit": "rosa",
+		"head": "granny",
+		"tint": [
+			0.62,
+			0.86,
+			0.92
+		],
+		"nerves": 0.05,
+		"place": [
+			-17.4,
+			0.15,
+			-5.15,
+			0
+		],
+		"gait": {
+			"stoop": 0.2
+		},
+		"special": {
+			"arm_l": "grandma_arm"
+		},
+		"lines": [
+			"Arms up, let's have you."
+		]
+	},
+	"pawl": {
+		"name": "Captain Pawl",
+		"outfit": "lenny",
+		"head": "pirate",
+		"tint": [
+			0.7,
+			0.8,
+			1.0
+		],
+		"place": [
+			2.9,
+			0.15,
+			-5.15,
+			0
+		],
+		"special": {
+			"eye_l": "",
+			"leg_r": ""
+		},
+		"gait": {
+			"sway": 0.05
+		},
+		"lines": [
+			"Something for something."
+		]
+	},
+	"tibia": {
+		"name": "Mr. Tibia",
+		"outfit": "collector",
+		"head": "bruiser",
+		"place": [
+			10,
+			0.15,
+			-58.3,
+			0
+		],
+		"gait": {
+			"stoop": -0.04
+		},
+		"lines": [
+			"Mind the crate."
+		]
+	},
+	"whole": {
+		"name": "Inspector Whole",
+		"outfit": "whole",
+		"head": "whole",
+		"nerves": 0,
+		"gait": {
+			"stoop": -0.06,
+			"bounce": 0.6,
+			"sway": 0
+		},
+		"lines": [
+			"No hurry."
+		]
+	},
+	"constable": {
+		"name": "A constable",
+		"outfit": "dave",
+		"head": "dave",
+		"tint": [
+			0.35,
+			0.45,
+			0.8
+		],
+		"lines": [
+			"Stop! If convenient!"
+		]
+	},
+	"moira": {
+		"name": "Moira",
+		"outfit": "rosa",
+		"head": "boss",
+		"tint": [
+			0.6,
+			0.9,
+			0.6
+		],
+		"lines": [
+			"Eels."
+		]
+	},
+	"collector": {
+		"name": "A gentleman in a suit",
+		"outfit": "collector",
+		"head": "scarface",
+		"lines": [
+			"Mind the tie."
+		]
 	}
 }

@@ -15,7 +15,7 @@ signal ended(reason: String)
 const PORT := 24500
 const VERSION := 1
 const MOST := 6
-const KINDS: Array[String] = ["poker", "ready", "sew", "unpick", "look", "sit", "stand", "tea", "toilet", "sleep", "pickup", "talk"]
+const KINDS: Array[String] = ["poker", "ready", "sew", "unpick", "look", "sit", "stand", "tea", "toilet", "sleep", "pickup", "talk", "trade", "car", "grab", "crash", "bump", "hide"]
 
 var me := "p1"
 var my_name := "Stranger"
@@ -108,6 +108,13 @@ func stream(data: Array) -> void:
 			_flow_down.rpc_id(_peers[person], me, data)
 	elif me != "":
 		_flow_up.rpc_id(1, data)
+
+
+## Host only: movement of somebody who is not a player.
+func stream_as(who: String, data: Array) -> void:
+	streamed.emit(who, data)
+	for person: String in _peers:
+		_flow_down.rpc_id(_peers[person], who, data)
 
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)

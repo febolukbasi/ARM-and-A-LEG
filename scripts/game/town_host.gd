@@ -7,6 +7,7 @@ const EXTENSION := 10
 
 ## Person -> where they are, filled in by the town scene.
 var where: Dictionary = {}
+var story: Node
 var _asleep: Dictionary = {}
 var _sneeze_in: Dictionary = {}
 
@@ -66,6 +67,8 @@ func _new_day() -> void:
 			_collect_rent(person)
 		else:
 			Link.to_person(person, "event", {"type": "day", "day": World.day})
+	if story != null:
+		story.call("new_day")
 	World.save_game()
 
 

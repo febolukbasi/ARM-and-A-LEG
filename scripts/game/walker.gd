@@ -10,6 +10,7 @@ var camera := Camera3D.new()
 var rig: CharacterRig
 var worn: Dictionary = {}
 var frozen := false
+var riding := false                                                  # in the car, which moves for you
 var _pitch := 0.0
 var _eye := 1.6
 var _phase := 0.0
@@ -63,6 +64,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if riding:
+		return
 	var body := World.body(Link.me)
 	var way := body.movement()
 	var wish := Vector2.ZERO

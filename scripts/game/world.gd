@@ -17,6 +17,9 @@ var day := 1
 var clock := 0.0
 var cups: Dictionary = {}
 var bladder: Dictionary = {}
+## What has happened so far, shared by everyone in the game, and how interested the police are (0 to 100).
+var flags: Dictionary = {}
+var heat := 0.0
 var _dirty: Dictionary = {}
 
 
@@ -35,6 +38,8 @@ func reset() -> void:
 	day = 1
 	cups.clear()
 	bladder.clear()
+	flags.clear()
+	heat = 0.0
 
 
 func body(person: String) -> Body:
@@ -53,7 +58,16 @@ func ensure(person: String) -> Body:
 	return b
 
 
+func flag(what: String) -> int:
+	return int(flags.get(what, 0))
+
+
 func look(person: String) -> Dictionary:
+	if person == "barry" and body("barry").part_in(&"skin") != 0:             # dressed at last
+		var dressed: Dictionary = (people["barry"] as Dictionary).duplicate()
+		dressed["outfit"] = "barryskin"
+		dressed["head"] = "barryskin"
+		return dressed
 	if people.has(person):
 		return people[person]
 	var pick: Array = LOOKS[(maxi(person.trim_prefix("p").to_int(), 1) - 1) % LOOKS.size()]
@@ -98,7 +112,7 @@ func save_game() -> void:
 	var file := FileAccess.open(SAVE + ".new", FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify({"version": 1, "hands": hands_played, "day": day, "cups": cups, "bladder": bladder, "ledger": ledger.to_data()}))
+	file.store_string(JSON.stringify({"version": 1, "hands": hands_played, "day": day, "cups": cups, "bladder": bladder, "flags": flags, "heat": heat, "ledger": ledger.to_data()}))
 	file.close()
 	DirAccess.rename_absolute(SAVE + ".new", SAVE)
 
@@ -117,12 +131,17 @@ func load_game() -> bool:
 	day = int(data.get("day", 1))
 	cups = data.get("cups", {})
 	bladder = data.get("bladder", {})
+	flags = data.get("flags", {})
+	flags.erase("chase")                                                       # nobody is still running after you
+	heat = float(data.get("heat", 0.0))
 	if not ledger.problems().is_empty():
 		push_warning("Save is damaged: %s" % [ledger.problems()])
 		reset()
 		return false
 	for id in ledger.parts_at("table:"):
 		ledger.move(id, "bag:tony")
+	for id in ledger.parts_at("tomas"):
+		ledger.move(id, "shop:pawl")
 	changed.emit()
 	return true
 
@@ -146,6 +165,9 @@ func _process(_delta: float) -> void:
 
 
 func _on_host(kind: String, data: Dictionary) -> void:
+	if kind == "story" and not Link.is_host():
+		flags = data["flags"]
+		heat = data["heat"]
 	if kind != "parts" or Link.is_host():
 		return
 	if data["all"]:
