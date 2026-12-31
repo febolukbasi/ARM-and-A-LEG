@@ -163,7 +163,7 @@ Still open from M0: art guide and SPOILERS.md.
 ## Resume here (signs, rooms and bigger city pass)
 - Done: signs, room interiors, paper-style panels, night sky, mirror, Marrow Square with market, chapel and harbour, four new people to talk to. `tests/test_square.gd` walks to all of it.
 - Online: `tests/run_town_net.sh GODOT 2` and `... 6` both pass (one person drops out mid-hand with 6). The earlier failure was the default 5 second network timeout while the town loads. Table seats 6, car carries 6 (two on the roof). Still not tried between real computers.
-- Known gaps: hats, wigs and butcher shops, station and police are fronts only; harbour is still dark; FPS and Forward+ look untested; the car cannot reach the square.
+- Known gaps: FPS and Forward+ look untested.
 - M5c is done (`scripts/game/night_host.gd`, `scripts/core/dentist.gd`). Fever 100 starts a 150 second Fever Night for everyone.
 - M6 Windows export works (packed game tested on Linux only). The build is 470 MB, mostly head models and textures: shrink it when adding people.
 - **In progress: people, then special part powers. Read `docs/NEXT_PEOPLE_AND_POWERS.md` first**, then continue with the full city, gambling, quests and jobs, crime and court, ending and polish.
@@ -173,3 +173,9 @@ Still open from M0: art guide and SPOILERS.md.
 - **People done:** 57 people, 47 of them talk. 24 new faces, 13 new outfits, body quirks (second head, six arms, backwards head, skeleton outside, one giant foot). Passers-by are now 26 different people, including the Leaning Family. `tests/test_places.gd` checks nobody stands inside anything.
 - **Special part powers done:** all special parts now do what their label says. Host half `scripts/game/powers_host.gd`, what you see `scripts/game/powers.gd`, card powers in `flesh_poker.gd` and `poker_mind.gd`. `tests/test_powers.gd` wears them one by one. New keys: Space jump, Q sing, left mouse punch or kick (with the right part).
 - Face and clothing textures are compressed now, for a smaller download.
+
+### Stage 3, the full city (31 Dec, 23:40)
+- **Done:** hat shop, Gutter Spa, butcher and Lost Limb Office to walk into (`shops.gd`); Vein Alley through the block; the Meat Train as a real ride with lifts (`railway.gd`); rain, fog, dry and a hail of teeth, plus day and night (`weather.gd`); dog, cat and pigeons (`animals.gd`); brighter harbour; the car reaches the square. `tests/test_city.gd` does all of it on foot.
+- **Owner rule:** shops are entered by walking in with W, never by teleport or loading, and you can look in and out live. Shop windows are real holes with see-through glass, rooms behind windows are drawn from the street, and rain keeps falling outside while you are in. `test_city.gd` fails if the player ever jumps more than half a metre in a frame. Every new shop must follow this (`TownBuilder.room(..., window)`).
+- Fronts only, not enterable: the remaining shops across the street and the police building (comes with crime and court).
+- **Next: stage 4, the other gambling games.**

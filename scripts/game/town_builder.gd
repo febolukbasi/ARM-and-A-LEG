@@ -97,13 +97,19 @@ static func street(into: Node3D) -> void:
 	for i in 13:
 		BackRoom.box(into, Vector3(1.6, 0.006, 0.11), Vector3(-30 + i * 5, 0.003, 0.05 * sin(i * 2.0)), line)
 	# far side: shops, each with a lettered board and something hanging outside
-	var x := -34.0
+	var x := -34.0                                                          # Vein Alley runs between the last two
 	var shops: Array = [["teeth_lamps", 9.0, 11.5, Color(0.29, 0.16, 0.12), Color(1.0, 0.75, 0.3), "tooth_gold"], ["laundry", 10.5, 9.0, Color(0.20, 0.22, 0.21), Color(0.45, 0.9, 1.0), "skin"],
 		["moi", 9.5, 13.0, Color(0.33, 0.13, 0.10), Color(1.0, 0.35, 0.35), "tongue_long"], ["pawl", 11.0, 10.0, Color(0.25, 0.20, 0.15), Color(0.6, 1.0, 0.5), "hand_big"],
-		["lost_limb", 9.0, 12.0, Color(0.24, 0.24, 0.28), Color(1.0, 0.95, 0.7), "arm_pale"], ["oops", 8.0, 8.5, Color(0.30, 0.19, 0.17), Color(0.4, 1.0, 0.75), "heart"], ["eels", 13.0, 10.5, Color(0.19, 0.14, 0.12), Color(1.0, 0.55, 0.85), "intestine"]]
+		["lost_limb", 9.0, 12.0, Color(0.24, 0.24, 0.28), Color(1.0, 0.95, 0.7), "arm_pale"], ["oops", 8.0, 8.5, Color(0.30, 0.19, 0.17), Color(0.4, 1.0, 0.75), "heart"], ["eels", 10.4, 10.5, Color(0.19, 0.14, 0.12), Color(1.0, 0.55, 0.85), "intestine"]]
 	for i in shops.size():
 		var s: Array = shops[i]
 		var w: float = s[1]
+		if s[0] == "eels":
+			x += Shops.ALLEY.size.x
+		if s[0] == "lost_limb":                                              # you can go into this one (shops.gd)
+			crown(into, Vector3(x + w * 0.5, (s[2] as float) * 0.5, -9.95), Vector3(w, s[2], 8.0), i)
+			x += w
+			continue
 		var b := solid(into, Vector3(w - 0.05, s[2], 8.0), Vector3(x + w * 0.5, (s[2] as float) * 0.5, -9.95), facade(s[3], i + 1.0, 0.36))
 		b.rotation.z = sin(i * 2.3) * 0.012
 		crown(into, b.position, Vector3(w, s[2], 8.0), i)
@@ -137,10 +143,13 @@ static func street(into: Node3D) -> void:
 	solid(into, Vector3(12, 11, 9), Vector3(-40.0, 5.5, 10.4), facade(Color(0.26, 0.20, 0.16), 71.0, 0.3))
 	solid(into, Vector3(12, 12.5, 9), Vector3(42.0, 6.2, 10.4), facade(Color(0.19, 0.17, 0.19), 72.0, 0.3))
 	# the inside of the block, and its other three faces
-	solid(into, Vector3(69.8, 7.5, 25.2), Vector3(1.0, 3.75, -26.5), facade(Color(0.20, 0.16, 0.14), 81.0, 0.25))
+	solid(into, Vector3(56.9, 7.5, 25.2), Vector3(-5.45, 3.75, -26.5), facade(Color(0.20, 0.16, 0.14), 81.0, 0.25))
+	solid(into, Vector3(10.3, 7.5, 25.2), Vector3(30.75, 3.75, -26.5), facade(Color(0.20, 0.16, 0.14), 82.0, 0.25))
 	for i in 6:
-		solid(into, Vector3(11.6, 9.0 + sin(i * 2.7) * 2.0, 8.0), Vector3(-28.0 + i * 11.7, 4.5 + sin(i * 2.7), -43.1), facade([Color(0.28, 0.17, 0.12), Color(0.18, 0.18, 0.19), Color(0.31, 0.20, 0.15)][i % 3], 90.0 + i, 0.4))
-		crown(into, Vector3(-28.0 + i * 11.7, 4.5 + sin(i * 2.7), -43.1), Vector3(11.6, 9.0 + sin(i * 2.7) * 2.0, 8.0), i + 2)
+		var wide: float = [11.6, 11.6, 11.6, 11.6, 10.0, 10.7][i]
+		var mid: float = -28.0 + i * 11.7 if i < 4 else [18.0, 30.95][i - 4]
+		solid(into, Vector3(wide, 9.0 + sin(i * 2.7) * 2.0, 8.0), Vector3(mid, 4.5 + sin(i * 2.7), -43.1), facade([Color(0.28, 0.17, 0.12), Color(0.18, 0.18, 0.19), Color(0.31, 0.20, 0.15)][i % 3], 90.0 + i, 0.4))
+		crown(into, Vector3(mid, 4.5 + sin(i * 2.7), -43.1), Vector3(wide, 9.0 + sin(i * 2.7) * 2.0, 8.0), i + 2)
 	# back street
 	for i in 7:
 		var high := 9.5 + sin(i * 1.9) * 2.5
@@ -150,7 +159,7 @@ static func street(into: Node3D) -> void:
 	_shopfront(into, Vector3(-16.0, FLOOR, -58.9), 9.0, "eel_warehouse:spine_clean", Color(1.0, 0.55, 0.85), 1.0, 6)
 	_shopfront(into, Vector3(30.0, FLOOR, -58.9), 9.0, "second_opinions:brain", Color(0.5, 0.95, 0.85), 1.0, 5)
 	_shopfront(into, Vector3(-4.0, FLOOR, -47.15), 9.0, "noses:nose_hook", Color(1.0, 0.7, 0.4), -1.0, 2)
-	_shopfront(into, Vector3(22.0, FLOOR, -47.15), 9.0, "any_leg:leg_long_clean", Color(0.6, 1.0, 0.5), -1.0, 9)
+	_shopfront(into, Vector3(18.0, FLOOR, -47.15), 8.6, "any_leg:leg_long_clean", Color(0.6, 1.0, 0.5), -1.0, 9)
 	var crate := BackRoom.mat(Color(0.26, 0.18, 0.10), 0.8, 0.5, 3.0)
 	solid(into, Vector3(1.1, 0.75, 0.8), Vector3(12.6, FLOOR + 0.375, -58.1), crate)
 	Signs.put(into, "crate_returns", Vector3(12.6, FLOOR + 0.42, -57.69), 0.95, 0.0, 0.0, 0.01)
@@ -378,7 +387,11 @@ static func _clutter(into: Node3D) -> void:
 
 
 ## Four walls, floor and ceiling with one door gap in the street wall. at is the middle of the floor.
-static func room(into: Node3D, at: Vector3, size: Vector3, door_x: float, door_w: float, paper: Material, floor_: Material, front: Material) -> void:
+const SILL := 0.70
+const LINTEL := 2.20
+
+
+static func room(into: Node3D, at: Vector3, size: Vector3, door_x: float, door_w: float, paper: Material, floor_: Material, front: Material, window := Vector2.ZERO) -> void:      # window: middle and width, a real hole
 	var hx := size.x * 0.5
 	var hz := size.z * 0.5
 	solid(into, Vector3(size.x, 0.2, size.z), at + Vector3(0, -0.1, 0), floor_)
@@ -390,8 +403,18 @@ static func room(into: Node3D, at: Vector3, size: Vector3, door_x: float, door_w
 	var right := hx - door_x - door_w * 0.5
 	for skin: Array in [[paper, 0.05], [front, -0.10]]:                      # wallpaper inside, brick outside
 		var z: float = -hz + float(skin[1])
-		solid(into, Vector3(left, size.y, 0.14), at + Vector3(-hx + left * 0.5, size.y * 0.5, z), skin[0])
-		solid(into, Vector3(right, size.y, 0.14), at + Vector3(hx - right * 0.5, size.y * 0.5, z), skin[0])
+		for part: Array in [[-hx, -hx + left], [hx - right, hx]]:
+			var a: float = part[0]
+			var b: float = part[1]
+			if window.y <= 0.0 or window.x < a or window.x > b:
+				solid(into, Vector3(b - a, size.y, 0.14), at + Vector3((a + b) * 0.5, size.y * 0.5, z), skin[0])
+				continue
+			var l := maxf(window.x - window.y * 0.5, a + 0.02)
+			var r := minf(window.x + window.y * 0.5, b - 0.02)
+			solid(into, Vector3(l - a, size.y, 0.14), at + Vector3((a + l) * 0.5, size.y * 0.5, z), skin[0])
+			solid(into, Vector3(b - r, size.y, 0.14), at + Vector3((r + b) * 0.5, size.y * 0.5, z), skin[0])
+			solid(into, Vector3(r - l, SILL, 0.14), at + Vector3((l + r) * 0.5, SILL * 0.5, z), skin[0])
+			solid(into, Vector3(r - l, size.y - LINTEL, 0.14), at + Vector3((l + r) * 0.5, (size.y + LINTEL) * 0.5, z), skin[0])
 		solid(into, Vector3(door_w, size.y - 2.3, 0.14), at + Vector3(door_x, 2.3 + (size.y - 2.3) * 0.5, z), skin[0])
 
 
@@ -642,13 +665,8 @@ static func _open_front(into: Node3D, text: String, sign_at: Vector3, window_at:
 	Signs.put(into, text, sign_at + Vector3(0, 0, -0.06), 4.2, PI, 0.0, 0.10)
 	BackRoom.bulb(into, sign_at + Vector3(0, -0.3, -1.2), colour, 1.4, 6.0)
 	if w > 0.0:
-		var glass := StandardMaterial3D.new()
-		glass.albedo_color = Color(0.05, 0.04, 0.03)
-		glass.roughness = 0.1
-		glass.emission_enabled = true
-		glass.emission = Color(1.0, 0.68, 0.36)
-		glass.emission_energy_multiplier = 0.55
-		BackRoom.box(into, Vector3(w, 1.5, 0.05), window_at, glass)
+		var pane := solid(into, Vector3(w, 1.5, 0.04), window_at, Dressing.glass(Color(0.80, 0.90, 0.88, 0.10)))      # you can see in, and out
+		(pane.get_child(0) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		for k in 5:
 			BackRoom.box(into, Vector3(0.06, 1.6, 0.08), window_at + Vector3(-w * 0.5 + k * w * 0.25, 0, -0.02), wood)
 		for s: float in [-1.0, 1.0]:
@@ -677,7 +695,7 @@ static func _table(into: Node3D, at: Vector3, r: float) -> void:
 static func _diner(into: Node3D) -> void:
 	var at := Vector3(-11.5, FLOOR, 11.4)
 	var brick := facade(Color(0.31, 0.17, 0.12), 31.0, 0.35)
-	room(into, at, Vector3(10.4, 3.2, 10.8), 2.1, 1.1, inside(0, Color(0.52, 0.42, 0.24), Color(0.36, 0.20, 0.12), 0.8), inside(2, Color(0.40, 0.36, 0.28), Color(0.16, 0.10, 0.08), 0.7), brick)
+	room(into, at, Vector3(10.4, 3.2, 10.8), 2.1, 1.1, inside(0, Color(0.52, 0.42, 0.24), Color(0.36, 0.20, 0.12), 0.8), inside(2, Color(0.40, 0.36, 0.28), Color(0.16, 0.10, 0.08), 0.7), brick, Vector2(-13.1 - at.x, 4.4))
 	solid(into, Vector3(10.96, 6.6, 9.4), at + Vector3(0, 6.75, -0.2), brick)
 	for s: float in [-1.0, 1.0]:                                             # brick between the room and the neighbours
 		solid(into, Vector3(0.28, 3.5, 10.9), at + Vector3(s * 5.36, 1.75, 0), brick)

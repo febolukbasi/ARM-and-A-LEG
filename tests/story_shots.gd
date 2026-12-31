@@ -185,6 +185,74 @@ func _run() -> void:
 			await _shot("fever")
 			await _look(Vector3(60.0, 0.0, -20.0), Vector3(82, 8.6, -44), 1.0)
 			await _shot("moon")
+		"n":
+			world.clock = 60.0
+			await _look(Vector3(74.4, 0.0, 2.4), Vector3(75.2, 1.5, 8.0), 0.8)
+			await _shot("c_window")
+			await _look(Vector3(75.6, 0.15, 12.2), Vector3(74.6, 1.5, 5.0), 0.8)
+			await _shot("c_lookout")
+			await _look(Vector3(78.4, 0.15, 7.6), Vector3(74.8, 1.35, 11.6), 0.6)
+			await _shot("c_hats")
+			await _look(Vector3(87.2, 0.15, 8.0), Vector3(83.0, 0.9, 12.4), 0.6)
+			await _shot("c_spa")
+			await _look(Vector3(95.4, 0.15, 8.4), Vector3(91.6, 1.3, 12.6), 0.6)
+			await _shot("c_butcher")
+			await _look(Vector3(8.4, 0.15, -7.0), Vector3(11.4, 1.35, -12.0), 0.6)
+			await _shot("c_lost")
+		"o":
+			world.clock = 60.0
+			await _look(Vector3(24.3, 0.15, -3.4), Vector3(24.3, 2.2, -18), 0.6)
+			await _shot("c_alley")
+			await _look(Vector3(24.3, 0.15, -14.0), Vector3(24.1, 2.6, -30), 0.6)
+			await _shot("c_alley2")
+			await _look(Vector3(69.0, 0.0, -52.0), Vector3(79, 9.5, -73), 0.6)
+			await _shot("c_station")
+			world.clock = 3.0
+			await _look(Vector3(74.0, 14.0, -65.5), Vector3(78.5, 15.3, -73), 0.6)
+			await _shot("c_platform")
+			town.walker.global_position = Vector3(77.6, 14.05, -70.2)
+			await _wait(0.1)
+			town.railway._board()
+			world.clock = 26.0
+			await _wait(0.4)
+			await _shot("c_ride")
+			town.walker.face_towards(town.walker.global_position + Vector3(6, 1.0, -1.2))
+			await _wait(0.3)
+			await _shot("c_ride2")
+			world.clock = 60.0
+			await _wait(0.5)
+		"p":
+			world.clock = 450.0
+			town.weather.pick(0.8)
+			await _look(Vector3(-2, 0.1, -1.0), Vector3(16, 3.0, 4.0), 4.0)
+			await _shot("c_day")
+			await _look(Vector3(60.0, 0.0, -20.0), Vector3(82, 4.6, -34), 0.6)
+			await _shot("c_daysquare")
+			await _look(Vector3(94.0, 0.0, -14.0), Vector3(118, 3.4, -30), 0.4)
+			await _shot("c_dayharbour")
+			town.weather.pick(0.95)
+			await _look(Vector3(18.0, 0.15, 1.6), Vector3(20.6, 0.4, 5.6), 1.5)
+			await _shot("c_teeth")
+			world.clock = 60.0
+			town.weather.pick(0.6)
+			await _look(Vector3(-2, 0.1, -1.0), Vector3(16, 3.0, 4.0), 8.0)
+			await _shot("c_fog")
+		"q":
+			town.weather.pick(0.8)
+			world.clock = 36.0
+			await _look(Vector3(-6.2, 0.15, 3.0), Vector3(-8.2, 0.5, 5.15), 0.1)
+			world.clock = 34.0
+			await _wait(1.2)
+			await _shot("c_dog")
+			world.day = 3
+			await _look(Vector3(73.6, 0.15, 11.2), Vector3(73.85, 1.3, 12.8), 0.6)
+			await _shot("c_cat")
+			await _look(Vector3(80.0, 0.0, -15.6), Vector3(80, 0.1, -19.5), 0.8)
+			await _shot("c_pigeons")
+			town.walker.global_position = Vector3(80, 0.05, -18.6)
+			await _wait(0.8)
+			await _shot("c_scatter")
+			link.to_host("power", {"do": "hat", "n": 0})
 		"k", "l", "m":
 			var who: Array = {"k": ["denise", "vince", "palm", "phil", "oops", "mikes", "linda", "oliver", "mrh", "collective"], "l": ["ruth", "foot", "fandango", "loaf", "sedge", "pinch", "nick", "shanks", "vesper", "stamp"], "m": ["dolores", "moss", "plenty", "kev", "mrsh"]}[args[1]]
 			for w: String in who:

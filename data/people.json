@@ -633,10 +633,10 @@
 			0.7
 		],
 		"place": [
-			83.0,
-			0.12,
-			-54.6,
-			0.0
+			92.2,
+			0.15,
+			13.0,
+			3.14159
 		],
 		"lines": [
 			"Fresh this morning. He was, too."
@@ -801,7 +801,7 @@
 			"That's supposed to be there."
 		],
 		"place": [
-			8.6,
+			19.0,
 			0.15,
 			-5.1,
 			0
@@ -1106,9 +1106,9 @@
 			"Number four hundred and six."
 		],
 		"place": [
-			22.4,
+			10.6,
 			0.15,
-			-5.1,
+			-11.9,
 			0
 		]
 	},
@@ -1173,6 +1173,46 @@
 			0.15,
 			5.35,
 			3.14159
+		]
+	},
+	"brimble": {
+		"name": "Mr. Brimble",
+		"outfit": "tony",
+		"head": "hatter",
+		"nerves": 0.4,
+		"tint": [
+			0.85,
+			0.7,
+			1.0
+		],
+		"lines": [
+			"Bring your own head."
+		],
+		"place": [
+			75.0,
+			0.15,
+			13.4,
+			3.14159
+		]
+	},
+	"suds": {
+		"name": "Madam Suds",
+		"outfit": "doctor",
+		"head": "suds",
+		"nerves": 0,
+		"tint": [
+			0.75,
+			1.0,
+			0.9
+		],
+		"lines": [
+			"Mind the bath. It bites on Wednesdays."
+		],
+		"place": [
+			88.0,
+			0.15,
+			12.9,
+			-1.8
 		]
 	}
 }

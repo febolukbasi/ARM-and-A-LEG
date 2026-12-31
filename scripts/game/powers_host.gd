@@ -50,8 +50,96 @@ func _process(delta: float) -> void:
 	for p in story.players():
 		if has(p, "wanted_hand") and World.heat < FEARED:
 			World.heat = FEARED
+		if World.flag("dog_" + p) == World.day and _due(p, "dog", 12, 22):
+			_fetch(p)
 		if has(p, "pickpocket_hand") and World.flag("chase") == 0 and _due(p, "steal", 45, 85):
 			steal(p)
+
+
+## One hat at a time. Taking the same one again puts it back.
+func _hat(person: String, n: int) -> void:
+	if n < 1 or n >= Shops.HATS.size() or story.where(person).distance_to(Shops.HAT_ROOM) > 8.0:
+		return
+	if World.flag("hat_" + person) == n:
+		World.flags["hat_" + person] = 0
+		story.tell(person, "You put it back. The skull looks relieved, then cold.")
+	elif World.body(person).part_in(&"head") == 0:
+		story.tell(person, "You have nowhere to put a hat.")
+	else:
+		World.flags["hat_" + person] = n
+		story.tell(person, ["", "A bowler. You look like you own a small bank. (+5% to charm)", "A traffic cone. The police will be looking for a person. (They lose you for a few seconds.)", "A lampshade. Very calming, once your eyes adjust. (Fever fades three times as fast.)", "A sailor's cap. Several boats lean towards you. (+10% with harbour people)"][n])
+	story.share()
+
+
+## Hot, green, and good for the seams.
+func _soak(person: String) -> void:
+	if story.where(person).distance_to(Shops.SPA) > 7.0:
+		return
+	if World.flag("soak_" + person) == World.day:
+		story.tell(person, "You've had your bath today. The bath needs time to itself.")
+		return
+	World.flags["soak_" + person] = World.day
+	story.night.fever[person] = 0.0
+	story.night.share()
+	var better := 0
+	var b := World.body(person)
+	for socket: StringName in Body.SOCKETS:
+		var id := b.part_in(socket)
+		if id != 0 and float(World.ledger.part(id)["hold"]) < 0.95:
+			World.ledger.part(id)["hold"] = minf(float(World.ledger.part(id)["hold"]) + 0.15, 0.95)
+			World.touch(id)
+			better += 1
+	Link.to_person(person, "event", {"type": "bath"})
+	story.tell(person, "You get in. It gets in too. Something brushes past and says \"pardon me\".\nYour fever is gone%s." % (", and %d loose part%s sewn tighter by whatever that was" % [better, " was" if better == 1 else "s were"] if better > 0 else ""))
+	World.save_game()
+
+
+## Three small ones for one large one. The butcher rounds up, because it makes people nervous.
+func _weigh(person: String) -> void:
+	if story.where(person).distance_to(Shops.BUTCHER) > 7.0:
+		return
+	var small: Array = World.bag(person).filter(func(id: int) -> bool: return PartCatalog.value(World.ledger.kind_of(id)) <= 16 and World.ledger.kind_of(id) != "famous_leg")
+	small.sort_custom(func(a: int, b: int) -> bool: return PartCatalog.value(World.ledger.kind_of(a)) < PartCatalog.value(World.ledger.kind_of(b)))
+	if small.size() < 3:
+		story.tell(person, "The needle doesn't move. Hogg wants three small parts from your bag. You have %d." % small.size())
+		return
+	var sum := 0.0
+	var names: Array[String] = []
+	for id: int in small.slice(0, 3):
+		sum += PartCatalog.value(World.ledger.kind_of(id))
+		names.append(PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
+		World.ledger.move(id, "city")
+	var best := ""
+	for k: String in PartCatalog.kinds():
+		var v := PartCatalog.value(k)
+		if v <= sum * 1.15 and not PartCatalog.get_kind(k)["slot"] in ["heart", "head", "brain"] and k != "famous_leg" and (best == "" or v > PartCatalog.value(best) or (v == PartCatalog.value(best) and randf() < 0.5)):
+			best = k
+	World.touch(World.ledger.create(best, ["critic", "roland", "crumb"].pick_random(), "bag:" + person))
+	Link.to_person(person, "event", {"type": "weighed"})
+	story.tell(person, "%s on the scales. The needle thinks about it.\n\"Call it a %s,\" says Hogg, wrapping. \"Bit over. Is that all right?\"" % [", ".join(names).capitalize(), PartCatalog.part_name(best).to_lower()])
+	World.save_game()
+
+
+## Teeth from the sky: one good handful per heap, per storm, per person.
+func _scoop(person: String, i: int) -> void:
+	if World.flag("weather") != Weather.TEETH or i < 0 or i >= Weather.HAIL_SPOTS.size() or story.where(person).distance_to(Weather.HAIL_SPOTS[i]) > 3.5:
+		return
+	var key := "scoop_%s_%d" % [person, i]
+	if World.flag(key) == World.flag("hail_n"):
+		story.tell(person, "You've had the good ones.")
+		return
+	World.flags[key] = World.flag("hail_n")
+	World.touch(World.ledger.create("plain_teeth", "city", "bag:" + person))
+	Link.to_person(person, "event", {"type": "note", "text": "A handful of teeth, still warm. They don't match. Neither did yours."})
+
+
+## The dog remembers who was kind to it today.
+func _fetch(person: String) -> void:
+	for id in World.ledger.parts_at("ground:"):
+		if World.ledger.part(id)["owner"] == person or TownHost.spot(World.ledger.place_of(id)).distance_to(story.where(person)) < 25.0:
+			World.ledger.move(id, "bag:" + person)
+			story.tell(person, "The dog brings you a %s. It's wet. It's wagging." % PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
+			return
 
 
 ## The hand has its own career.
@@ -75,6 +163,10 @@ static func persuasion(person: String, stat: String, who: String) -> float:
 	var extra := 0.0
 	if stat == "charm" and has(person, "judge_tongue"):
 		extra += 0.25
+	if stat == "charm" and World.flag("hat_" + person) == 1:                 # a bowler. People listen to a bowler.
+		extra += 0.05
+	if World.flag("hat_" + person) == 4 and SAILORS.has(who):
+		extra += 0.10
 	if has(person, "tattoo_arm") and SAILORS.has(who):
 		extra += 0.15
 	return extra
@@ -87,6 +179,16 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 		"shove": _shove(person, str(data.get("what", "")))
 		"sing": _sing(person)
 		"autograph": _autograph(person)
+		"hat": _hat(person, int(data.get("n", 0)))
+		"soak": _soak(person)
+		"weigh": _weigh(person)
+		"scoop": _scoop(person, int(data.get("i", -1)))
+		"pet":
+			World.flags["dog_" + person] = World.day
+		"stroke":
+			if World.flag("cat_" + person) != World.day:
+				World.flags["cat_" + person] = World.day
+				story.night.add(person, -6.0)
 
 
 func _shove(person: String, what: String) -> void:
@@ -178,5 +280,7 @@ func slips_away(person: String, from_: Vector3, since: float) -> bool:
 	if has(person, "lighthouse_eye"):
 		return false
 	if has(person, "burglar_foot") and from_.distance_to(story.where(person)) > 9.0:
+		return true
+	if World.flag("hat_" + person) == 2 and since < 8.0:                    # they were looking for a person, not roadworks
 		return true
 	return has(person, "understudy_face") and World.flag("face_" + person) > 0 and since < 12.0

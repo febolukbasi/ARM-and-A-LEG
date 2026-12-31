@@ -149,6 +149,10 @@ func struck_by(e: Dictionary) -> void:
 			Sounds.play("band_horn", 0.5, -2.0 - far * 0.4)
 			town.people.stop_all(e["at"], 18.0, 6.5)
 			town.subtitle("%s sing%s one long, low note. The traffic stops. A dog takes its hat off." % ["You" if e["who"] == Link.me else World.person_name(e["who"]), "" if e["who"] == Link.me else "s"])
+		"bath":
+			Sounds.play("squelch_2", 0.6)
+		"weighed":
+			Sounds.play("thud", 0.9, -4)
 		"wake_out":
 			walker.global_position = Vector3(13.1, 0.3, 4.6)
 			town.note("You wake up on the pavement. The window is open. The burglar's foot looks very pleased with itself.")

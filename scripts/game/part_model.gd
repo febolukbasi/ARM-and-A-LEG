@@ -65,6 +65,19 @@ static func dress(rig: CharacterRig, body: Body, worn: Dictionary) -> void:
 		worn["mask"] = borrowed
 		rig.attach(&"head", World.people.values()[borrowed - 1]["head"] if borrowed > 0 else World.look(body.person)["head"])
 	_face(rig, body)
+	var hat := World.flag("hat_" + body.person)
+	if rig.face != null and (int(worn.get("hat", 0)) != hat or (hat > 0 and not is_instance_valid(worn.get("hat_node")))):
+		worn["hat"] = hat
+		if is_instance_valid(worn.get("hat_node")):
+			(worn["hat_node"] as Node).queue_free()
+		worn.erase("hat_node")
+		if hat > 0:
+			var on := Shops.hat(Shops.HATS[hat])
+			var top := bounds(rig.face)
+			rig.face.add_child(on)
+			on.position = Vector3(top.get_center().x, top.end.y - 0.055, top.get_center().z * 0.5 + 0.005)
+			on.rotation = Vector3(-0.08, 0.0, 0.07)
+			worn["hat_node"] = on
 
 
 ## Eyes, nose and ears: gone means a hollow or a plaster.

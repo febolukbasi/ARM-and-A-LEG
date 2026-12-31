@@ -16,7 +16,8 @@ def catalogue():
     from bodies import BODIES
     from variants import TABLE
     from vehicles import VEHICLES
-    return {**ORGANS, **LIMBS, **HEADS, **TABLE, **BODIES, **VEHICLES}
+    from animals import ANIMALS
+    return {**ORGANS, **LIMBS, **HEADS, **TABLE, **BODIES, **VEHICLES, **ANIMALS}
 
 
 def one(job):

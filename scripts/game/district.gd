@@ -1,6 +1,6 @@
 class_name District
 extends Node3D
-## Marrow Square, east of the block: the Wet Market, the chapel, the harbour, and the line the Meat Train runs on.
+## Marrow Square, east of the block: the Wet Market, the chapel, the harbour.
 ## You see the Kneecap from Kneecap Street, through the arch. That is on purpose: walk towards it.
 
 const X0 := 55.6
@@ -11,7 +11,6 @@ const MIDDLE := Vector3(80, 0, -27)
 const FLOOR := 0.15
 const CHAPEL := Vector3(66, 0.15, 13.0)
 
-var _train := Node3D.new()
 var _beam := Node3D.new()
 var _boats: Array[Node3D] = []
 var _throat: Array[Node3D] = []
@@ -26,7 +25,6 @@ func _ready() -> void:
 	_market()
 	_chapel()
 	_harbour()
-	_viaduct()
 	_scatter()
 
 
@@ -39,16 +37,6 @@ func _slope(foot: Vector3, top: Vector3, width: float) -> void:
 
 
 func _edges() -> void:
-	var rows: Array = [[72.0, 80.5, 10.5, Color(0.20, 0.17, 0.22), "hats", Color(0.75, 0.6, 1.0), "skull_old"], [80.5, 89.0, 12.5, Color(0.28, 0.17, 0.11), "wigs", Color(1.0, 0.75, 0.4), "head"], [89.0, 98.0, 9.5, Color(0.30, 0.11, 0.09), "butcher", Color(1.0, 0.4, 0.35), "ribcage"]]
-	for i in rows.size():
-		var r: Array = rows[i]
-		var w: float = r[1] - r[0]
-		var size := Vector3(w - 0.04, r[2], 9.0)
-		var at := Vector3((r[0] + r[1]) * 0.5, (r[2] as float) * 0.5, SOUTH + 4.5)
-		TownBuilder.solid(self, size, at, TownBuilder.facade(r[3], 130.0 + i, 0.4))
-		TownBuilder.crown(self, at, size, i)
-		var part: String = r[6]
-		TownBuilder._shopfront(self, Vector3(at.x, FLOOR - 0.13, SOUTH - 0.06), w * 0.75, "%s:%s" % [r[4], part if ResourceLoader.exists(PartModel.LIGHT % part) else "skull"], r[5], -1.0, i + 3)
 	for b: Array in [[Vector3(6.0, 11, 9), Vector3(101, 5.5, SOUTH + 4.5)], [Vector3(4.6, 13, 9), Vector3(57.6, 6.5, SOUTH + 4.5)], [Vector3(14, 12, 8), Vector3(62.5, 6, -66)], [Vector3(16, 9, 8), Vector3(77.6, 4.5, -66)], [Vector3(18, 13.5, 8), Vector3(94.8, 6.7, -66)]]:
 		TownBuilder.solid(self, b[0], b[1], TownBuilder.facade([Color(0.22, 0.18, 0.15), Color(0.27, 0.15, 0.12), Color(0.17, 0.18, 0.20)][int(b[1].x) % 3], (b[1] as Vector3).x, 0.35))
 		TownBuilder.crown(self, b[1], b[0], int(b[1].x))
@@ -303,6 +291,19 @@ func _harbour() -> void:
 	Signs.put(self, "crate_returns", Vector3(100.80, 0.48, -14.05), 0.9, -PI / 2 + 0.2, 0.0, 0.0)
 	for z: float in [-2.0, -20.0, -40.0]:
 		TownBuilder._lamp_post(self, Vector3(QUAY - 2.0, 0, z), 1.0, 1, PI / 2)
+	for z: float in [-10.0, -30.0]:                                          # work lights, for the night shift
+		var flood := SpotLight3D.new()
+		flood.light_color = Color(1.0, 0.86, 0.64)
+		flood.light_energy = 9.0
+		flood.spot_range = 24.0
+		flood.spot_angle = 52.0
+		flood.distance_fade_enabled = true
+		flood.distance_fade_begin = 50.0
+		add_child(flood)
+		flood.look_at_from_position(Vector3(94.5, 7.5, z), Vector3(QUAY + 3.0, 0, z - 3.0))
+		BackRoom.tube(n, 0.06, 0.09, 7.4, Vector3(94.5, 3.7, z), Dressing.mat("iron"), 10)
+		BackRoom.box(n, Vector3(0.35, 0.28, 0.5), Vector3(94.5, 7.45, z), Dressing.mat("iron"))
+		BackRoom.box(n, Vector3(0.03, 0.22, 0.42), Vector3(94.69, 7.42, z), Dressing.glow(Color(1.0, 0.86, 0.64), 4.0))
 	for i in 3:
 		var boat := Node3D.new()
 		add_child(boat)
@@ -339,32 +340,6 @@ func _harbour() -> void:
 	Dressing.gather(n)
 
 
-func _viaduct() -> void:
-	var n := Node3D.new()
-	add_child(n)
-	var brick := TownBuilder.facade(Color(0.20, 0.13, 0.11), 301.0, 0.0, 30.0)
-	for i in 9:
-		BackRoom.box(self, Vector3(1.8, 12.5, 3.4), Vector3(56 + i * 11.5, 6.25, -73), brick)
-	BackRoom.box(self, Vector3(120, 1.6, 4.2), Vector3(100, 13.2, -73), brick)
-	for z: float in [-74.9, -71.1]:
-		BackRoom.box(n, Vector3(120, 0.8, 0.12), Vector3(100, 14.4, z), Dressing.mat("iron"))
-	Dressing.gather(n)
-	add_child(_train)
-	for i in 5:                                                              # the seats are warm, the walls breathe
-		var car := Node3D.new()
-		_train.add_child(car)
-		car.position.x = i * 9.6
-		BackRoom.tube(car, 1.45, 1.45, 8.8, Vector3(0, 1.9, 0), BackRoom.mat(Color(0.52, 0.17, 0.17), 0.28, 0.6, 1.0), 20).rotation.z = PI / 2
-		for k in 7:
-			BackRoom.tube(car, 1.52, 1.52, 0.16, Vector3(-3.9 + k * 1.3, 1.9, 0), Dressing.mat("bone"), 20).rotation.z = PI / 2
-			if k < 6:
-				for s: float in [-1.0, 1.0]:
-					BackRoom.box(car, Vector3(0.85, 0.75, 0.1), Vector3(-3.25 + k * 1.3, 2.25, s * 1.40), Dressing.glow(Color(1.0, 0.72, 0.38), 1.8))
-		Dressing.gather(car)
-	TownBuilder._model(_train, "teeth", Vector3(-5.2, 1.7, 0), 2.7).rotation.y = -PI / 2
-	Signs.put(self, "station", Vector3(77.6, 6.4, -61.9), 5.0)
-
-
 func _scatter() -> void:
 	for p: Array in [[Vector3(68, 0, -20), 1.0, 0.0], [Vector3(92, 0, -20), 1.0, 0.0], [Vector3(68, 0, -36), -1.0, 0.0], [Vector3(92, 0, -36), -1.0, 0.0], [Vector3(60, 0, 2.5), 1.0, 0.0], [Vector3(76, 0, 2.5), 1.0, 0.0], [Vector3(93, 0, 2.5), 1.0, 0.0]]:
 		TownBuilder._lamp_post(self, p[0], p[1], int((p[0] as Vector3).x) | 1, p[2])
@@ -390,8 +365,6 @@ func _process(_delta: float) -> void:
 	if not visible:
 		return
 	var t := World.clock
-	_train.position = Vector3(190.0 - fposmod(t * 14.0, 700.0), 14.0, -73)           # always on time
-	_train.visible = _train.position.x > -20.0
 	_beam.rotation.y = t * 0.35
 	for i in _boats.size():
 		_boats[i].position.y = -1.2 + sin(t * 0.7 + i * 2.0) * 0.12

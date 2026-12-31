@@ -9,7 +9,7 @@ A first-person 3D game about gambling with body parts, for solo play or 2-6 frie
 - [Sewing, smuggling and black market](docs/BLACK_MARKET.md): added features
 - [Reference images](docs/reference)
 
-Latest addition: painted signs and proper lettering, fuller rooms, a working mirror, and Marrow Square (Wet Market, chapel, harbour) through the arch at the east end. Picture: `docs/square.jpg`. Fonts in `assets/fonts` are open-licensed, with each licence next to its font. Sign pictures are our own, made by `tools/signs/make_signs.py`.
+Newest: four more shops with real see-through windows, Vein Alley, a train you can ride, weather, daylight and animals. Picture: `docs/city.jpg`. Before that: painted signs and proper lettering, fuller rooms, a working mirror, and Marrow Square (Wet Market, chapel, harbour) through the arch at the east end. Picture: `docs/square.jpg`. Fonts in `assets/fonts` are open-licensed, with each licence next to its font. Sign pictures are our own, made by `tools/signs/make_signs.py`.
 
 ## Setup
 1. Install Godot 4.8 (standard version). Blender is not needed.
@@ -38,7 +38,7 @@ One person picks **Host for friends**, the others type that person's address and
 If somebody drops out they can rejoin, and their parts are kept.
 
 ## Tests
-Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town). With `--fixed-fps 60` added: `tests/test_story.gd` (every conversation, quests, raids, the trial, a diner shift, the market, two laps in the car, the Fever features), `tests/test_square.gd` (walks to every new place), and `tests/test_trial.gd` (4,500 simulated trials) and `tests/test_dentist.gd` (are the shown odds true).
+Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town). With `--fixed-fps 60` added: `tests/test_story.gd` (every conversation, quests, raids, the trial, a diner shift, the market, two laps in the car, the Fever features), `tests/test_square.gd` and `tests/test_city.gd` (walk to every place), and `tests/test_trial.gd` (4,500 simulated trials) and `tests/test_dentist.gd` (are the shown odds true).
 Network: `tests/run_net_test.sh GODOT` (3 players, one drops mid-bet) and `tests/run_town_net.sh GODOT 6` (any number from 2 to 6).
 Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 

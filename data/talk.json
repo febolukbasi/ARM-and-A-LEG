@@ -4716,5 +4716,223 @@
 				]
 			}
 		}
+	},
+	"brimble": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Good evening. What a lovely shape you've got. Up top, I mean. The rest is none of my business.",
+					"Come in, come in. Sit your head anywhere."
+				],
+				"options": [
+					{
+						"say": "How much are the hats?",
+						"to": "price"
+					},
+					{
+						"say": "Do they do anything?",
+						"to": "use"
+					},
+					{
+						"say": "Why the skulls?",
+						"to": "skulls"
+					},
+					{
+						"say": "Just looking.",
+						"to": ""
+					}
+				]
+			},
+			"price": {
+				"text": "Free. I charge for the taking off. Nobody's ever asked, so I've never had to work out how much.",
+				"options": [
+					{
+						"say": "And if I ask?",
+						"to": "ask"
+					},
+					{
+						"say": "Fair.",
+						"to": ""
+					}
+				]
+			},
+			"ask": {
+				"text": "Then I'd have to measure you, and we'd both learn something. Leave it, eh?",
+				"options": [
+					{
+						"say": "I'll leave it.",
+						"to": ""
+					}
+				]
+			},
+			"use": {
+				"text": "The bowler makes you sound right. The cone makes you look like roadworks: a policeman will walk round you for a good few seconds. The lampshade's for nerves. The cap's for harbour folk, who trust anything with a bobble.",
+				"options": [
+					{
+						"say": "What do you wear?",
+						"to": "wear"
+					},
+					{
+						"say": "Useful. Thank you.",
+						"to": ""
+					}
+				]
+			},
+			"wear": {
+				"text": "Nothing. A hatter in a hat is just a man in a hat.",
+				"options": [
+					{
+						"say": "That's quite deep.",
+						"to": "deep"
+					}
+				]
+			},
+			"deep": {
+				"text": "It's on the carrier bags.",
+				"options": [
+					{
+						"say": "Goodbye.",
+						"to": ""
+					}
+				]
+			},
+			"skulls": {
+				"text": "Regulars. They came in for a fitting and the queue was longer than they'd planned.",
+				"options": [
+					{
+						"say": "Are they comfortable?",
+						"to": "comfy"
+					},
+					{
+						"say": "I'll come back when it's quiet.",
+						"to": ""
+					}
+				]
+			},
+			"comfy": {
+				"text": "Barnaby on the end's a seven and three-eighths. He's never once complained. He used to be a complaints officer.",
+				"options": [
+					{
+						"say": "Evening, Barnaby.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"suds": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Welcome to the Gutter Spa. Clothes on the hook. Skin too, if it comes off that way.",
+					"Towel? They're all the same towel."
+				],
+				"options": [
+					{
+						"say": "What's in the bath?",
+						"to": "what"
+					},
+					{
+						"say": "What does it do for you?",
+						"to": "does"
+					},
+					{
+						"say": "Whose foot is that?",
+						"to": "foot"
+					},
+					{
+						"say": "I'll think about it.",
+						"to": ""
+					}
+				]
+			},
+			"what": {
+				"text": "We don't say what. We say \"a bath of something\". The something was here first. We built the bath round it.",
+				"options": [
+					{
+						"say": "Is it alive?",
+						"to": "alive"
+					},
+					{
+						"say": "Lovely.",
+						"to": ""
+					}
+				]
+			},
+			"alive": {
+				"text": "It's a member of staff.",
+				"options": [
+					{
+						"say": "Is it paid?",
+						"to": "paid"
+					},
+					{
+						"say": "I see.",
+						"to": ""
+					}
+				]
+			},
+			"paid": {
+				"text": "It gets a bather every other Christmas. It's joking. I'm joking. It isn't.",
+				"options": [
+					{
+						"say": "I'll keep my knees up.",
+						"to": ""
+					}
+				]
+			},
+			"does": {
+				"text": "Takes the fever right off you. Tightens your stitches as well, it's got very small hands. Once a day, mind. It gets attached.",
+				"options": [
+					{
+						"say": "In a good way?",
+						"to": "attached"
+					},
+					{
+						"say": "In I get.",
+						"to": ""
+					}
+				]
+			},
+			"attached": {
+				"text": "There was a gentleman in March. They're very happy.",
+				"options": [
+					{
+						"say": "Good for them.",
+						"to": ""
+					}
+				]
+			},
+			"foot": {
+				"text": "That's Mr. Ollerenshaw. He's a bather. The rest of him's on a cruise.",
+				"options": [
+					{
+						"say": "Good evening, Mr. Ollerenshaw.",
+						"to": "oller"
+					}
+				]
+			},
+			"oller": {
+				"text": "The foot wiggles. \"He says it's warmer over here,\" says Madam Suds, \"and to watch the nose.\"",
+				"options": [
+					{
+						"say": "Thank you both.",
+						"to": ""
+					}
+				]
+			}
+		}
 	}
 }

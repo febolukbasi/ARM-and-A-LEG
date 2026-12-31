@@ -108,7 +108,7 @@ func _process(delta: float) -> void:
 			_end()
 	else:
 		for p: String in fever:
-			fever[p] = maxf(0.0, float(fever[p]) - delta * 0.03)
+			fever[p] = maxf(0.0, float(fever[p]) - delta * (0.09 if World.flag("hat_" + p) == 3 else 0.03))
 	_send += delta
 	if _send > 2.0:
 		_send = 0.0

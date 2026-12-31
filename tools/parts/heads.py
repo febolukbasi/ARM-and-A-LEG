@@ -121,7 +121,11 @@ PEOPLE.update(
     heiress=dict(width=(1.00, 1.04, 1.02, .98, .98), tall=1.0, jaw=.0150, jowl=.8, wrinkle=.25, double_chin=.6, hollow=.4, cheek=1.7, brow=.1, bags=.2, lids=((.0030, .0036), (.0030, .0036)), slant=.24, nose=(.70, .90, .84), mouth=1.10, lips=1.60, curve=.001, forehead=0, ears=(.88, .88),
                  tone=(.90, .68, .56), blush=.7, lipstick=(.85, .10, .30), eyeshadow=(.30, .55, .72), iris=same((.30, .55, .62)), hair="bun", hair_col=(.88, .76, .50), brows=(.5, .8, .016), lashes=1.0, earrings=True, neck=.042, seed=63),
     teen=dict(width=(.86, .90, .96, .98, 1.0), tall=1.0, jaw=.0140, hollow=.5, cheek=.6, brow=.5, bags=1.1, lids=((.0034, .0048), (.0034, .0048)), slant=0, nose=(.98, 1.02, 1.0), bend=-.003, lips=1.0, curve=-.006, forehead=.3, ears=(1.12, 1.18), tone=(.86, .66, .55), blush=1.2,
-              freckles=.8, iris=BLUE, hair="mullet", hair_col=(.10, .07, .06), brows=(.8, .9, .002), beard=("moustache", .004), nose_ring=True, neck=.035, seed=64))
+              freckles=.8, iris=BLUE, hair="mullet", hair_col=(.10, .07, .06), brows=(.8, .9, .002), beard=("moustache", .004), nose_ring=True, neck=.035, seed=64),
+    hatter=dict(width=(1.10, 1.04, .94, .88, .90), tall=1.12, jaw=.0125, hollow=1.6, cheek=1.2, brow=.7, bags=1.8, eyes=((-.0300, .0165), (.0290, .0140)), lids=((.0052, .0050), (.0030, .0046)), slant=.06, nose=(1.0, 1.35, 1.18), bend=-.006, lips=.7, curve=.010, forehead=1.0, wrinkle=.35, ears=(1.25, 1.1),
+                tone=(.88, .72, .62), blush=.9, iris=GREEN, hair="messy", hair_col=(.55, .20, .06), brows=(1.3, 1.4, .010), beard=("goatee", .020), neck=.033, seed=65),
+    suds=dict(width=(1.04, 1.12, 1.12, 1.06, 1.02), tall=.98, jaw=.0165, jowl=.9, double_chin=.8, hollow=0, cheek=1.0, brow=.2, bags=.6, eye_r=.0128, lids=((.0022, .0030), (.0022, .0030)), slant=.02, nose=(1.05, .84, .92), mouth=1.05, lips=1.25, curve=.007, forehead=.2, ears=(1.0, 1.0),
+              tone=(.56, .37, .25), blush=.5, eyeshadow=(.20, .50, .48), iris=BROWN, hair="bun", hair_col=(.06, .045, .05), brows=(.5, .7, .012), lashes=1.0, earrings=True, neck=.047, seed=66))
 
 
 def near(fn, p, c, r):

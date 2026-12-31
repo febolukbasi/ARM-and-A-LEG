@@ -109,6 +109,13 @@ def all_signs():
     enamel("police", [("POLICE", .56, .48)], 1024, 300, (.05, .09, .22), (.90, .90, .84), .25)
     painted("market_gate", [("THE WET MARKET", .52, .44, "sancreek"), ("SINCE BEFORE THE FLOOR", .13, .83, "oswald")], 2048, 340, (.12, .26, .27), (.92, .72, .34))
     painted("chapel", [("Church of the First Kneecap", .40, .45, "unifrakturcook"), ("all bend here", .16, .82, "crimson-text")], 1536, 300, (.09, .08, .08), (.76, .70, .56), planks=1)
+    painted("spa", [("THE GUTTER SPA", .48, .42, "limelight"), ("a bath of something", .15, .81, "crimson-text")], c=(.07, .24, .22), ink=(.86, .80, .62))
+    enamel("st_vein", [("VEIN ALLEY", .40, .42), ("carries on regardless", .15, .78)], 1024, 300, (.83, .81, .72), (.07, .10, .17), .42)
+    enamel("dock_west", [("ELBOW LANE HALT", .36, .42), ("alight here if you still can", .15, .79)], 1536, 300, (.10, .22, .15), (.90, .86, .70), .35)
+    enamel("ticket", [("TICKETS", .30, .28), ("adults: one hair", .15, .54), ("heads: free (hand luggage)", .13, .76)], 768, 512, (.82, .80, .70), (.10, .22, .15), .4)
+    enamel("weigh", [("WE PAY BY WEIGHT", .22, .30), ("three small for one large", .16, .55), ("no names, please", .13, .78)], 900, 480, (.83, .81, .74), (.50, .07, .06), .3)
+    enamel("spa_rules", [("BATHERS ARE ASKED", .15, .16), ("not to drink the bath", .12, .36), ("not to ask the bath", .12, .52), ("not to answer the bath", .12, .68), ("to keep all limbs inside", .12, .84)], 700, 800, (.78, .82, .76), (.08, .28, .26), .3)
+    enamel("now_serving", [("NOW SERVING", .17, .22), ("406", .46, .62)], 700, 512, (.08, .08, .08), (.95, .55, .20), .15)
     # neon
     neon("neon_soup", [("Soup of the Day", .56, .42, (1, .42, .10), "limelight"), ("ask who", .20, .84, (.3, .9, 1), "neonderthaw")], 1400, 380)
     neon("neon_vacancy", [("VACANCY", .62, .5, (1, .12, .2), "bebas-neue")], 900, 260, box=(1, .2, .25)); neon("neon_open", [("OPEN", .66, .5, (.2, 1, .55), "bebas-neue")], 512, 256); neon("neon_ish", [("ish", .8, .5, (1, .4, .75), "neonderthaw")], 400, 256)

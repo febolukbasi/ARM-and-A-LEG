@@ -4,6 +4,8 @@ extends Node3D
 const TABLE_AT := Vector3(0, 0.15, 12.4)
 const MIRROR := Vector3(11.292, 1.50, 11.0)
 const BED := Vector3(17.2, 0.2, 11.2)
+## Shops with a real shop window: you can look in from the street and out from the counter.
+const WINDOWS: Array[String] = ["diner", "hats", "spa", "butcher", "lost"]
 const INTRO: Array[String] = ["Tick.", "Tick. That isn't your heart.", "Your heart is in a jar, on a shelf, behind a man called Tony. You bet it last night. You don't remember last night.", "The House has lent you another one. It's due back in thirty days.", "Tony is shuffling. He'd like to know if you're in."]
 
 var walker: Walker
@@ -41,6 +43,8 @@ var _tag: TextureRect
 var night: NightHost
 var _fever: FeverView
 var powers: Powers
+var railway: Railway
+var weather: Weather
 var _gun: ToothGun
 var _gun_on_wall: Node3D
 var _mouth: Node3D
@@ -71,6 +75,7 @@ func _ready() -> void:
 	TownBuilder.flat(self)
 	_district = District.new()
 	add_child(_district)
+	Shops.build(self, _district)
 	_make_mirror()
 	_make_doors()
 	_make_screen()
@@ -139,6 +144,25 @@ func _ready() -> void:
 	powers.walker = walker
 	add_child(powers)
 	_make_rain()
+	railway = Railway.new()
+	railway.town = self
+	railway.walker = walker
+	add_child(railway)
+	weather = Weather.new()
+	weather.town = self
+	weather.walker = walker
+	weather.rain = _rain
+	weather.rain_sound = _rain_sound
+	var we := find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment
+	weather.environment = we.environment
+	weather.sky = we.environment.sky.sky_material
+	weather.moon = find_children("*", "DirectionalLight3D", true, false)[0]
+	add_child(weather)
+	var zoo := Animals.new()
+	zoo.town = self
+	zoo.walker = walker
+	add_child(zoo)
+	_make_shop_uses()
 	_make_band()
 	if AudioServer.get_bus_effect_count(0) == 0:
 		AudioServer.add_bus_effect(0, _low_pass)
@@ -204,6 +228,21 @@ func _make_uses() -> void:
 
 
 ## The gun over the radiator, the one in your hand, and the mouth in the corner of the casino.
+func _make_shop_uses() -> void:
+	for i in range(1, Shops.HATS.size()):
+		var p := Shops.HAT_ROOM + Vector3(-3.2 + (i - 1) * 1.25, 1.42, -0.5 - ((i - 1) % 2) * 0.7)
+		Usable.make(self, p, Vector3(0.5, 0.6, 0.5), "Try on the " + Shops.HAT_WORDS[i], func() -> void: Link.to_host("power", {"do": "hat", "n": i}))
+	Usable.make(self, Shops.SPA + Vector3(-1.4, 0.7, 1.6), Vector3(3.0, 0.7, 3.0), "Get in the bath", func() -> void:
+		Link.to_host("power", {"do": "soak"}))
+	Usable.make(self, Shops.BUTCHER + Vector3(0.75, 1.25, 1.7), Vector3(0.6, 0.7, 0.6), "Put three small parts on the scales", func() -> void: Link.to_host("power", {"do": "weigh"}))
+	Usable.make(self, Vector3(7.1, 1.2, -8.0), Vector3(0.6, 1.3, 0.6), "Take a number", func() -> void:
+		Sounds.play("card", 1.2, -6)
+		subtitle(["It licks your thumb and gives you number 9,114.", "Number 407. You're next. You've been next since Thursday.", "The ticket says: YOU ARE HERE. It doesn't say why."].pick_random()))
+	Usable.make(self, Vector3(23.1, 0.8, -27.5), Vector3(0.4, 1.2, 0.8), "Knock on the small door", func() -> void:
+		Sounds.play("thud", 1.5, -8)
+		subtitle(["A slot opens. An eye looks out. \"Password?\" You don't know it. \"Correct,\" says the eye, and shuts the slot.", "\"We're full,\" says the door. It's a very small door.", "Somebody knocks back. You both wait. This could go on.", "\"Is it raining?\" asks the eye. You tell it. \"Thought so.\""].pick_random()))
+
+
 func _make_night_things() -> void:
 	_gun_on_wall = Node3D.new()
 	add_child(_gun_on_wall)
@@ -789,13 +828,14 @@ func _ended(why: String) -> void:
 func _make_doors() -> void:
 	var red := BackRoom.mat(Color(0.35, 0.05, 0.07), 0.4, 0.4, 1.5)
 	var green := BackRoom.mat(Color(0.12, 0.20, 0.15), 0.5, 0.4, 1.5)
-	for d: Array in [[Vector3(-0.95, 0.15, 6.0), 0.94, red, 1.0], [Vector3(0.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(12.55, 0.15, 6.0), 1.08, green, 1.0], [Vector3(-9.94, 0.15, 6.0), 1.08, green, 1.0], [Vector3(27.05, 0.15, 6.0), 0.94, red, 1.0], [Vector3(28.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(65.05, 0.15, 6.2), 0.94, red, 1.0], [Vector3(66.95, 0.15, 6.2), -0.94, red, 1.0]]:
+	for d: Array in [[Vector3(-0.95, 0.15, 6.0), 0.94, red, 1.0], [Vector3(0.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(12.55, 0.15, 6.0), 1.08, green, 1.0], [Vector3(-9.94, 0.15, 6.0), 1.08, green, 1.0], [Vector3(27.05, 0.15, 6.0), 0.94, red, 1.0], [Vector3(28.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(65.05, 0.15, 6.2), 0.94, red, 1.0], [Vector3(66.95, 0.15, 6.2), -0.94, red, 1.0],
+		[Vector3(77.61, 0.15, 6.1), 1.08, red, 1.0], [Vector3(86.11, 0.15, 6.1), 1.08, green, 1.0], [Vector3(95.06, 0.15, 6.1), 1.08, red, 1.0], [Vector3(7.96, 0.15, -6.0), 1.08, green, -1.0]]:
 		var hinge := Node3D.new()
 		add_child(hinge)
 		hinge.position = d[0]
 		BackRoom.box(hinge, Vector3(absf(d[1]), 2.26, 0.055), Vector3((d[1] as float) * 0.5, 1.14, 0), d[2])
 		BackRoom.tube(hinge, 0.03, 0.03, 0.16, Vector3((d[1] as float) * 0.88, 1.02, 0), BackRoom.mat(Color(0.6, 0.45, 0.2), 0.3), 12).rotation.x = PI / 2
-		_doors.append({"hinge": hinge, "side": signf(d[1]), "open": 0.0, "middle": Vector3(snappedf((d[0] as Vector3).x + (d[1] as float) * 0.5, 0.01) + (signf(d[1]) * 0.48 if absf(d[1]) < 1.0 else 0.0), 0.15, 6.0), "was": false})
+		_doors.append({"hinge": hinge, "side": signf(d[1]) * (d[3] as float), "open": 0.0, "middle": Vector3(snappedf((d[0] as Vector3).x + (d[1] as float) * 0.5, 0.01) + (signf(d[1]) * 0.48 if absf(d[1]) < 1.0 else 0.0), 0.15, (d[0] as Vector3).z), "was": false})
 
 
 ## Doors swing open for anybody close enough, away from the street.
@@ -910,9 +950,11 @@ func _process(delta: float) -> void:
 		_inside = now
 		if now == "casino":
 			_someone_is_missing()
-	_rain.visible = _inside == ""
-	_rain.position = Vector3(p.x, 8.0, p.z if p.z < 5.0 else 5.0) + walker.basis * Vector3(0, 0, -3)
-	_rain_sound.volume_db = lerpf(_rain_sound.volume_db, -9.0 if _inside == "" else -26.0, 1.0 - exp(-4.0 * delta))
+	if _inside == "":
+		_rain.position = Vector3(p.x, p.y + 8.0, p.z) + walker.basis * Vector3(0, 0, -3)
+	else:                                                                    # it goes on raining outside the window
+		var door: Vector3 = Ways.DOORS[_inside]
+		_rain.position = Vector3(p.x, 8.15, door.z + 9.6 * Ways.street(_inside))
 	var breath := 1.0 + 0.07 * sin(_time * 4.8) + 0.03 * sin(_time * 11.0)
 	_singer.scale = Vector3(breath, 1.0 + (breath - 1.0) * 0.5, breath)
 
@@ -950,10 +992,11 @@ func _look_after_details() -> void:
 	var p := walker.camera.global_position
 	if _rooms.is_empty():
 		_rooms.assign(find_children("room_*", "Node3D", true, false))
+	var looking_out := _inside == "" or _inside in WINDOWS or (Ways.DOORS[_inside] as Vector3).distance_to(p) < 7.0
 	for r in _rooms:
 		var place := String(r.name).trim_prefix("room_")
-		r.visible = _inside == place or (_inside == "" and (Ways.DOORS[place] as Vector3).distance_to(p) < 13.0)
-	_district.visible = _inside in ["", "chapel"] and p.x > -12.0
+		r.visible = _inside == place or (looking_out and (Ways.DOORS[place] as Vector3).distance_to(p) < (30.0 if place in WINDOWS else 13.0))
+	_district.visible = _inside in ["", "chapel", "hats", "spa", "butcher"] and (p.x > -12.0 or p.y > 8.0)
 	var near := _inside == "flat" and p.x - MIRROR.x > 0.06
 	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if near else SubViewport.UPDATE_DISABLED
 	if near:

@@ -9,7 +9,12 @@ const BACK := -53.0
 const CORNERS: Array[Vector2] = [Vector2(WEST, FRONT), Vector2(EAST, FRONT), Vector2(EAST, BACK), Vector2(WEST, BACK)]
 ## The solid middle of the block, a little larger than the buildings.
 const BLOCK := Rect2(-34.6, -47.7, 71.2, 42.3)
-const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0), "diner": Vector3(-9.4, 0.15, 6.0), "court": Vector3(28.0, 0.15, 6.0), "chapel": Vector3(66.0, 0.15, 6.2)}
+const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0), "diner": Vector3(-9.4, 0.15, 6.0), "court": Vector3(28.0, 0.15, 6.0), "chapel": Vector3(66.0, 0.15, 6.2),
+	"hats": Vector3(78.15, 0.15, 6.1), "spa": Vector3(86.65, 0.15, 6.1), "butcher": Vector3(95.6, 0.15, 6.1), "lost": Vector3(8.5, 0.15, -6.0)}
+## Vein Alley, a short cut through the block.
+const ALLEY := Rect2(23.0, -47.6, 2.6, 41.8)
+const ALLEY_FRONT := Vector3(24.3, 0, -4.4)
+const ALLEY_BACK := Vector3(24.3, 0, -48.8)
 ## Gullet Way, the arch between the block and Marrow Square: its two mouths.
 const GATE_WEST := Vector3(44.5, 0, -27.0)
 const GATE_EAST := Vector3(58.5, 0, -27.0)
@@ -31,7 +36,24 @@ static func room(p: Vector3) -> String:
 		return "court"
 	if p.z > 6.2 and absf(p.x - 66.0) < 5.9:
 		return "chapel"
+	if p.z > 6.1 and p.z < 15.0 and absf(p.x - 76.25) < 4.1:
+		return "hats"
+	if p.z > 6.1 and p.z < 15.0 and absf(p.x - 84.75) < 4.1:
+		return "spa"
+	if p.z > 6.1 and p.z < 15.0 and absf(p.x - 93.5) < 4.35:
+		return "butcher"
+	if p.z < -6.0 and p.z > -13.9 and absf(p.x - 10.5) < 4.35:
+		return "lost"
 	return ""
+
+
+## Which way the street is from a door: -1 or 1 along z.
+static func street(name_: String) -> float:
+	return 1.0 if name_ == "lost" else -1.0
+
+
+static func in_alley(p: Vector3) -> bool:
+	return ALLEY.has_point(Vector2(p.x, p.z))
 
 
 static func in_square(p: Vector3) -> bool:
@@ -87,11 +109,16 @@ static func next(from: Vector3, to: Vector3) -> Vector3:
 	if here != there:
 		if here != "":
 			var door: Vector3 = DOORS[here]
-			return door + Vector3(0, 0, -1.2) if absf(from.x - door.x) < 0.45 else door + Vector3(0, 0, 1.2)
+			return door + Vector3(0, 0, 1.2 * street(here)) if absf(from.x - door.x) < 0.45 else door - Vector3(0, 0, 1.2 * street(here))
 		var door: Vector3 = DOORS[there]
 		if Vector2(from.x - door.x, from.z - door.z).length() < 2.2 and absf(from.x - door.x) < 0.45:
-			return door + Vector3(0, 0, 1.4)
-		return next(from, door + Vector3(0, 0, -1.3))
+			return door - Vector3(0, 0, 1.4 * street(there))
+		return next(from, door + Vector3(0, 0, 1.3 * street(there)))
+	if in_alley(from) != in_alley(to):
+		if in_alley(from):
+			return ALLEY_FRONT if absf(to.z - ALLEY_FRONT.z) + absf(from.z - ALLEY_FRONT.z) < absf(to.z - ALLEY_BACK.z) + absf(from.z - ALLEY_BACK.z) else ALLEY_BACK
+		var mouth := ALLEY_FRONT if absf(from.z - ALLEY_FRONT.z) < absf(from.z - ALLEY_BACK.z) else ALLEY_BACK
+		return to if Vector2(from.x - mouth.x, from.z - mouth.z).length() < 1.7 else next(from, mouth)
 	if in_square(from) != in_square(to):
 		var near := GATE_EAST if in_square(from) else GATE_WEST
 		var far := GATE_WEST if in_square(from) else GATE_EAST
