@@ -179,3 +179,12 @@ Still open from M0: art guide and SPOILERS.md.
 - **Owner rule:** shops are entered by walking in with W, never by teleport or loading, and you can look in and out live. Shop windows are real holes with see-through glass, rooms behind windows are drawn from the street, and rain keeps falling outside while you are in. `test_city.gd` fails if the player ever jumps more than half a metre in a frame. Every new shop must follow this (`TownBuilder.room(..., window)`).
 - Fronts only, not enterable: the remaining shops across the street and the police building (comes with crime and court).
 - **Next: stage 4, the other gambling games.**
+
+### Voices (asked by the owner, 1 Jan; scheduled after the six shops)
+- **Everyone gets a voice**, the important characters the most care. Write the best lines for being heard: short, deadpan, one joke each. Add spoken barks (greeting, leaving, winning, losing, bumped into, sees a missing part) for people who only have dialogue now.
+- Way in: `kokoro-onnx` (PyPI) with its model and voice files from the project's GitHub release `model-files-v1.0` (325 MB, reachable from the cloud session; huggingface.co is blocked). Keep the model out of the repo. Check and record its licence and the licences of the voices before shipping any audio.
+- A tool such as `tools/voices/make_voices.py`: reads `talk.json`, `people.json`, `street_talk.json` and the later quest files, speaks only lines without a recording (file name from a hash of person and text), so it can be rerun after every stage. Output small OGG files.
+- One voice per person: a blend of base voices plus speed, pitch and an effect that fits the body (Lungciano deep and breathy, Two Mikes two voices, The Foot very low, Old Pim echoing from the bathroom, somebody without a tongue mumbling). Never imitate a real person.
+- In game: positional sound from the mouth, jaw driven by loudness, subtitles stay, a voice volume slider, a new line cuts off the old one. Other players hear it too.
+- Size now: 49 talkers, 374 dialogue lines, about 5,700 words, roughly 40 minutes of speech.
+- Sound cannot be listened to in the cloud session. Check length, loudness and silence automatically, turn samples back into text if a tool allows it, and send the owner samples to judge.
