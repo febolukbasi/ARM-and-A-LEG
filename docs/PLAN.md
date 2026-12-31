@@ -188,3 +188,4 @@ Still open from M0: art guide and SPOILERS.md.
 - In game: positional sound from the mouth, jaw driven by loudness, subtitles stay, a voice volume slider, a new line cuts off the old one. Other players hear it too.
 - Size now: 49 talkers, 374 dialogue lines, about 5,700 words, roughly 40 minutes of speech.
 - Sound cannot be listened to in the cloud session. Check length, loudness and silence automatically, turn samples back into text if a tool allows it, and send the owner samples to judge.
+- First sample made on 1 Jan (`tools/voices/sample.py`, filmed with `tools/voices/film.gd`): ten people, waiting for the owner's verdict. Kokoro model and voices are Apache 2.0, kokoro-onnx is MIT, so the audio may ship. Avoid ffmpeg's `vibrato` filter, it made one voice silent; `shake()` does it safely.
