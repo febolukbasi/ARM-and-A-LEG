@@ -89,7 +89,7 @@ Do not mass-produce characters before M3 is approved.
 - Rebuild: `python tools/parts/build_parts.py assets/parts [name ...]`; legs: `severed_leg.py`, `leg_variants.py`. Preview: `render_sheet.py`. New part = one function in `organs.py` or `limbs.py`.
 - Tested: all 33 import in Godot 4.8 headless with vertex colours, and Godot generates LODs automatically. NOT tested: how they look in Godot's renderer, FPS.
 - 12 different heads in `assets/parts/heads` (preview: `heads_preview.png`), all from one generator, `tools/parts/heads.py`. New person = one entry in `PEOPLE`: skull and jaw shape, eyes, lids, nose, mouth, age, skin, hair style, beard, make-up, glasses, scars.
-  Possible matches: granny = Grandma Elbows, boss = Mama Femur, nervous = Nigel, giggler = Desmond, gary = Gary. Owner has not confirmed these.
+  Possible matches: granny = Grandma Elbows, boss = Mama Femur, nervous = Nigel, giggler = Desmond, gary = Gary. Confirmed by the owner.
   Heads are 260k-550k triangles because every hair clump is modelled: fine for close-ups, needs a light version (hair cards) for gameplay.
 - To do: 18k-200k triangles each is heavy, head and torso most. Make lighter base meshes before filling a crowd.
 - To do: no skeletons yet (fingers, jaw, eyes do not move), left/right mirrored versions, more people's variants (skin tone, age, size), sockets for attaching, pores as a normal map.
@@ -148,4 +148,14 @@ Running jokes, each escalating at most three times: the band's missing member, t
 - PC specs, for performance targets.
 
 ## Next step
-When the owner says "start": M0, then the three characters with animation (M3).
+PAUSED by the owner. Start this list only when they say "continue" (or similar):
+1. **Variants of every body part**, not only heads:
+   - different skin tones, ages and sizes for all fleshy parts
+   - clean versions with no blood for some parts
+   - different eyeball colours
+   - a four-finger hand, and other finger counts (Two-Finger Tony needs index and ring only)
+   - several nose shapes; also ears, lips, teeth, tongues, feet, torsos, organs
+   - approach: give each part function settings, like `PEOPLE` in `tools/parts/heads.py`, plus a `blood` on/off switch
+2. **Lighter models** for gameplay (hair cards, low-triangle bodies), keeping the detailed ones for close-ups.
+3. **Blinking and talking**: eyelid, eye and jaw/mouth movement on the heads, tested in Godot.
+Then: M0, and the three characters with animation (M3).
