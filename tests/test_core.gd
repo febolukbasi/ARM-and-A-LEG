@@ -157,6 +157,11 @@ func _test_poker() -> void:
 		var before := l.parts_at("").size()
 		var game := FleshPoker.new(l, "t", bodies, g + 1)
 		var steps := 0
+		var refused := 0
+		var antes: Dictionary = {}
+		game.happened.connect(func(e: Dictionary) -> void:
+			if e.get("ante", false):
+				antes[e["who"]] = antes.get(e["who"], 0) + 1)
 		while game.phase != FleshPoker.Phase.DONE and steps < 400:
 			steps += 1
 			var who := game.whose_turn()
@@ -185,6 +190,7 @@ func _test_poker() -> void:
 			pile[1] += 1
 			var problem := game.act(who, action)
 			if problem != "":
+				refused += 1
 				problem = game.act(who, {"do": "check"})
 			if problem != "":
 				problem = game.act(who, {"do": "fold"})
@@ -198,6 +204,10 @@ func _test_poker() -> void:
 		check(game.phase == FleshPoker.Phase.DONE and game.winner != "", "game %d finishes" % g)
 		check(l.problems().is_empty(), "game %d: every part is in one place" % g)
 		check(l.parts_at("").size() == before, "game %d: no part vanished or doubled" % g)
+		check(refused <= 1 or g % 3 == 0, "game %d: opponents make legal moves (%d refused)" % [g, refused])
+		check(steps < 40 * count, "game %d: does not drag on (%d steps)" % [g, steps])
+		for who: String in antes:
+			check(antes[who] == 1, "game %d: %s paid the ante %d times" % [g, who, antes[who]])
 		check(l.parts_at("table:").is_empty(), "game %d: nothing left on the table" % g)
 		for who: String in bodies:
 			check((bodies[who] as Body).part_in(&"head") != 0 or g % 3 == 0, "game %d: %s kept their head" % [g, who])

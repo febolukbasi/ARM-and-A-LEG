@@ -127,6 +127,18 @@ func to_data() -> Dictionary:
 	return {"next": _next, "parts": list}
 
 
+## Applies the host's newer copy of some parts.
+func merge(changed: Dictionary) -> void:
+	for id: int in changed:
+		if _parts.has(id) and is_socket(_parts[id]["place"]) and _at.get(_parts[id]["place"], 0) == id:
+			_at.erase(_parts[id]["place"])
+	for id: int in changed:
+		_parts[id] = changed[id]
+		if is_socket(changed[id]["place"]):
+			_at[changed[id]["place"]] = id
+		_next = maxi(_next, id + 1)
+
+
 func from_data(data: Dictionary) -> void:
 	_parts.clear()
 	_at.clear()

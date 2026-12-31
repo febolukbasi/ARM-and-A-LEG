@@ -77,7 +77,7 @@ func worth(who: String, socket: StringName) -> int:
 
 
 func to_call(who: String) -> int:
-	return maxi(0, bet - (players[who]["staked"] as int))
+	return 0 if phase == Phase.ANTE else maxi(0, bet - (players[who]["staked"] as int))
 
 
 func pot() -> Array[int]:
@@ -201,7 +201,7 @@ func _bet(who: String, sockets: Array) -> String:
 	var sum := 0
 	for s in chosen:
 		sum += PartCatalog.value(body.kind_in(s))
-	var need := maxi(to_call(who), ANTE_MIN if phase == Phase.ANTE else 0)
+	var need := ANTE_MIN if phase == Phase.ANTE else to_call(who)
 	var everything := true
 	for s in can_stake(who):
 		everything = everything and chosen.has(s)
@@ -227,7 +227,7 @@ func _bet(who: String, sockets: Array) -> String:
 	me["all_in"] = everything
 	bet = maxi(bet, total)
 	_update_shown(who)
-	_say({"type": "bet", "who": who, "sockets": chosen, "parts": ids, "worth": sum, "raise": raised, "all_in": everything})
+	_say({"type": "bet", "who": who, "sockets": chosen, "parts": ids, "worth": sum, "raise": raised, "ante": phase == Phase.ANTE, "all_in": everything})
 	return ""
 
 
