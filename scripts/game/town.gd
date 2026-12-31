@@ -2,6 +2,7 @@ extends Node3D
 ## The first street of Marrow with the House and your flat. You start at the casino table, as one does.
 
 const TABLE_AT := Vector3(0, 0.15, 12.4)
+const MIRROR := Vector3(11.292, 1.50, 11.0)
 const BED := Vector3(17.2, 0.2, 11.2)
 const INTRO: Array[String] = ["Tick.", "Tick. That isn't your heart.", "Your heart is in a jar, on a shelf, behind a man called Tony. You bet it last night. You don't remember last night.", "The House has lent you another one. It's due back in thirty days.", "Tony is shuffling. He'd like to know if you're in."]
 
@@ -32,6 +33,12 @@ var _talk: TalkScreen
 var _trade: TradeScreen
 var _papers: Control                                                  # court, kitchen or market: one at a time
 var _stall: Node3D
+var _district: District
+var _mirror: SubViewport
+var _mirror_eye: Camera3D
+var _rooms: Array[Node3D] = []
+var _tag: TextureRect
+var _badge: Label
 var _stall_day := -1
 var _journal: PanelContainer
 var _journal_text: Label
@@ -55,6 +62,9 @@ func _ready() -> void:
 	TownBuilder.street(self)
 	_singer = TownBuilder.casino(self)
 	TownBuilder.flat(self)
+	_district = District.new()
+	add_child(_district)
+	_make_mirror()
 	_make_doors()
 	_make_screen()
 	people = Pedestrians.new()
@@ -71,7 +81,7 @@ func _ready() -> void:
 		World.ensure(Link.me)
 	walker = Walker.new()
 	add_child(walker)
-	walker.looking_at.connect(func(text: String) -> void: _prompt.text = "" if text == "" else "[E]  " + text)
+	walker.looking_at.connect(func(text: String) -> void: _prompt.text = text)
 	table = Node3D.new()
 	table.set_script(load("res://scripts/game/table.gd"))
 	table.set("embedded", true)
@@ -609,7 +619,7 @@ func _ended(why: String) -> void:
 func _make_doors() -> void:
 	var red := BackRoom.mat(Color(0.35, 0.05, 0.07), 0.4, 0.4, 1.5)
 	var green := BackRoom.mat(Color(0.12, 0.20, 0.15), 0.5, 0.4, 1.5)
-	for d: Array in [[Vector3(-0.95, 0.15, 6.0), 0.94, red, 1.0], [Vector3(0.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(12.55, 0.15, 6.0), 1.08, green, 1.0], [Vector3(-9.94, 0.15, 6.0), 1.08, green, 1.0], [Vector3(27.05, 0.15, 6.0), 0.94, red, 1.0], [Vector3(28.95, 0.15, 6.0), -0.94, red, 1.0]]:
+	for d: Array in [[Vector3(-0.95, 0.15, 6.0), 0.94, red, 1.0], [Vector3(0.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(12.55, 0.15, 6.0), 1.08, green, 1.0], [Vector3(-9.94, 0.15, 6.0), 1.08, green, 1.0], [Vector3(27.05, 0.15, 6.0), 0.94, red, 1.0], [Vector3(28.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(65.05, 0.15, 6.2), 0.94, red, 1.0], [Vector3(66.95, 0.15, 6.2), -0.94, red, 1.0]]:
 		var hinge := Node3D.new()
 		add_child(hinge)
 		hinge.position = d[0]
@@ -718,6 +728,7 @@ func _process(delta: float) -> void:
 	_move_doors(delta)
 	_move_stall()
 	_ride(delta)
+	_look_after_details()
 	if _beacon.visible:                                                    # a slow sweep, not a strobe
 		_beacon.light_color = Color(1, 0.1, 0.1).lerp(Color(0.15, 0.25, 1.0), 0.5 + 0.5 * sin(_time * 5.0))
 		_beacon.light_energy = 4.0
@@ -736,6 +747,53 @@ func _process(delta: float) -> void:
 
 # ---------------------------------------------------------------- words on the screen
 
+## A real mirror: a second eye on the other side of the glass, drawn only while you are in the flat.
+func _make_mirror() -> void:
+	_mirror = SubViewport.new()
+	_mirror.size = Vector2i(384, 780)
+	_mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
+	add_child(_mirror)
+	_mirror_eye = Camera3D.new()
+	_mirror_eye.rotation.y = -PI / 2
+	_mirror.add_child(_mirror_eye)
+	var q := QuadMesh.new()
+	q.size = Vector2(0.68, 1.38)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_texture = _mirror.get_texture()
+	m.albedo_color = Color(0.86, 0.90, 0.86)
+	m.uv1_scale = Vector3(-1, 1, 1)
+	m.uv1_offset = Vector3(1, 0, 0)
+	q.material = m
+	var glass := MeshInstance3D.new()
+	glass.mesh = q
+	glass.position = MIRROR
+	glass.rotation.y = PI / 2
+	add_child(glass)
+	BackRoom.bulb(self, MIRROR + Vector3(0.45, 0.95, 0), Color(1.0, 0.86, 0.70), 0.9, 3.2)
+
+
+## Rooms, the square and the mirror cost nothing while nobody can see them.
+func _look_after_details() -> void:
+	var p := walker.camera.global_position
+	if _rooms.is_empty():
+		_rooms.assign(find_children("room_*", "Node3D", true, false))
+	for r in _rooms:
+		var place := String(r.name).trim_prefix("room_")
+		r.visible = _inside == place or (_inside == "" and (Ways.DOORS[place] as Vector3).distance_to(p) < 13.0)
+	_district.visible = _inside in ["", "chapel"] and p.x > -12.0
+	var near := _inside == "flat" and p.x - MIRROR.x > 0.06
+	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if near else SubViewport.UPDATE_DISABLED
+	if near:
+		var away := p.x - MIRROR.x
+		_mirror_eye.global_position = Vector3(MIRROR.x - away, p.y, p.z)
+		_mirror_eye.set_frustum(1.38, Vector2(MIRROR.z - p.z, MIRROR.y - p.y), away, 30.0)
+	var beat := pow(maxf(0.0, sin(_time * 4.4)), 6.0) + 0.6 * pow(maxf(0.0, sin(_time * 4.4 - 0.9)), 6.0)
+	for h: Node3D in get_tree().get_nodes_in_group("your_heart"):            # it knows you're here
+		h.scale = Vector3.ONE * (1.0 + 0.09 * beat)
+	_badge.visible = _prompt.text != ""
+
+
 func _make_screen() -> void:
 	var layer := CanvasLayer.new()
 	layer.layer = 5
@@ -750,14 +808,35 @@ func _make_screen() -> void:
 	_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen.add_child(_black)
 	_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_prompt = _words(26, 0.56, 0.62)
+	_prompt = _words(24, 0.615, 0.665)
+	_prompt.add_theme_font_override("font", GameHud.font("oswald"))
+	_badge = _words(22, 0.575, 0.615)
+	_badge.text = "E"
+	_badge.add_theme_font_override("font", GameHud.font("oswald"))
+	_badge.add_theme_color_override("font_color", GameHud.INK)
+	_badge.add_theme_constant_override("outline_size", 0)
+	_badge.add_theme_stylebox_override("normal", GameHud.sheet(Color(0.90, 0.86, 0.76), 2))      # a key cap, not a bracket
+	_badge.anchor_left = 0.5
+	_badge.anchor_right = 0.5
+	_badge.offset_left = -17
+	_badge.offset_right = 17
 	_subtitle = _words(27, 0.84, 0.93)
 	_note = _words(34, 0.36, 0.54)
-	_day = _words(21, 0.0, 0.05)
-	_day.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_day.anchor_left = 0.0
-	_day.offset_left = 24
-	_day.offset_top = 16
+	_note.add_theme_font_override("font", GameHud.font("limelight"))
+	_tag = TextureRect.new()                                                # the luggage label tied to your heart
+	_tag.texture = load("res://assets/signs/label_tag.jpg")
+	_tag.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_tag.size = Vector2(250, 121)
+	_tag.position = Vector2(22, 26)
+	_tag.rotation = -0.045
+	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.add_child(_tag)
+	_day = Label.new()
+	_day.add_theme_font_override("font", GameHud.font("special-elite"))
+	_day.add_theme_font_size_override("font_size", 19)
+	_day.add_theme_color_override("font_color", Color(0.17, 0.11, 0.09))
+	_day.position = Vector2(24, 34)
+	_tag.add_child(_day)
 	_todo = _words(20, 0.0, 0.2)
 	_todo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_todo.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -766,10 +845,14 @@ func _make_screen() -> void:
 	_todo.offset_top = 16
 	_journal = PanelContainer.new()
 	_screen.add_child(_journal)
+	_journal.add_theme_stylebox_override("panel", GameHud.sheet(Color(0.84, 0.78, 0.63), 38))
+	_journal.rotation = -0.012
 	_journal_text = Label.new()
 	_journal_text.custom_minimum_size = Vector2(860, 420)
 	_journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_journal_text.add_theme_font_size_override("font_size", 23)
+	_journal_text.add_theme_font_size_override("font_size", 22)
+	_journal_text.add_theme_font_override("font", GameHud.font("special-elite"))
+	_journal_text.add_theme_color_override("font_color", GameHud.INK)
 	_journal.add_child(_journal_text)
 	_journal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_journal.hide()
@@ -822,7 +905,8 @@ func _show_day() -> void:
 	var left := TownHost.LAST_DAY - World.day + 1
 	while left <= 0:
 		left += TownHost.EXTENSION
-	_day.text = "" if table != null and table.get("sitting") else "Day %d.  Heart due back in %d days." % [World.day, left]
+	_day.text = "" if table != null and table.get("sitting") else "1 heart, on loan.\nDue back in %d days.\nDay %d. Still ticking." % [left, World.day]
+	_tag.visible = _day.text != ""
 
 
 func subtitle(text: String) -> void:

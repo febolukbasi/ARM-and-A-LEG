@@ -23,7 +23,8 @@ func show_goods(v: Dictionary) -> void:
 	for c in _list.get_children():
 		_list.remove_child(c)
 		c.queue_free()
-	_text("Nigel's stall. What are you selling? He pays in parts." if not (v["goods"] as Array).is_empty() else "Your bag is empty. Nigel is relieved.")
+	_text("What are you selling? He pays in parts." if not (v["goods"] as Array).is_empty() else "Your bag is empty. Nigel is relieved.")
+	GameHud.heading(_list.get_child(0), 28)
 	var row := HFlowContainer.new()
 	_list.add_child(row)
 	var value := 0
@@ -37,6 +38,8 @@ func show_goods(v: Dictionary) -> void:
 			_pick = g[0]
 			show_goods(_v))
 		b.toggle_mode = true
+		GameHud.paper(b, Color(0.72, 0.55, 0.36))                               # cardboard price tags
+		b.add_theme_font_override("font", GameHud.font("permanent-marker"))
 		b.set_pressed_no_signal(g[0] == _pick)
 	if _pick != 0:
 		_text("What do you tell him about it?")

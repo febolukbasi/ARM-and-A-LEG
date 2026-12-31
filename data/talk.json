@@ -1987,5 +1987,276 @@
 				]
 			}
 		}
+	},
+	"moira": {
+		"start": [
+			[
+				"flag skin 9",
+				"happy"
+			],
+			[
+				"flag skin 1",
+				"date"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Eels! Long ones! Longer than you need! Don't make eye contact, love, it's how they choose.",
+					"I've sold eels for thirty years and I've never once been thanked by an eel."
+				],
+				"options": [
+					{
+						"say": "What's good today?",
+						"to": "good"
+					},
+					{
+						"say": "What happened to No. 1?",
+						"to": "one"
+					},
+					{
+						"say": "I'm fine for eels.",
+						"to": ""
+					}
+				]
+			},
+			"good": {
+				"text": "The long one. It's all one, actually. I cut where the money stops.",
+				"options": [
+					{
+						"say": "Naturally.",
+						"to": ""
+					}
+				]
+			},
+			"one": {
+				"text": "Eel storage number one? Got out. We think it's the river now. We still feed it, to be polite.",
+				"options": [
+					{
+						"say": "Best to be polite.",
+						"to": ""
+					}
+				]
+			},
+			"date": {
+				"text": "I've got a date, you know. With a Barry. He sounds ever so warm on the telephone. Sticky, but warm.",
+				"options": [
+					{
+						"say": "He's a lovely man.",
+						"to": "lovely"
+					},
+					{
+						"say": "Has anyone described him to you?",
+						"to": "described"
+					}
+				]
+			},
+			"lovely": {
+				"text": "That's what everyone says! And then they wipe their hands. I expect it's emotion.",
+				"options": [
+					{
+						"say": "It's something.",
+						"to": ""
+					}
+				]
+			},
+			"described": {
+				"text": "\"Open\", they said. \"Very open.\" I like that in a man.",
+				"options": [
+					{
+						"say": "You'll like Barry.",
+						"to": ""
+					}
+				]
+			},
+			"happy": {
+				"text": "He wore a skin! For me! It was on back to front. I've never felt so chosen. Not by anything without gills.",
+				"options": [
+					{
+						"say": "I'm happy for you both.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"patella": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Kneel, kneel. Not for God, the ceiling's low at that end.",
+					"Welcome to the First Kneecap. We don't know who had it. We only know he stopped suddenly."
+				],
+				"options": [
+					{
+						"say": "What do you believe, exactly?",
+						"to": "believe"
+					},
+					{
+						"say": "What is that noise?",
+						"to": "throat"
+					},
+					{
+						"say": "(Kneel for a moment)",
+						"to": "kneel"
+					},
+					{
+						"say": "I'll see myself out.",
+						"to": ""
+					}
+				]
+			},
+			"believe": {
+				"text": "That everything bends, my child, or it breaks. Also that parking is free on Sundays. That one we've had to defend in court.",
+				"options": [
+					{
+						"say": "Amen.",
+						"to": ""
+					}
+				]
+			},
+			"throat": {
+				"text": "Our choir. It's one throat. We found it in the crypt, humming. It knows all the hymns, and one song about a sailor.",
+				"options": [
+					{
+						"say": "Does it take requests?",
+						"to": "sailor"
+					}
+				]
+			},
+			"sailor": {
+				"text": "Never the sailor. We lost two pews.",
+				"options": [
+					{
+						"say": "Understood.",
+						"to": ""
+					}
+				]
+			},
+			"kneel": {
+				"text": "(Something clicks. It might be the building.) There. Heard you. It says: \"not today, but thank you for coming down.\"",
+				"options": [
+					{
+						"say": "(Get up, slowly)",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"hogg": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Hogg and Daughter and Hogg. I'm Hogg. Not that one. The other one's in the window.",
+					"Everything's sold by weight. We round up. We also round people up."
+				],
+				"options": [
+					{
+						"say": "Is the daughter about?",
+						"to": "daughter"
+					},
+					{
+						"say": "Is any of it... pork?",
+						"to": "pork"
+					},
+					{
+						"say": "Just browsing.",
+						"to": ""
+					}
+				]
+			},
+			"daughter": {
+				"text": "She runs the place! We're just on the sign. Well. I'm on the sign. He's on the counter.",
+				"options": [
+					{
+						"say": "Family business.",
+						"to": ""
+					}
+				]
+			},
+			"pork": {
+				"text": "(He looks round, leans in, and lowers his voice.) What kind of shop do you think this is?",
+				"options": [
+					{
+						"say": "Sorry. Forget I asked.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"docker": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"My brother's had forty thousand cups of tea. I've had one. I didn't care for it. Now we don't speak.",
+					"See that light? That's Ed's eye, that is. He's at home with the other one, watching himself come round."
+				],
+				"options": [
+					{
+						"say": "What's on the crane?",
+						"to": "crane"
+					},
+					{
+						"say": "What comes in on the boats?",
+						"to": "boats"
+					},
+					{
+						"say": "Mind how you go.",
+						"to": ""
+					}
+				]
+			},
+			"crane": {
+				"text": "A leg. Came in Tuesday, no paperwork. We can't put it down till somebody signs. It's started tapping.",
+				"options": [
+					{
+						"say": "Tapping what?",
+						"to": "tap"
+					}
+				]
+			},
+			"tap": {
+				"text": "Its foot. Wouldn't you?",
+				"options": [
+					{
+						"say": "I suppose I would.",
+						"to": ""
+					}
+				]
+			},
+			"boats": {
+				"text": "Teeth, mostly. Going out it's lamps. I've never asked. You don't, at sea. This isn't sea, but I don't ask here either.",
+				"options": [
+					{
+						"say": "Wise.",
+						"to": ""
+					}
+				]
+			}
+		}
 	}
 }

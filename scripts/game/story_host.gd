@@ -39,7 +39,7 @@ func _ready() -> void:
 	Link.from_person.connect(_on_person)
 	Link.person_joined.connect(func(_p: String, _b: bool) -> void: share.call_deferred())
 	Link.person_left.connect(_on_left)
-	for who: String in ["ferris", "rosa", "elbows", "pawl", "roland", "desmond", "critic", "judge", "nigel"]:
+	for who: String in ["ferris", "rosa", "elbows", "pawl", "roland", "desmond", "critic", "judge", "nigel", "moira", "patella", "hogg", "docker"]:
 		World.ensure(who)
 	_stock()
 	if World.flag("seat") == 1:

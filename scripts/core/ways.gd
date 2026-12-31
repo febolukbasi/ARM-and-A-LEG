@@ -9,7 +9,11 @@ const BACK := -53.0
 const CORNERS: Array[Vector2] = [Vector2(WEST, FRONT), Vector2(EAST, FRONT), Vector2(EAST, BACK), Vector2(WEST, BACK)]
 ## The solid middle of the block, a little larger than the buildings.
 const BLOCK := Rect2(-34.6, -47.7, 71.2, 42.3)
-const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0), "diner": Vector3(-9.4, 0.15, 6.0), "court": Vector3(28.0, 0.15, 6.0)}
+const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0), "diner": Vector3(-9.4, 0.15, 6.0), "court": Vector3(28.0, 0.15, 6.0), "chapel": Vector3(66.0, 0.15, 6.2)}
+## Gullet Way, the arch between the block and Marrow Square: its two mouths.
+const GATE_WEST := Vector3(44.5, 0, -27.0)
+const GATE_EAST := Vector3(58.5, 0, -27.0)
+const MONUMENT := Vector3(80, 0, -27)
 
 
 static func length() -> float:
@@ -25,7 +29,13 @@ static func room(p: Vector3) -> String:
 		return "diner"
 	if p.z > 6.0 and absf(p.x - 28.0) < 7.1:
 		return "court"
+	if p.z > 6.2 and absf(p.x - 66.0) < 5.9:
+		return "chapel"
 	return ""
+
+
+static func in_square(p: Vector3) -> bool:
+	return p.x > 47.6
 
 
 ## Distance along the loop to a point on it, starting at the west end of the front street.
@@ -82,6 +92,22 @@ static func next(from: Vector3, to: Vector3) -> Vector3:
 		if Vector2(from.x - door.x, from.z - door.z).length() < 2.2 and absf(from.x - door.x) < 0.45:
 			return door + Vector3(0, 0, 1.4)
 		return next(from, door + Vector3(0, 0, -1.3))
+	if in_square(from) != in_square(to):
+		var near := GATE_EAST if in_square(from) else GATE_WEST
+		var far := GATE_WEST if in_square(from) else GATE_EAST
+		if absf(from.z - near.z) < 2.5 and absf(from.x - near.x) < 14.5:
+			return far
+		return next(from, near)
+	if here == "" and in_square(from):                                       # round the monument, not through it
+		var a := Vector2(from.x, from.z)
+		var m := Vector2(MONUMENT.x, MONUMENT.z)
+		var hit := Geometry2D.get_closest_point_to_segment(m, a, Vector2(to.x, to.z))
+		if hit.distance_to(m) < 4.2 and a.distance_to(m) > 0.1:
+			var side := (hit - m).normalized() if hit.distance_to(m) > 0.05 else (a - m).orthogonal().normalized()
+			var p := m + side * 6.0
+			if p.distance_to(a) > 1.0:
+				return Vector3(p.x, 0, p.y)
+		return to
 	if here == "" and _blocked(from, to):
 		var a := along(from)
 		var way := fposmod(along(to) - a, length())

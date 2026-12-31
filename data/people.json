@@ -351,16 +351,25 @@
 		]
 	},
 	"moira": {
-		"name": "Moira",
+		"name": "Moira from the Eels",
 		"outfit": "rosa",
-		"head": "boss",
+		"head": "driver",
 		"tint": [
-			0.6,
-			0.9,
-			0.6
+			0.7,
+			1.0,
+			0.95
 		],
+		"place": [
+			75.0,
+			0.12,
+			-54.6,
+			0.0
+		],
+		"gait": {
+			"bounce": 1.4
+		},
 		"lines": [
-			"Eels."
+			"They're long. What more do you want."
 		]
 	},
 	"collector": {
@@ -593,5 +602,117 @@
 		"lines": [
 			"I hate this."
 		]
+	},
+	"patella": {
+		"name": "Father Patella",
+		"outfit": "collector",
+		"head": "elder",
+		"tint": [
+			0.5,
+			0.45,
+			0.5
+		],
+		"place": [
+			66,
+			0.37,
+			16.6,
+			3.14159
+		],
+		"nerves": 0,
+		"lines": [
+			"All bend here."
+		]
+	},
+	"hogg": {
+		"name": "Hogg (or Hogg)",
+		"outfit": "dave",
+		"head": "bruiser",
+		"tint": [
+			1.0,
+			0.7,
+			0.7
+		],
+		"place": [
+			83.0,
+			0.12,
+			-54.6,
+			0.0
+		],
+		"lines": [
+			"Fresh this morning. He was, too."
+		]
+	},
+	"docker": {
+		"name": "Old Pim's Brother",
+		"outfit": "ferris",
+		"head": "pirate",
+		"tint": [
+			0.6,
+			0.7,
+			0.9
+		],
+		"place": [
+			102.2,
+			0.02,
+			-22.0,
+			1.8
+		],
+		"gait": {
+			"stoop": 0.2
+		},
+		"lines": [
+			"Tide's out. It said it'd be back."
+		]
+	},
+	"stall1": {
+		"name": "A trader",
+		"outfit": "lenny",
+		"head": "punk",
+		"tint": [
+			0.8,
+			0.8,
+			0.6
+		],
+		"place": [
+			67.0,
+			0.12,
+			-54.6,
+			0.0
+		],
+		"mute": true
+	},
+	"stall2": {
+		"name": "A trader",
+		"outfit": "tony",
+		"head": "dreamer",
+		"tint": [
+			0.9,
+			1.0,
+			0.8
+		],
+		"place": [
+			67.0,
+			0.12,
+			-44.4,
+			3.14159
+		],
+		"mute": true
+	},
+	"stall3": {
+		"name": "A trader",
+		"outfit": "ferris",
+		"head": "scarface",
+		"tint": [
+			1.0,
+			0.85,
+			0.7
+		],
+		"place": [
+			83.0,
+			0.12,
+			-44.4,
+			3.14159
+		],
+		"mute": true
 	}
 }

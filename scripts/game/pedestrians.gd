@@ -38,13 +38,37 @@ func _ready() -> void:
 		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + NAMES[i].to_lower().replace("gary", "Gary"), func() -> void: chat(id))
 
 
+	for i in 9:                                                             # the square has its own regulars, walking round the Kneecap
+		var look := {"outfit": ["ferris", "rosa", "dave", "whole", "tony", "lenny", "collector", "ferris", "rosa"][i], "head": ["elder", "boss", "pirate", "dreamer", "bruiser", "punk", "scarface", "driver", "granny"][i], "tint": DYES[(i + 3) % DYES.size()], "nerves": 0.1,
+			"gait": {"sway": rng.randf_range(0.0, 0.12), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.25), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)}}
+		var rig := CharacterRig.create(look)
+		add_child(rig)
+		if i % 3 == 0:
+			rig.detach([&"arm_l", &"hand_r", &"arm_r"][i / 3])
+		var id := _all.size()
+		_all.append({"rig": rig, "speed": rng.randf_range(0.8, 1.3), "offset": rng.randf() * 100.0, "ring": rng.randf_range(10.5, 17.0) * (1.0 if i % 2 else -1.0), "name": ["A pilgrim", "A shopper", "A docker", "A gentleman", "An off-duty waiter", "Somebody's nephew", "A quiet man in a suit", "A porter", "A woman with eels"][i], "hold": 0.0, "outfit": look["outfit"]})
+		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + (_all[id]["name"] as String).to_lower(), func() -> void: chat(id))
+
+
 func _process(delta: float) -> void:
+	var cam := get_viewport().get_camera_3d()
 	for p in _all:
+		if cam != null:                                                      # nobody walks where nobody looks
+			var far: bool = (p["rig"] as Node3D).global_position.distance_to(cam.global_position) > 60.0
+			(p["rig"] as Node3D).visible = not far
+			(p["rig"] as Node).process_mode = Node.PROCESS_MODE_DISABLED if far else Node.PROCESS_MODE_INHERIT
 		var rig: CharacterRig = p["rig"]
 		p["hold"] = maxf(0.0, (p["hold"] as float) - delta)
 		if p["hold"] > 0.0:
 			p["offset"] = fposmod((p["offset"] as float) - delta * (p["speed"] as float), LENGTH * 2.0)   # they stopped, so they fall behind
 			rig.speed = 0.0
+			continue
+		if p.has("ring"):
+			var r: float = p["ring"]
+			var a := (World.clock * (p["speed"] as float) + (p["offset"] as float)) / r
+			rig.position = District.MIDDLE + Vector3(cos(a) * absf(r) * 1.25, 0.02, sin(a) * absf(r) * 0.78)
+			rig.rotation.y = lerp_angle(rig.rotation.y, atan2(-sin(a) * signf(r) * 1.25, cos(a) * signf(r) * 0.78), 1.0 - exp(-5.0 * delta))
+			rig.speed = p["speed"]
 			continue
 		var along := fposmod(World.clock * (p["speed"] as float) + (p["offset"] as float), LENGTH * 2.0)
 		var there := along < LENGTH

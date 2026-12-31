@@ -21,7 +21,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	add_child(box)
-	_title.add_theme_font_size_override("font_size", 28)
+	GameHud.heading(_title)
 	box.add_child(_title)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.custom_minimum_size.x = 930

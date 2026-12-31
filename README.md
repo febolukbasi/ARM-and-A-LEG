@@ -9,6 +9,8 @@ A first-person 3D game about gambling with body parts, for solo play or 2-6 frie
 - [Sewing, smuggling and black market](docs/BLACK_MARKET.md): added features
 - [Reference images](docs/reference)
 
+Latest addition: painted signs and proper lettering, fuller rooms, a working mirror, and Marrow Square (Wet Market, chapel, harbour) through the arch at the east end. Picture: `docs/square.jpg`. Fonts in `assets/fonts` are open-licensed, with each licence next to its font. Sign pictures are our own, made by `tools/signs/make_signs.py`.
+
 ## Setup
 1. Install Godot 4.8 (standard version). Blender is not needed.
 2. In Godot choose Import, pick `project.godot`, wait for the first import, then press F5.

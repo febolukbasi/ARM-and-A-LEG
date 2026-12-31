@@ -31,6 +31,7 @@ func _ready() -> void:
 	floor_snap_length = 0.3
 	camera.fov = 72
 	camera.near = 0.04
+	camera.cull_mask = 0xFFFFD
 	camera.position.y = _eye
 	add_child(camera)
 	_ray.target_position = Vector3(0, 0, -2.4)
@@ -48,8 +49,9 @@ func _ready() -> void:
 
 func dress() -> void:
 	PartModel.dress(rig, World.body(Link.me), worn)
-	if rig.face != null:
-		rig.face.visible = false
+	if rig.face != null:                                                    # your own face is only for mirrors
+		for m: VisualInstance3D in rig.face.find_children("*", "VisualInstance3D", true, false):
+			m.layers = 2
 
 
 func _unhandled_input(event: InputEvent) -> void:

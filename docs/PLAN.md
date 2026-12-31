@@ -159,3 +159,9 @@ Everyone in Marrow is a crooked **human**. No fantasy or monster features: no ca
 ## Next step
 M5c (teeth shotgun, Skin Laundry, Fever Night, second gambling game), then M6 Windows export. Also give the special parts in data/parts.json their real powers. (M1-M3 work; the owner said not to stop at checkpoints.)
 Still open from M0: art guide and SPOILERS.md.
+
+## Resume here (signs, rooms and bigger city pass)
+- Done: signs, room interiors, paper-style panels, night sky, mirror, Marrow Square with market, chapel and harbour, four new people to talk to. `tests/test_square.gd` walks to all of it.
+- Two-player town test: FAILS: host and join do not see each other. Look at this first.
+- Known gaps: hats, wigs and butcher shops, station and police are fronts only; harbour is still dark; FPS and Forward+ look untested; the car cannot reach the square.
+- Next: M5c, then M6 Windows export.

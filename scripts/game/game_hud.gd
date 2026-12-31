@@ -50,15 +50,60 @@ static func button(into: Node, text: String, pressed: Callable) -> Button:
 	return b
 
 
+static func font(name_: String) -> Font:
+	return load("res://assets/fonts/%s.ttf" % name_)
+
+
+const INK := Color(0.15, 0.10, 0.08)
+
+
+## A sheet of typed paper: evidence, order tickets, the journal.
+static func sheet(colour := Color(0.86, 0.80, 0.66), pad := 14) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = colour
+	s.set_corner_radius_all(1)
+	s.set_content_margin_all(pad)
+	s.border_color = colour.darkened(0.28)
+	s.border_width_bottom = 3
+	s.border_width_right = 1
+	s.shadow_color = Color(0, 0, 0, 0.45)
+	s.shadow_size = 7
+	s.shadow_offset = Vector2(2, 4)
+	return s
+
+
+## Makes a button look like a piece of paper you could slam on a desk.
+static func paper(b: Button, colour := Color(0.86, 0.80, 0.66)) -> void:
+	b.add_theme_stylebox_override("normal", sheet(colour))
+	b.add_theme_stylebox_override("hover", sheet(colour.lightened(0.35)))
+	b.add_theme_stylebox_override("focus", sheet(colour.lightened(0.35)))
+	b.add_theme_stylebox_override("pressed", sheet(Color(0.93, 0.62, 0.66)))
+	b.add_theme_stylebox_override("disabled", sheet(colour.darkened(0.45)))
+	b.add_theme_font_override("font", font("special-elite"))
+	for c: String in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color", "font_disabled_color"]:
+		b.add_theme_color_override(c, INK)
+
+
+static func heading(l: Label, size := 32) -> void:
+	l.add_theme_font_override("font", font("limelight"))
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", PINK)
+
+
 static func make_theme() -> Theme:
 	var t := Theme.new()
-	t.default_font_size = 21
+	t.default_font_size = 22
+	t.default_font = font("crimson-text")
+	t.set_font("font", "Button", font("oswald"))
+	t.set_font_size("font_size", "Button", 20)
 	var box := func(c: Color, edge: Color, pad: int) -> StyleBoxFlat:
 		var s := StyleBoxFlat.new()
 		s.bg_color = c
 		s.border_color = edge
 		s.set_border_width_all(2)
-		s.set_corner_radius_all(10)
+		s.set_corner_radius_all(3)
+		s.shadow_color = Color(0, 0, 0, 0.35)
+		s.shadow_size = 5
 		s.set_content_margin_all(pad)
 		return s
 	t.set_stylebox("panel", "PanelContainer", box.call(Color(0.09, 0.07, 0.08, 0.90), Color(0.35, 0.18, 0.21), 18))

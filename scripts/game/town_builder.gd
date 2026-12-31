@@ -47,24 +47,16 @@ static func ground(colour: Color, slabs: bool) -> ShaderMaterial:
 	return m
 
 
-static func sign_(into: Node3D, text: String, at: Vector3, colour: Color, size := 110, turn := 0.0) -> Label3D:
-	var l := Label3D.new()
-	l.text = text
-	l.font_size = size
-	l.pixel_size = 0.005
-	l.modulate = colour * 1.5
-	l.outline_size = 14
-	l.outline_modulate = Color(colour.r * 0.25, colour.g * 0.25, colour.b * 0.25)
-	l.position = at
-	l.rotation.y = turn
-	into.add_child(l)
-	return l
-
-
 static func environment(into: Node3D) -> void:
 	var e := Environment.new()
-	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.040, 0.045, 0.062)
+	e.background_mode = Environment.BG_SKY
+	var sky := ShaderMaterial.new()
+	sky.shader = load("res://assets/night_sky.gdshader")
+	e.sky = Sky.new()
+	e.sky.sky_material = sky
+	e.sky.radiance_size = Sky.RADIANCE_SIZE_64
+	e.fog_sky_affect = 0.25
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.ambient_light_color = Color(0.36, 0.40, 0.55)
 	e.ambient_light_energy = 0.95
@@ -99,56 +91,74 @@ static func street(into: Node3D) -> void:
 	var road := ground(Color(0.075, 0.075, 0.085), false)
 	var paving := ground(Color(0.15, 0.145, 0.135), true)
 	solid(into, Vector3(100, 0.2, 78), Vector3(1, -0.1, -26.5), road)
-	for r: Rect2 in [Rect2(-36.4, -49.5, 74.8, 46.0), Rect2(-46, 3.5, 95, 2.4), Rect2(-46, -58.9, 95, 2.4), Rect2(-45.8, -56.5, 2.4, 60), Rect2(45.4, -56.5, 2.4, 60)]:
+	for r: Rect2 in [Rect2(-36.4, -49.5, 74.8, 46.0), Rect2(-46, 3.5, 95, 2.4), Rect2(-46, -58.9, 95, 2.4), Rect2(-45.8, -56.5, 2.4, 60), Rect2(45.4, -56.5, 2.4, 24.6), Rect2(45.4, -21.9, 2.4, 25.4)]:
 		_pavement(into, r, paving)
 	var line := BackRoom.mat(Color(0.42, 0.38, 0.26), 0.6, 0.6, 2.0)
 	for i in 13:
 		BackRoom.box(into, Vector3(1.6, 0.006, 0.11), Vector3(-30 + i * 5, 0.003, 0.05 * sin(i * 2.0)), line)
-	# far side: buildings you cannot enter yet, with honest signs
+	# far side: shops, each with a lettered board and something hanging outside
 	var x := -34.0
-	var shops: Array = [["TEETH & LAMPS", 9.0, 11.5, Color(0.29, 0.16, 0.12), Color(1.0, 0.75, 0.3)], ["SKIN LAUNDRY", 10.5, 9.0, Color(0.20, 0.22, 0.21), Color(0.45, 0.9, 1.0)],
-		["RESTAURANT MOI", 9.5, 13.0, Color(0.33, 0.13, 0.10), Color(1.0, 0.35, 0.35)], ["PAWS, CLAWS & PAWN", 11.0, 10.0, Color(0.25, 0.20, 0.15), Color(0.6, 1.0, 0.5)],
-		["LOST LIMB OFFICE", 9.0, 12.0, Color(0.24, 0.24, 0.28), Color(1.0, 0.95, 0.7)], ["DR. OOPS", 8.0, 8.5, Color(0.30, 0.19, 0.17), Color(0.4, 1.0, 0.75)], ["EELS", 13.0, 10.5, Color(0.19, 0.14, 0.12), Color(1.0, 0.55, 0.85)]]
+	var shops: Array = [["teeth_lamps", 9.0, 11.5, Color(0.29, 0.16, 0.12), Color(1.0, 0.75, 0.3), "tooth_gold"], ["laundry", 10.5, 9.0, Color(0.20, 0.22, 0.21), Color(0.45, 0.9, 1.0), "skin"],
+		["moi", 9.5, 13.0, Color(0.33, 0.13, 0.10), Color(1.0, 0.35, 0.35), "tongue_long"], ["pawl", 11.0, 10.0, Color(0.25, 0.20, 0.15), Color(0.6, 1.0, 0.5), "hand_big"],
+		["lost_limb", 9.0, 12.0, Color(0.24, 0.24, 0.28), Color(1.0, 0.95, 0.7), "arm_pale"], ["oops", 8.0, 8.5, Color(0.30, 0.19, 0.17), Color(0.4, 1.0, 0.75), "heart"], ["eels", 13.0, 10.5, Color(0.19, 0.14, 0.12), Color(1.0, 0.55, 0.85), "intestine"]]
 	for i in shops.size():
 		var s: Array = shops[i]
 		var w: float = s[1]
 		var b := solid(into, Vector3(w - 0.05, s[2], 8.0), Vector3(x + w * 0.5, (s[2] as float) * 0.5, -9.95), facade(s[3], i + 1.0, 0.36))
 		b.rotation.z = sin(i * 2.3) * 0.012
-		_shopfront(into, Vector3(x + w * 0.5, FLOOR, -5.9), w * 0.72, s[0], s[4], 1.0, i)
+		crown(into, b.position, Vector3(w, s[2], 8.0), i)
+		_shopfront(into, Vector3(x + w * 0.5, FLOOR, -5.9), w * 0.72, "%s:%s" % [s[0], s[5]], s[4], 1.0, i)
 		x += w
 	# our side, around the two open buildings
 	for plot: Array in [[-34.0, -17.0, 11.0, Color(0.23, 0.17, 0.14)], [6.0, 11.0, 12.5, Color(0.21, 0.19, 0.17)]]:
 		var w: float = plot[1] - plot[0]
 		solid(into, Vector3(w - 0.04, plot[2], 9.0), Vector3((plot[0] + plot[1]) * 0.5, (plot[2] as float) * 0.5, 10.4), facade(plot[3], w + 20.0, 0.30))
+		crown(into, Vector3((plot[0] + plot[1]) * 0.5, (plot[2] as float) * 0.5, 10.4), Vector3(w, plot[2], 9.0), int(w))
 	_diner(into)
 	_court(into)
 	# the ends of the street
-	for end: float in [-1.0, 1.0]:
-		var shut := 47.6 if end > 0 else -45.6
-		solid(into, Vector3(8, 14, 76), Vector3(shut + end * 4.2, 7, -26.5), facade(Color(0.17, 0.13, 0.12), 60.0 + end, 0.25, 2.0))
+	solid(into, Vector3(8, 14, 76), Vector3(-49.8, 7, -26.5), facade(Color(0.17, 0.13, 0.12), 59.0, 0.25, 2.0))
+	# the east side has an arch in it: Gullet Way, through to Marrow Square
+	var arch := facade(Color(0.17, 0.13, 0.12), 61.0, 0.25, 2.0)
+	solid(into, Vector3(8, 14, 32.5), Vector3(51.8, 7, -48.25), arch)
+	solid(into, Vector3(8, 14, 33.5), Vector3(51.8, 7, -5.25), arch)
+	solid(into, Vector3(8, 8.4, 10.2), Vector3(51.8, 9.8, -27.0), arch)
+	for mouth: float in [47.7, 55.9]:                                            # a mouth, more or less
+		for i in 11:
+			var a := PI * (i + 0.5) / 11.0
+			var stone := BackRoom.box(into, Vector3(0.45, 1.05, 1.30), Vector3(mouth, 1.6 + sin(a) * 4.2, -27.0 + cos(a) * 5.1), Dressing.mat("stone"))
+			stone.rotation.x = -a + PI / 2
+			if i % 2 == 1:
+				_model(into, "tooth_clean", Vector3(mouth, 1.1 + sin(a) * 3.8, -27.0 + cos(a) * 4.4), 0.55).rotation = Vector3(-a + PI / 2 + PI, 0, 0)
+	for i in 3:
+		BackRoom.bulb(into, Vector3(49.0 + i * 2.8, 4.6, -27.0 + (i - 1) * 3.0), Color(1.0, 0.50, 0.28), 2.2, 7.0)
+	Signs.put(into, "st_gullet", Vector3(47.56, 6.9, -27.0), 2.6, -PI / 2)
+	Signs.put(into, "mind_step", Vector3(51.5, 1.9, -31.95), 0.7)
 	solid(into, Vector3(12, 11, 9), Vector3(-40.0, 5.5, 10.4), facade(Color(0.26, 0.20, 0.16), 71.0, 0.3))
 	solid(into, Vector3(12, 12.5, 9), Vector3(42.0, 6.2, 10.4), facade(Color(0.19, 0.17, 0.19), 72.0, 0.3))
 	# the inside of the block, and its other three faces
 	solid(into, Vector3(69.8, 7.5, 25.2), Vector3(1.0, 3.75, -26.5), facade(Color(0.20, 0.16, 0.14), 81.0, 0.25))
 	for i in 6:
 		solid(into, Vector3(11.6, 9.0 + sin(i * 2.7) * 2.0, 8.0), Vector3(-28.0 + i * 11.7, 4.5 + sin(i * 2.7), -43.1), facade([Color(0.28, 0.17, 0.12), Color(0.18, 0.18, 0.19), Color(0.31, 0.20, 0.15)][i % 3], 90.0 + i, 0.4))
+		crown(into, Vector3(-28.0 + i * 11.7, 4.5 + sin(i * 2.7), -43.1), Vector3(11.6, 9.0 + sin(i * 2.7) * 2.0, 8.0), i + 2)
 	# back street
 	for i in 7:
 		var high := 9.5 + sin(i * 1.9) * 2.5
 		solid(into, Vector3(13.3, high, 8.0), Vector3(-39.0 + i * 13.4, high * 0.5, -62.95), facade([Color(0.17, 0.15, 0.15), Color(0.27, 0.15, 0.11), Color(0.21, 0.20, 0.17)][i % 3], 100.0 + i, 0.3))
-	_shopfront(into, Vector3(10.0, FLOOR, -58.9), 10.0, "RETURNS & COMPLAINTS", Color(0.95, 0.88, 0.70), 1.0, 4)
-	_shopfront(into, Vector3(-16.0, FLOOR, -58.9), 9.0, "THE EEL WAREHOUSE", Color(1.0, 0.55, 0.85), 1.0, 6)
-	_shopfront(into, Vector3(30.0, FLOOR, -58.9), 9.0, "SECOND OPINIONS", Color(0.5, 0.95, 0.85), 1.0, 5)
-	_shopfront(into, Vector3(-4.0, FLOOR, -47.15), 9.0, "NOSES (USED)", Color(1.0, 0.7, 0.4), -1.0, 2)
-	_shopfront(into, Vector3(22.0, FLOOR, -47.15), 9.0, "WE BUY ANY LEG", Color(0.6, 1.0, 0.5), -1.0, 9)
+		crown(into, Vector3(-39.0 + i * 13.4, high * 0.5, -62.95), Vector3(13.3, high, 8.0), i + 5)
+	_shopfront(into, Vector3(10.0, FLOOR, -58.9), 10.0, "returns:femur_clean", Color(0.95, 0.88, 0.70), 1.0, 4)
+	_shopfront(into, Vector3(-16.0, FLOOR, -58.9), 9.0, "eel_warehouse:spine_clean", Color(1.0, 0.55, 0.85), 1.0, 6)
+	_shopfront(into, Vector3(30.0, FLOOR, -58.9), 9.0, "second_opinions:brain", Color(0.5, 0.95, 0.85), 1.0, 5)
+	_shopfront(into, Vector3(-4.0, FLOOR, -47.15), 9.0, "noses:nose_hook", Color(1.0, 0.7, 0.4), -1.0, 2)
+	_shopfront(into, Vector3(22.0, FLOOR, -47.15), 9.0, "any_leg:leg_long_clean", Color(0.6, 1.0, 0.5), -1.0, 9)
 	var crate := BackRoom.mat(Color(0.26, 0.18, 0.10), 0.8, 0.5, 3.0)
 	solid(into, Vector3(1.1, 0.75, 0.8), Vector3(12.6, FLOOR + 0.375, -58.1), crate)
-	sign_(into, "RETURNS", Vector3(12.6, FLOOR + 0.45, -57.68), Color(0.9, 0.8, 0.6), 34)
+	Signs.put(into, "crate_returns", Vector3(12.6, FLOOR + 0.42, -57.69), 0.95, 0.0, 0.0, 0.01)
 	for i in 5:
 		_lamp_post(into, Vector3(-30.0 + i * 15.0, FLOOR, -49.75 if i % 2 == 0 else -56.25), -1.0 if i % 2 == 1 else 1.0, i * 2 + 1)
 	for i in 3:
 		_lamp_post(into, Vector3(-43.6, FLOOR, -10.0 - i * 16.0), 1.0, i * 2 + 1, PI / 2)
-		_lamp_post(into, Vector3(45.6, FLOOR, -10.0 - i * 16.0), -1.0, i * 2 + 1, PI / 2)
+		_lamp_post(into, Vector3(45.6, FLOOR, [-10.0, -20.0, -42.0][i]), -1.0, i * 2 + 1, PI / 2)
 	# somebody else's cars, none of which will ever move again
 	for p: Array in [[Vector3(-26, 0, 2.4), PI / 2, Color(1.7, 0.55, 0.45)], [Vector3(-3, 0, -50.4), -PI / 2, Color(1.6, 1.4, 1.1)], [Vector3(44.2, 0, -36), 0.0, Color(0.6, 0.7, 1.3)]]:
 		_parked(into, p[0], p[1], p[2])
@@ -156,6 +166,12 @@ static func street(into: Node3D) -> void:
 	for i in 6:
 		_lamp_post(into, Vector3(-27.0 + i * 10.8, FLOOR, 3.75 if i % 2 == 0 else -3.75), 1.0 if i % 2 == 0 else -1.0, i)
 	_clutter(into)
+	_papers(into)
+	crown(into, Vector3(0, 8.9, 11.4), Vector3(11.96, 10, 10.9), 1)
+	crown(into, Vector3(-11.5, 6.9, 11.2), Vector3(10.96, 6.6, 9.4), 2)
+	crown(into, Vector3(15.5, 7.75, 10.0), Vector3(8.96, 9, 8.3), 3)
+	_skyline(into)
+	_wires(into)
 
 
 static func _pavement(into: Node3D, r: Rect2, m: Material) -> void:
@@ -242,7 +258,16 @@ static func _shopfront(into: Node3D, at: Vector3, w: float, text: String, colour
 		BackRoom.box(into, Vector3(w * 0.53, 0.07, 0.16), at + Vector3(-w * 0.17, y, out * 0.10), wood)
 	BackRoom.box(into, Vector3(0.95, 2.15, 0.08), at + Vector3(w * 0.30, 1.08, out * 0.05), BackRoom.mat(colour * 0.25, 0.4, 0.4, 1.5))
 	BackRoom.box(into, Vector3(w * 1.02, 0.60, 0.22), at + Vector3(0, 3.02, out * 0.08), wood).rotation.z = sin(n * 3.1) * 0.012
-	sign_(into, text, at + Vector3(0, 3.02, out * 0.21), colour, int(clampf(w * 1050.0 / text.length() / 6.0, 50, 105)), 0.0 if out > 0 else PI)
+	var words := text.split(":")
+	var wide := minf(w * 0.98, 5.2)
+	Signs.put(into, words[0], at + Vector3(0, 3.02, out * 0.21), minf(wide, 3.9), 0.0 if out > 0 else PI, sin(n * 3.1) * 0.012)
+	for s: float in [-1.0, 1.0]:                                           # brass lamps bent over the board
+		var lx := s * minf(wide, 3.9) * 0.36
+		BackRoom.tube(into, 0.012, 0.012, 0.42, at + Vector3(lx, 3.46, out * 0.34), Dressing.mat("gold"), 6).rotation.x = out * 1.1
+		BackRoom.tube(into, 0.03, 0.085, 0.09, at + Vector3(lx, 3.50, out * 0.52), Dressing.mat("gold"), 12)
+		BackRoom.tube(into, 0.03, 0.03, 0.03, at + Vector3(lx, 3.45, out * 0.52), Dressing.glow(Color(1.0, 0.75, 0.45), 3.0), 8)
+	if words.size() > 1:
+		Signs.emblem(into, words[1], at + Vector3(w * 0.56, 3.75, 0.0), 0.75, 0.0 if out > 0 else PI)
 	BackRoom.bulb(into, at + Vector3(0, 2.6, out * 1.3), colour, 0.9, 5.0)
 	for i in 3:                                                         # something in the window
 		var parts := ["skull_clean", "hand_painted", "foot_three", "teeth_gold", "ear_long", "brain_grey", "arm_dark", "kidney_stone", "nose_hook", "femur"]
@@ -384,15 +409,31 @@ static func casino(into: Node3D) -> Node3D:
 		into.add_child(eye)
 		eye.scale *= 38.0
 		eye.rotation.y = PI
-		eye.position = Vector3(s * 4.2, 4.75, 5.5)
+		eye.position = Vector3(s * 4.45, 5.05, 5.5)
 	for i in 9:
 		var a := PI * (i + 0.5) / 9.0
 		var tooth := (load(PartModel.LIGHT % "tooth_gold") as PackedScene).instantiate() as Node3D
 		into.add_child(tooth)
 		tooth.scale *= 9.0
 		tooth.position = Vector3(cos(a) * 1.55, FLOOR + 2.75 + sin(a) * 0.55, 5.4)
-	sign_(into, "THE HOUSE", Vector3(0, 4.75, 5.35), Color(1.0, 0.42, 0.45), 210, PI)
-	sign_(into, "we always have room for more of you", Vector3(0, 4.1, 5.35), Color(1.0, 0.8, 0.5), 52, PI)
+	Signs.letters(into, "THE HOUSE", "limelight", Vector3(0, 4.80, 5.36), 0.86, 0.12, gold, PI)
+	var red := Dressing.glow(Color(1.0, 0.24, 0.20), 1.9)
+	Signs.letters(into, "THE HOUSE", "limelight", Vector3(0, 4.80, 5.285), 0.80, 0.03, red, PI)
+	BackRoom.box(into, Vector3(6.9, 1.75, 0.18), Vector3(0, 4.80, 5.58), Dressing.mat("black"))
+	var rim := PackedVector3Array()                                          # the marquee
+	for i in 29:
+		for y: float in [3.99, 5.61]:
+			rim.append(Vector3(-3.36 + i * 0.24, y, 5.46))
+	for i in 6:
+		for x: float in [-3.36, 3.36]:
+			rim.append(Vector3(x, 4.22 + i * 0.23, 5.46))
+	Signs.bulbs(into, rim, Color(1.0, 0.62, 0.28))
+	Signs.hang(into, "neon_vacancy", Vector3(4.6, 3.35, 5.7), 1.35, PI, Color(1.0, 0.15, 0.2))
+	Signs.put(into, "p_lungciano", Vector3(2.6, 1.75, 5.83), 0.62, PI, 0.03, 0.02)
+	Signs.put(into, "p_lungciano", Vector3(3.35, 1.72, 5.83), 0.62, PI, -0.02, 0.02)
+	Signs.put(into, "founders", Vector3(-2.3, 1.65, 5.83), 0.6, PI)
+	BackRoom.box(into, Vector3(3.6, 0.10, 1.5), Vector3(0, 3.62, 5.05), Dressing.mat("dark"))
+	BackRoom.box(into, Vector3(3.62, 0.16, 0.05), Vector3(0, 3.62, 4.30), gold)
 	BackRoom.bulb(into, Vector3(0, 3.4, 4.4), Color(1.0, 0.35, 0.35), 3.0, 8.0)
 	# inside
 	BackRoom.bulb(into, Vector3(-3.6, 2.7, 9.0), Color(1.0, 0.68, 0.42), 3.6, 7.5)
@@ -428,7 +469,7 @@ static func casino(into: Node3D) -> Node3D:
 	BackRoom.tube(into, 0.03, 0.03, 0.75, at + Vector3(4.4, 0.65, -3.1), wood, 10)
 	BackRoom.tube(into, 0.012, 0.012, 1.25, at + Vector3(3.75, 0.92, -3.1), gold, 8)
 	BackRoom.tube(into, 0.045, 0.03, 0.10, at + Vector3(3.80, 1.58, -3.1), gold, 14).rotation.z = 0.9
-	sign_(into, "TONIGHT: LUNGCIANO\nand most of a band", at + Vector3(5.60, 2.95, -3.2), Color(1.0, 0.75, 0.45), 46, -PI / 2)
+	Interiors.casino(into, at)
 	# one-armed bandits. The arm is the part that used to be somebody's.
 	for i in 4:
 		var cab := solid(into, Vector3(0.62, 1.5, 0.55), at + Vector3(-1.9 - i * 0.85, 0.75, 5.0), BackRoom.mat([Color(0.45, 0.08, 0.10), Color(0.12, 0.28, 0.30), Color(0.45, 0.30, 0.08), Color(0.25, 0.10, 0.30)][i], 0.3, 0.3, 2.0))
@@ -465,7 +506,7 @@ static func casino(into: Node3D) -> Node3D:
 	# past winners along the walls
 	for i in 5:
 		var part: String = ["hand_six", "skull_old", "foot_huge", "heart", "teeth_gold"][i]
-		_portrait(into, at + Vector3(-5.72, 2.05 + 0.12 * sin(i * 2.0), -3.6 + i * 1.75), PI / 2, part, sin(i * 3.7) * 0.08)
+		_portrait(into, at + Vector3(-5.72, 2.05 + 0.12 * sin(i * 2.0), -3.6 + i * 1.75) if i in [0, 3, 4] else at + Vector3(0, -9, 0), PI / 2, part, sin(i * 3.7) * 0.08)
 		if i > 1:
 			_portrait(into, at + Vector3(5.72, 2.05 + 0.1 * cos(i * 2.0), -3.6 + i * 1.75), -PI / 2, ["", "", "buttocks_dots", "ear_boxer", "lungs_smoker"][i], sin(i * 2.1) * 0.08)
 	return singer
@@ -506,7 +547,17 @@ static func flat(into: Node3D) -> void:
 	probe.interior = true
 	probe.box_projection = true
 	into.add_child(probe)
-	sign_(into, "FLATS   (toes accepted)", Vector3(13.1, 2.85, 5.62), Color(0.95, 0.9, 0.6), 56, PI)
+	Signs.put(into, "bells", Vector3(12.0, 1.55, 5.86), 0.36, PI)
+	for i in 5:
+		BackRoom.tube(into, 0.014, 0.014, 0.03, Vector3(12.0 + 0.135, 1.665 - i * 0.065, 5.83), Dressing.mat("china"), 10).rotation.x = PI / 2
+	Signs.put(into, "rent", Vector3(14.35, 1.55, 5.86), 0.42, PI)
+	BackRoom.box(into, Vector3(0.44, 0.34, 0.16), Vector3(14.35, 1.22, 5.82), Dressing.mat("iron"))
+	BackRoom.box(into, Vector3(0.12, 0.07, 0.17), Vector3(14.35, 1.28, 5.815), Dressing.mat("black"))
+	_model(into, "big_toe", Vector3(14.35, 1.28, 5.71), 0.10).rotation.y = PI
+	Signs.letters(into, "13", "rye", Vector3(13.1, 2.78, 5.80), 0.30, 0.04, Dressing.mat("gold"), PI)
+	Signs.put(into, "p_room", Vector3(15.4, 1.55, 5.87), 0.5, PI, 0.04, 0.0)
+	Signs.put(into, "p_lost", Vector3(16.05, 1.50, 5.87), 0.5, PI, -0.05, 0.0)
+	Interiors.flat(into, at)
 	BackRoom.bulb(into, at + Vector3(0.3, 2.3, 0.2), Color(1.0, 0.76, 0.48), 4.2, 8.5)
 	BackRoom.bulb(into, Vector3(13.1, 2.7, 5.0), Color(1.0, 0.85, 0.5), 0.8, 3.5)
 	var wood := BackRoom.mat(Color(0.22, 0.13, 0.08), 0.6, 0.5, 1.5)
@@ -546,7 +597,7 @@ static func flat(into: Node3D) -> void:
 	silver.roughness = 0.08
 	silver.albedo_color = Color(0.72, 0.74, 0.74)
 	BackRoom.box(into, Vector3(0.05, 1.5, 0.8), at + Vector3(-4.25, 1.35, 1.0), wood)
-	BackRoom.box(into, Vector3(0.06, 1.38, 0.68), at + Vector3(-4.24, 1.35, 1.0), silver)
+	BackRoom.box(into, Vector3(0.05, 1.38, 0.68), at + Vector3(-4.24, 1.35, 1.0), silver)
 	solid(into, Vector3(0.42, 0.05, 0.42), at + Vector3(1.6, 0.46, 0.6), wood).rotation.z = 0.07
 	for i in 4:
 		BackRoom.tube(into, 0.02, 0.02, 0.45, at + Vector3(1.6 + (0.17 if i % 2 else -0.17), 0.22, 0.6 + (0.17 if i > 1 else -0.17)), wood, 8)
@@ -581,15 +632,14 @@ static func flat(into: Node3D) -> void:
 	_model(into, "teeth_gappy", at + Vector3(0.72, 0.60, 0.55), 0.09)
 	# the bathroom, rented separately
 	solid(into, Vector3(1.2, 2.3, 0.1), at + Vector3(2.0, 1.15, -3.72), BackRoom.mat(Color(0.30, 0.34, 0.28), 0.6, 0.4, 1.0))
-	sign_(into, "BATHROOM\n(rented separately)", at + Vector3(2.0, 1.65, -3.62), Color(0.9, 0.9, 0.8), 34)
+
 	BackRoom.box(into, Vector3(2.6, 0.015, 1.7), at + Vector3(0.6, 0.01, 0.4), BackRoom.mat(Color(0.33, 0.14, 0.12), 1.0, 0.5, 2.0)).rotation.y = 0.12
 
 
 ## Front of a building you can walk into: a sign, a window and a lamp, leaving the door free.
 static func _open_front(into: Node3D, text: String, sign_at: Vector3, window_at: Vector3, w: float, colour: Color) -> void:
 	var wood := BackRoom.mat(Color(0.13, 0.085, 0.065).lerp(colour * 0.22, 0.45), 0.55, 0.5, 1.0)
-	BackRoom.box(into, Vector3(text.length() * 0.42 + 1.0, 0.62, 0.2), sign_at, wood)
-	sign_(into, text, sign_at + Vector3(0, 0, -0.13), colour, 90, PI)
+	Signs.put(into, text, sign_at + Vector3(0, 0, -0.06), 4.2, PI, 0.0, 0.10)
 	BackRoom.bulb(into, sign_at + Vector3(0, -0.3, -1.2), colour, 1.4, 6.0)
 	if w > 0.0:
 		var glass := StandardMaterial3D.new()
@@ -631,7 +681,7 @@ static func _diner(into: Node3D) -> void:
 	solid(into, Vector3(10.96, 6.6, 9.4), at + Vector3(0, 6.75, -0.2), brick)
 	for s: float in [-1.0, 1.0]:                                             # brick between the room and the neighbours
 		solid(into, Vector3(0.28, 3.5, 10.9), at + Vector3(s * 5.36, 1.75, 0), brick)
-	_open_front(into, "SOUP OF THE DAY", Vector3(-11.5, FLOOR + 3.0, 5.80), Vector3(-13.1, FLOOR + 1.45, 5.86), 4.4, Color(1.0, 0.7, 0.35))
+	_open_front(into, "neon_soup", Vector3(-12.0, FLOOR + 3.25, 5.80), Vector3(-13.1, FLOOR + 1.45, 5.86), 4.4, Color(1.0, 0.7, 0.35))
 	BackRoom.bulb(into, at + Vector3(-2.2, 2.6, -1.5), Color(1.0, 0.74, 0.42), 3.4, 7.0)
 	BackRoom.bulb(into, at + Vector3(2.4, 2.6, -0.5), Color(1.0, 0.74, 0.42), 3.0, 7.0)
 	BackRoom.bulb(into, at + Vector3(-0.8, 2.4, 3.8), Color(1.0, 0.55, 0.32), 3.2, 6.0)
@@ -659,8 +709,11 @@ static func _diner(into: Node3D) -> void:
 		_table(into, at + p, 0.48)
 	_model(into, "ear", at + Vector3(2.6, 0.80, -0.48), 0.09).rotation.x = -PI / 2
 	_model(into, "tongue", at + Vector3(-2.6, 0.80, 0.02), 0.11).rotation.x = -PI / 2
-	sign_(into, "TODAY: Terry\nTOMORROW: soup", at + Vector3(3.5, 2.1, 5.36), Color(0.95, 0.9, 0.75), 44, PI)
-	sign_(into, "please do not name\nyour food", at + Vector3(-5.1, 2.2, -2.0), Color(0.95, 0.85, 0.6), 40, PI / 2)
+	Signs.put(into, "neon_open", Vector3(-14.2, FLOOR + 1.9, 5.76), 0.62, PI)
+	Signs.put(into, "neon_ish", Vector3(-13.62, FLOOR + 1.72, 5.75), 0.42, PI, 0.12)
+	Signs.emblem(into, "foot_huge", Vector3(-7.2, 3.6, 5.85), 0.8, PI)
+	Interiors.diner(into, at)
+
 
 
 ## The courthouse. The scales over the bench weigh things that people have actually lost.
@@ -678,7 +731,7 @@ static func _court(into: Node3D) -> void:
 		BackRoom.box(into, Vector3(0.66, 0.16, 0.6), Vector3(28.0 + x, FLOOR + 3.95, 5.35), pale)
 		_model(into, "kneecap", Vector3(28.0 + x, FLOOR + 2.0, 5.06), 0.34).rotation.y = PI
 	BackRoom.box(into, Vector3(8.2, 0.7, 0.8), Vector3(28.0, FLOOR + 4.38, 5.4), pale)
-	sign_(into, "COURT OF MARROW", Vector3(28.0, FLOOR + 4.42, 4.96), Color(0.98, 0.90, 0.62), 92, PI)
+	Signs.letters(into, "COURT OF MARROW", "limelight", Vector3(28.0, FLOOR + 4.38, 4.98), 0.40, 0.05, Dressing.mat("black"), PI)
 	BackRoom.bulb(into, Vector3(28.0, 3.4, 4.2), Color(1.0, 0.86, 0.60), 1.8, 7.0)
 	for x: float in [-4.0, 0.0, 4.0]:
 		BackRoom.bulb(into, at + Vector3(x, 3.5, 0.6), Color(1.0, 0.82, 0.55), 3.4, 8.0)
@@ -715,7 +768,7 @@ static func _court(into: Node3D) -> void:
 			var a := TAU * k / 3.0
 			BackRoom.tube(into, 0.006, 0.006, 0.5, pan + Vector3(cos(a) * 0.17, 0.27, sin(a) * 0.1), gold, 5).rotation.z = cos(a) * 0.6
 		_model(into, "heart" if s < 0 else "brain", pan + Vector3(0, 0.17, -0.02), 0.34)
-	sign_(into, "NOBODY IS ABOVE THE LAW\nexcept the judge, he has a step", at + Vector3(5.0, 3.2, 5.3), Color(0.95, 0.85, 0.6), 34, PI)
+	Interiors.court(into, at)
 
 
 ## Nigel's stall and the toes that lead to it. Rebuilt every night.
@@ -734,8 +787,93 @@ static func market(into: Node3D, at: Vector3, turn: float) -> void:
 	BackRoom.bulb(stall, Vector3(0.3, 1.95, 0.9), Color(1.0, 0.5, 0.75), 1.6, 5.0)
 	for i in 6:
 		_model(stall, ["ear", "nose_hook", "kidney", "tongue", "finger", "teeth_gold"][i], Vector3(-0.9 + i * 0.36, 0.96, 0.75 + 0.08 * sin(i * 2.0)), 0.17)
-	sign_(stall, "NOTHING FOR SALE\n(please)", Vector3(0, 0.45, 1.07), Color(1.0, 0.75, 0.85), 34)
+	Signs.put(stall, "nigel", Vector3(0.1, 0.44, 1.075), 0.98, 0.0, 0.05, 0.01)
+	for s: float in [-0.3, 0.3]:
+		BackRoom.box(stall, Vector3(0.008, 0.16, 0.008), Vector3(0.1 + s, 0.80, 1.07), Dressing.mat("cloth")).rotation.z = s * 0.5
 	for i in 14:                                                             # follow the toes
 		var spot := at + out * Vector3(0.4 * sin(i * 1.3), 0, 1.9) + Vector3((i + 1) * (1.6 if at.x < 0 else -1.6), 0.03, 0.25 * sin(i * 2.1))
 		var toe := _model(into, "big_toe", spot, 0.09)
 		toe.rotation = Vector3(-PI / 2, i * 1.9, 0)
+
+
+## Posters, street names and warnings. Marrow talks to you from its walls.
+static func _papers(into: Node3D) -> void:
+	var walls: Array = [["p_wanted", 6.7, 1.6], ["p_vote", 7.35, 1.55], ["p_vote", 8.0, 1.6], ["p_eel", 9.4, 1.5], ["p_survey", 10.2, 1.62], ["p_tuesday", 18.6, 1.6], ["p_vote", 19.3, 1.55], ["p_lost", -6.35, 1.75],
+		["p_eel", -18.0, 1.6], ["p_eel", -18.65, 1.55], ["p_eel", -19.3, 1.62], ["p_survey", -22.0, 1.6], ["p_room", -24.5, 1.55], ["p_wanted", -27.0, 1.6], ["p_tuesday", -30.2, 1.6]]
+	for i in walls.size():
+		var w: Array = walls[i]
+		Signs.put(into, w[0], Vector3(w[1], w[2], 5.86), 0.58, PI, sin(i * 4.3) * 0.05, 0.0)
+	Signs.put(into, "st_kneecap", Vector3(8.5, 3.3, 5.84), 1.25, PI)
+	Signs.put(into, "st_kneecap", Vector3(-30.0, 3.3, 5.84), 1.25, PI)
+	Signs.put(into, "st_elbow", Vector3(41.35 + 2.1, 3.3, -8.0), 1.25, -PI / 2)
+	Signs.put(into, "st_gullet", Vector3(-41.5, 3.3, -30.0), 1.25, PI / 2)
+	Signs.put(into, "st_spleen", Vector3(2.5, 3.3, -58.9), 1.25)
+	for p: Array in [["no_parking", Vector3(-22.0, 0, 3.9), PI], ["cross", Vector3(3.4, 0, -3.8), 0.0], ["mind_step", Vector3(20.6, 0, 4.0), PI], ["no_parking", Vector3(9.0, 0, -49.7), PI]]:
+		BackRoom.tube(into, 0.03, 0.03, 2.3, (p[1] as Vector3) + Vector3(0, FLOOR + 1.15, 0), Dressing.mat("iron"), 8)
+		Signs.put(into, p[0], (p[1] as Vector3) + Vector3(0, FLOOR + 2.0, 0.05 if p[2] == 0.0 else -0.05), 0.5, p[2], 0.04)
+	Signs.put(into, "free", Vector3(17.45, FLOOR + 0.26, -5.05), 0.42, 0.0, -0.08, 0.008)
+	Signs.put(into, "eels", Vector3(-6.7, 2.2, 4.86), 0.9, PI)
+
+
+## Cornice, chimneys, drainpipes, a water tank: what a building wears on its head.
+static func crown(into: Node3D, at: Vector3, size: Vector3, n: int) -> void:
+	var c := Node3D.new()
+	into.add_child(c)
+	c.position = at
+	var top := size.y * 0.5
+	for k in 2:
+		BackRoom.box(c, Vector3(size.x + 0.25 + k * 0.25, 0.16, size.z + 0.25 + k * 0.25), Vector3(0, top - 0.42 + k * 0.20, 0), Dressing.mat("stone"))
+	BackRoom.box(c, Vector3(size.x, 0.45, size.z), Vector3(0, top + 0.10, 0), Dressing.mat("dark"))
+	var front := -1.0 if at.z > 0.0 or (at.z < -40.0 and at.z > -50.0) else 1.0
+	for i in 1 + n % 3:
+		var p := Vector3((i - 0.8) * size.x * 0.28, top + 0.9, -front * size.z * 0.12)
+		BackRoom.box(c, Vector3(1.0, 1.5, 0.7), p, Dressing.mat("red"))
+		for k: float in [-0.28, 0.0, 0.28]:
+			BackRoom.tube(c, 0.09, 0.12, 0.45, p + Vector3(k, 0.95, 0), Dressing.mat("copper"), 8)
+	if n % 4 == 1:                                                         # water tank on legs
+		var t := Vector3(size.x * 0.22, top + 2.3, 0)
+		BackRoom.tube(c, 1.1, 1.1, 1.9, t, Dressing.mat("pine"), 18)
+		BackRoom.tube(c, 0.05, 1.25, 0.8, t + Vector3(0, 1.35, 0), Dressing.mat("iron"), 18)
+		for x: float in [-0.7, 0.7]:
+			for z: float in [-0.7, 0.7]:
+				BackRoom.box(c, Vector3(0.12, 1.5, 0.12), t + Vector3(x, -1.6, z), Dressing.mat("iron"))
+	var pipe := Vector3(size.x * 0.5 - 0.22, 0, front * (size.z * 0.5 + 0.09))
+	BackRoom.tube(c, 0.055, 0.055, size.y - 0.8, pipe, Dressing.mat("iron"), 8)
+	for i in int(size.y / 2.5):
+		BackRoom.box(c, Vector3(0.18, 0.05, 0.12), pipe + Vector3(0, -top + 1.2 + i * 2.5, 0), Dressing.mat("iron"))
+	for i in int(size.x / 3.2):                                            # ledges, with the things people put on them
+		var x := -size.x * 0.5 + 1.8 + i * 3.2
+		if (i + n) % 3 == 0 and size.y > 7.5:
+			var y := -top + 4.6 + ((i + n) % 2) * 2.4
+			BackRoom.box(c, Vector3(1.5, 0.06, 0.5), Vector3(x, y, front * (size.z * 0.5 + 0.24)), Dressing.mat("iron"))
+			for k in 7:
+				BackRoom.box(c, Vector3(0.02, 0.5, 0.02), Vector3(x - 0.72 + k * 0.24, y + 0.26, front * (size.z * 0.5 + 0.47)), Dressing.mat("iron"))
+			BackRoom.box(c, Vector3(1.5, 0.03, 0.03), Vector3(x, y + 0.52, front * (size.z * 0.5 + 0.47)), Dressing.mat("iron"))
+			BackRoom.tube(c, 0.11, 0.08, 0.2, Vector3(x - 0.4, y + 0.13, front * (size.z * 0.5 + 0.28)), Dressing.mat("copper"), 10)
+	Dressing.gather(c)
+
+
+## Marrow goes on behind the houses you can reach.
+static func _skyline(into: Node3D) -> void:
+	for i in 22:
+		var a := TAU * i / 22.0
+		var p := Vector3(20 + cos(a) * 95.0, 0, -26 + sin(a) * 66.0)
+		if p.x > 92.0:
+			continue
+		var high := 19.0 + 11.0 * absf(sin(i * 2.7))
+		BackRoom.box(into, Vector3(11 + 4 * absf(sin(i * 1.3)), high, 11), p + Vector3(0, high * 0.5, 0), facade(Color(0.11, 0.10, 0.11), 400.0 + i, 0.30, 0.0)).rotation.y = a
+
+
+## Cables over the street, with whatever got thrown at them.
+static func _wires(into: Node3D) -> void:
+	var c := Node3D.new()
+	into.add_child(c)
+	for i in 7:
+		var x := -31.0 + i * 9.7
+		for k in 10:
+			var u := (k + 0.5) / 10.0
+			var w := BackRoom.box(c, Vector3(0.018, 0.018, 1.24), Vector3(x + u * sin(i * 2.0) * 1.5, 6.9 - sin(u * PI) * 0.8, -5.8 + u * 11.6), Dressing.mat("black"))
+			w.rotation.x = cos(u * PI) * 0.21
+	for p: Array in [["foot", -21.0, 0.6], ["leg_short_clean", 8.0, -1.0], ["teeth", -11.6, 1.4]]:
+		_model(into, p[0], Vector3(p[1], 5.75, p[2]), 0.45)
+	Dressing.gather(c)

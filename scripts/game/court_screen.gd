@@ -19,6 +19,7 @@ func show_trial(v: Dictionary) -> void:
 		c.queue_free()
 	var mine: bool = v["defendant"] == Link.me
 	_text(v["title"] + ("" if mine else "   (watching %s)" % v["name"]), 22, GameHud.PINK)
+	GameHud.heading(_box.get_child(0), 30)
 	var row := HBoxContainer.new()
 	_box.add_child(row)
 	var mood := ProgressBar.new()
@@ -44,6 +45,7 @@ func show_trial(v: Dictionary) -> void:
 				var b := GameHud.button(grid, "%s\n%s Likes %s." % [j["name"], j["about"], {"proof": "proof", "charm": "a good cry", "nerve": "nerve"}[j["likes"]]], func() -> void: act.emit({"do": "juror", "i": i}))
 				b.disabled = not mine or (v["jurors"] as Array).has(i)
 				b.custom_minimum_size.x = 570
+				GameHud.paper(b, Color(0.80, 0.82, 0.76))
 		"witness":
 			_text("%s: \"%s\"" % [v["who"], v["line"]], 26, Color.WHITE)
 			if mine:
@@ -61,6 +63,7 @@ func show_trial(v: Dictionary) -> void:
 					b.custom_minimum_size.x = 565
 					b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 					b.add_theme_font_size_override("font_size", 17)
+					GameHud.paper(b)
 					b.disabled = int(v["objections"]) <= 0
 		"closing":
 			for i in (v["closings"] as Array).size():
