@@ -1,0 +1,8 @@
+{
+	"lenny": {"name": "Lenny Collar", "outfit": "lenny", "head": "lenny", "tone": [0.72, 0.50, 0.38], "nerves": 0.2, "gait": {"sway": 0.07, "bounce": 0.9, "swing": 0.8, "stoop": 0.10, "pace": 0.92},
+		"lines": ["That ear is not mine. It hears better than the other one, so we do not discuss it.", "I had a good jacket once. This is that jacket.", "Nice evening. You can smell the river from both nostrils."]},
+	"tony": {"name": "Two-Finger Tony", "outfit": "tony", "head": "tony", "tone": [0.70, 0.48, 0.34], "nerves": 0.05, "gait": {"sway": 0.02, "bounce": 0.7, "swing": 0.7, "stoop": -0.03, "pace": 1.12},
+		"lines": ["Sit down. Cut the deck. Not with that, that's a knife.", "Ten fingers is eight people getting in the way.", "That's not a tell. That's a tap."]},
+	"barry": {"name": "Raw Barry", "outfit": "barry", "head": "barry", "tone": [0.6, 0.1, 0.1], "nerves": 0.35, "gait": {"sway": 0.05, "bounce": 1.1, "swing": 0.45, "stoop": 0.05, "pace": 0.95, "shiver": 1.0},
+		"lines": ["Lovely to see you! I won't hug. Last time we needed a spatula.", "Is there a draught in here, or is it the concept of air?", "Do I look nervous? Be honest. You can see the nerves."]}
+}

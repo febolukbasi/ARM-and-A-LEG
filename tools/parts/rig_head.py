@@ -350,7 +350,7 @@ def rig(who, src, outdir):
         else:
             t = c.data.attributes.new("tag", "INT", "POINT").data
             t.foreach_set("value", [{"glasses": 5, "earrings": 5, "patch": 5, "lashes": 4, "nose_ring": 5}.get(k, 0)] * len(c.data.vertices))
-        hs = [o] + ([high["brows"]] if k == "skin" else []) + ([high["hair"]] if k == "skin" and P.o["hair"] == "buzz" else [])
+        hs = [o] + ([high["brows"]] if k == "skin" and "brows" in high else []) + ([high["hair"]] if k == "skin" and P.o["hair"] == "buzz" else [])
         low.append((c, hs, None, .006 if k == "hair" else .0045))
     for i in (0, 1):
         if not (P.o["patch"] and i):

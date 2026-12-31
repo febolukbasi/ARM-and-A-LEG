@@ -1,0 +1,547 @@
+{
+	"plain_head": {
+		"slot": "head",
+		"name": "Head",
+		"value": 60,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_arm": {
+		"slot": "arm",
+		"name": "Arm",
+		"value": 26,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_hand": {
+		"slot": "hand",
+		"name": "Hand",
+		"value": 18,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_leg": {
+		"slot": "leg",
+		"name": "Leg",
+		"value": 24,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_foot": {
+		"slot": "foot",
+		"name": "Foot",
+		"value": 12,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_eye": {
+		"slot": "eye",
+		"name": "Eye",
+		"value": 16,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_ear": {
+		"slot": "ear",
+		"name": "Ear",
+		"value": 9,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_nose": {
+		"slot": "nose",
+		"name": "Nose",
+		"value": 9,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_tongue": {
+		"slot": "tongue",
+		"name": "Tongue",
+		"value": 12,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_teeth": {
+		"slot": "teeth",
+		"name": "Set of teeth",
+		"value": 8,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_skin": {
+		"slot": "skin",
+		"name": "Skin",
+		"value": 22,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_stomach": {
+		"slot": "stomach",
+		"name": "Stomach",
+		"value": 14,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_kidney": {
+		"slot": "kidney",
+		"name": "Kidney",
+		"value": 15,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_liver": {
+		"slot": "liver",
+		"name": "Liver",
+		"value": 15,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_lungs": {
+		"slot": "lungs",
+		"name": "Pair of lungs",
+		"value": 18,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_heart": {
+		"slot": "heart",
+		"name": "Heart",
+		"value": 50,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_spine": {
+		"slot": "spine",
+		"name": "Spine",
+		"value": 30,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_kneecaps": {
+		"slot": "kneecaps",
+		"name": "Pair of kneecaps",
+		"value": 8,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_brain": {
+		"slot": "brain",
+		"name": "Brain",
+		"value": 40,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"plain_buttocks": {
+		"slot": "buttocks",
+		"name": "Pair of buttocks",
+		"value": 10,
+		"stats": {},
+		"power": "Works.",
+		"flaw": "None. That makes people suspicious.",
+		"memory": "Mostly remembers being yours."
+	},
+	"gambler_eye": {
+		"slot": "eye",
+		"name": "Dead gambler's eye",
+		"value": 34,
+		"stats": {
+			"luck": 0.02
+		},
+		"power": "Sees the marks on marked cards.",
+		"flaw": "Weeps at every fold.",
+		"memory": "Lost a house, a boat and the other eye."
+	},
+	"lighthouse_eye": {
+		"slot": "eye",
+		"name": "Lighthouse keeper's eye",
+		"value": 28,
+		"stats": {
+			"focus": 1
+		},
+		"power": "Lights up dark rooms.",
+		"flaw": "Everyone sees you coming. So do ships.",
+		"memory": "Forty years of fog.",
+		"visual": "eye_amber"
+	},
+	"glass_eye": {
+		"slot": "eye",
+		"name": "Glass eye",
+		"value": 7,
+		"stats": {
+			"nerve": 2
+		},
+		"power": "Never blinks. Unbeatable at staring.",
+		"flaw": "Sees nothing whatsoever.",
+		"memory": "Has never seen a thing and is at peace with it.",
+		"visual": "eye_glass"
+	},
+	"accountant_eye": {
+		"slot": "eye",
+		"name": "Accountant's eye",
+		"value": 22,
+		"stats": {
+			"focus": 2
+		},
+		"power": "Shows the exact odds of your hand.",
+		"flaw": "Judges what you spend.",
+		"memory": "Remembers every receipt."
+	},
+	"judge_tongue": {
+		"slot": "tongue",
+		"name": "Judge's tongue",
+		"value": 38,
+		"stats": {
+			"charm": 2
+		},
+		"power": "People obey its orders.",
+		"flaw": "It cannot tell a lie, so you cannot bluff out loud.",
+		"memory": "Sentenced a man to be somebody else."
+	},
+	"auctioneer_jaw": {
+		"slot": "teeth",
+		"name": "Auctioneer's jaw",
+		"value": 24,
+		"stats": {
+			"charm": 1
+		},
+		"power": "Speaks so fast that opponents misread the bet.",
+		"flaw": "A nod from anyone nearby counts as a sale.",
+		"memory": "Sold its own ears for a good price."
+	},
+	"gold_teeth": {
+		"slot": "teeth",
+		"name": "Gold teeth",
+		"value": 30,
+		"stats": {
+			"charm": 1
+		},
+		"power": "Worth a fortune. Smile to raise.",
+		"flaw": "Pickpockets work harder on you.",
+		"memory": "Previously three different smiles.",
+		"visual": "teeth_gold"
+	},
+	"pickpocket_hand": {
+		"slot": "hand",
+		"name": "Pickpocket's hand",
+		"value": 32,
+		"stats": {
+			"grip": 1
+		},
+		"power": "Steals small things on its own.",
+		"flaw": "Steals from you too, out of habit.",
+		"memory": "Has never paid for a sandwich."
+	},
+	"dealer_hand": {
+		"slot": "hand",
+		"name": "Dealer's hand",
+		"value": 34,
+		"stats": {
+			"steady": 2
+		},
+		"power": "Peek at the next card once per game.",
+		"flaw": "Taps when nervous.",
+		"memory": "Dealt for eleven years without a break.",
+		"outfit": "tony"
+	},
+	"surgeon_hand": {
+		"slot": "hand",
+		"name": "Surgeon's hand",
+		"value": 36,
+		"stats": {
+			"steady": 3,
+			"stitch": 2
+		},
+		"power": "Sews very neatly.",
+		"flaw": "Disagrees with the rest of you.",
+		"memory": "Forty thousand stitches. Two regrets."
+	},
+	"wanted_hand": {
+		"slot": "hand",
+		"name": "Hand wanted for murder",
+		"value": 14,
+		"stats": {
+			"grip": 2
+		},
+		"power": "Extremely strong grip.",
+		"flaw": "The police know its face, so to speak.",
+		"memory": "Says it was someone else's hand at the time."
+	},
+	"pianist_hand": {
+		"slot": "hand",
+		"name": "Pianist's hand",
+		"value": 26,
+		"stats": {
+			"steady": 2
+		},
+		"power": "Shuffles beautifully. Opponents watch it, not you.",
+		"flaw": "Bows after every hand.",
+		"memory": "Third row, second Tuesday, one rose."
+	},
+	"boxer_arm": {
+		"slot": "arm",
+		"name": "Boxer's arm",
+		"value": 36,
+		"stats": {
+			"grip": 3
+		},
+		"power": "Hits hard. Doors open politely.",
+		"flaw": "Flinches at bells.",
+		"memory": "Won every fight but the one with the doorframe."
+	},
+	"grandma_arm": {
+		"slot": "arm",
+		"name": "Grandma's arm",
+		"value": 22,
+		"stats": {
+			"charm": 1
+		},
+		"power": "Has several elbows. Reaches round corners.",
+		"flaw": "Pinches cheeks without asking.",
+		"memory": "Knitted a car once."
+	},
+	"tattoo_arm": {
+		"slot": "arm",
+		"name": "Sailor's arm",
+		"value": 25,
+		"stats": {
+			"nerve": 1
+		},
+		"power": "Sailors trust it.",
+		"flaw": "Tattoo of a name you now have to explain.",
+		"memory": "It says Gerald. Nobody knows Gerald."
+	},
+	"dancer_leg": {
+		"slot": "leg",
+		"name": "Dancer's leg",
+		"value": 33,
+		"stats": {
+			"charm": 2
+		},
+		"power": "Very fast and very elegant.",
+		"flaw": "Refuses to walk normally.",
+		"memory": "Opening night. The floor was wet."
+	},
+	"burglar_foot": {
+		"slot": "foot",
+		"name": "Burglar's foot",
+		"value": 27,
+		"stats": {
+			"steady": 1
+		},
+		"power": "Makes no sound.",
+		"flaw": "Climbs out of windows by itself.",
+		"memory": "Knows where everything is in your flat."
+	},
+	"huge_foot": {
+		"slot": "foot",
+		"name": "Bouncer's foot",
+		"value": 18,
+		"stats": {
+			"grip": 1
+		},
+		"power": "Kicks locked doors open.",
+		"flaw": "Fits nothing. Turns people away.",
+		"memory": "You are not on the list.",
+		"visual": "foot_huge"
+	},
+	"priest_ear": {
+		"slot": "ear",
+		"name": "Priest's ear",
+		"value": 29,
+		"stats": {
+			"focus": 1
+		},
+		"power": "Hears confessions through walls.",
+		"flaw": "Hears all of them.",
+		"memory": "Has heard about the goat. All about the goat."
+	},
+	"boxer_ear": {
+		"slot": "ear",
+		"name": "Cauliflower ear",
+		"value": 8,
+		"stats": {
+			"nerve": 2
+		},
+		"power": "Feels no pain at all.",
+		"flaw": "Hears mostly bells.",
+		"memory": "Round nine. Or six.",
+		"visual": "ear_boxer"
+	},
+	"butcher_nose": {
+		"slot": "nose",
+		"name": "Butcher's nose",
+		"value": 24,
+		"stats": {
+			"focus": 1
+		},
+		"power": "Smells who a part really belongs to.",
+		"flaw": "Announces it out loud.",
+		"memory": "Knows Tuesday's delivery was not beef."
+	},
+	"drinker_nose": {
+		"slot": "nose",
+		"name": "Regular's nose",
+		"value": 10,
+		"stats": {
+			"luck": 0.01
+		},
+		"power": "Finds the nearest open bar.",
+		"flaw": "Glows when you are bluffing.",
+		"memory": "Remembers the evening, not which one.",
+		"visual": "nose_drinker"
+	},
+	"critic_stomach": {
+		"slot": "stomach",
+		"name": "Critic's stomach",
+		"value": 26,
+		"stats": {
+			"charm": 1
+		},
+		"power": "Food boosts last twice as long.",
+		"flaw": "Complains loudly in good company.",
+		"memory": "Two stars. The bread was honest."
+	},
+	"divorced_kneecaps": {
+		"slot": "kneecaps",
+		"name": "Divorced kneecaps",
+		"value": 19,
+		"stats": {
+			"nerve": 1
+		},
+		"power": "A huge jump when they agree.",
+		"flaw": "They rarely agree.",
+		"memory": "She kept the shins."
+	},
+	"smoker_lungs": {
+		"slot": "lungs",
+		"name": "Smoker's lungs",
+		"value": 7,
+		"stats": {
+			"nerve": 2
+		},
+		"power": "Blow smoke to hide a tell.",
+		"flaw": "You cough when you hold good cards.",
+		"memory": "Gave up on a Thursday. Started on a Thursday.",
+		"visual": "lungs_smoker"
+	},
+	"baritone_lung": {
+		"slot": "lungs",
+		"name": "Baritone's lungs",
+		"value": 35,
+		"stats": {
+			"charm": 3
+		},
+		"power": "Your voice stops traffic.",
+		"flaw": "Sings when you are asleep.",
+		"memory": "A standing ovation. Some of them had legs."
+	},
+	"loaner_heart": {
+		"slot": "heart",
+		"name": "Loaner heart",
+		"value": 0,
+		"stats": {
+			"nerve": -1
+		},
+		"power": "Keeps you alive. Ticks.",
+		"flaw": "Property of the House. Due back in 30 days.",
+		"memory": "Has been in nine people. Will not say where they are."
+	},
+	"liver_hero": {
+		"slot": "liver",
+		"name": "Heroic liver",
+		"value": 28,
+		"stats": {
+			"steady": 1
+		},
+		"power": "Drinks never affect you.",
+		"flaw": "Leaves for the pub without you.",
+		"memory": "Outlived four owners.",
+		"visual": "liver_fatty"
+	},
+	"tiny_brain": {
+		"slot": "brain",
+		"name": "Very small brain",
+		"value": 11,
+		"stats": {
+			"nerve": 3
+		},
+		"power": "Too simple to be scared or read.",
+		"flaw": "Forgets the rules sometimes.",
+		"memory": "Ball.",
+		"visual": "brain_tiny"
+	},
+	"understudy_face": {
+		"slot": "nose",
+		"name": "Understudy's nose",
+		"value": 16,
+		"stats": {
+			"charm": 1
+		},
+		"power": "Looks like the last person you spoke to.",
+		"flaw": "So do its debts.",
+		"memory": "Was nearly famous in the matinee."
+	},
+	"crooked_spine": {
+		"slot": "spine",
+		"name": "Porter's spine",
+		"value": 21,
+		"stats": {
+			"grip": 2
+		},
+		"power": "Carries anything.",
+		"flaw": "You stand like a question.",
+		"memory": "Nine floors. One piano.",
+		"visual": "spine_crooked"
+	},
+	"leopard_buttocks": {
+		"slot": "buttocks",
+		"name": "Confident buttocks",
+		"value": 20,
+		"stats": {
+			"charm": 2
+		},
+		"power": "Nobody dares to look away first.",
+		"flaw": "Leaves the room slightly before you.",
+		"memory": "Has its own following.",
+		"visual": "buttocks_leopard"
+	}
+}

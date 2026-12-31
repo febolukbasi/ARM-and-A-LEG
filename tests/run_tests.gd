@@ -2,7 +2,7 @@ extends SceneTree
 ## Runs every check without a screen. Prints failures only, then a summary.
 ## godot --headless --path . -s tests/run_tests.gd
 
-const PEOPLE := 12
+const PEOPLE := 15
 var _checks := 0
 var _failures := 0
 
@@ -22,6 +22,7 @@ func _run() -> void:
 	_test_light_parts()
 	await _test_heads()
 	await _test_viewer()
+	await _test_bodies()
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -121,8 +122,62 @@ func _test_viewer() -> void:
 	root.add_child(viewer)
 	for i in 5:
 		await process_frame
-	check(viewer.rigs.size() == PEOPLE, "viewer shows everyone")
-	for i in PEOPLE:
+	check(viewer.rigs.size() == 12, "viewer shows everyone")
+	for i in 12:
 		viewer.speak(i)
 		check(viewer.rigs[i].is_talking(), "viewer: %d talks" % i)
 	viewer.free()
+
+
+## Every combination of missing parts must still be able to stand, move, talk and stay above the floor.
+func _test_bodies() -> void:
+	var people: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
+	for who: String in people:
+		var person: Dictionary = people[who]
+		var rig := CharacterRig.create(person)
+		root.add_child(rig)
+		rig.set_process(false)
+		for piece: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
+			check(piece.get_aabb().get_volume() > 0.0, "%s has a real %s" % [who, piece.name])
+		for side: String in ["l", "r"]:
+			var hand := rig.joint(StringName("wrist_" + side)).find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+			var meat := _surface_area(hand)
+			check(meat > 0.03, "%s has a whole hand_%s, not just nails (%.3f m2)" % [who, side, meat])
+		for mask in (512 if who == "tony" else 32):
+			for i in CharacterRig.SOCKETS.size():
+				if mask & (1 << i):
+					rig.detach(CharacterRig.SOCKETS[i])
+			rig.speed = 1.0 if mask % 2 == 0 else 0.0
+			rig.say("Oh.")
+			for step in 4:
+				rig.animate(0.05)
+			var y := rig.hips.position.y
+			check(is_finite(y) and y > 0.1 and y < 1.3, "%s, missing %d: hips at %.2f" % [who, mask, y])
+			check(rig.torso.rotation.is_finite(), "%s, missing %d: valid pose" % [who, mask])
+			for i in CharacterRig.SOCKETS.size():
+				if mask & (1 << i):
+					check(not rig.has_part(CharacterRig.SOCKETS[i]), "%s lost %s" % [who, CharacterRig.SOCKETS[i]])
+			for socket in CharacterRig.SOCKETS:
+				if not rig.has_part(socket):
+					rig.attach(socket, person["head"] if socket == &"head" else person["outfit"])
+		var floor_ := Node3D.new()
+		root.add_child(floor_)
+		var loose := rig.detach(&"arm_l", floor_, Vector3.UP)
+		check(loose != null and loose.get_child_count() >= 4, "%s: an arm falls off with its hand" % who)
+		check(not rig.has_part(&"hand_l"), "%s: the hand went with the arm" % who)
+		rig.attach(&"arm_l", "barry")
+		rig.attach(&"hand_l", "lenny", "foot")
+		check(rig.has_part(&"hand_l"), "%s: a foot works as a hand" % who)
+		floor_.free()
+		rig.free()
+		await process_frame
+
+
+func _surface_area(m: MeshInstance3D) -> float:
+	var arrays := m.mesh.surface_get_arrays(0)
+	var v := arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
+	var t := arrays[Mesh.ARRAY_INDEX] as PackedInt32Array
+	var sum := 0.0
+	for i in range(0, t.size(), 3):
+		sum += (v[t[i + 1]] - v[t[i]]).cross(v[t[i + 2]] - v[t[i]]).length() * 0.5
+	return sum

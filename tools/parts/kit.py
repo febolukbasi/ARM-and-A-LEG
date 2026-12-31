@@ -79,6 +79,8 @@ def warm(c):
 def mesh(fn, lo, hi, step, faces, smallest=40):
     faces = max(int(faces * OPT["quality"]), 300)
     vol = sample(fn, lo, hi, step, 5)
+    for side in (vol[0], vol[-1], vol[:, 0], vol[:, -1], vol[:, :, 0], vol[:, :, -1]):
+        np.maximum(side, step * .5, out=side)              # shapes that touch the box get a flat end, not a hole
     v, t, _, _ = marching_cubes(vol, 0, spacing=(step,) * 3)
     m = trimesh.Trimesh(v + A(*lo), t[:, ::-1])
     m = trimesh.util.concatenate([c for c in m.split(only_watertight=False) if len(c.faces) > smallest])

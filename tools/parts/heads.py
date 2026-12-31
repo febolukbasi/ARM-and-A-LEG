@@ -12,7 +12,7 @@ BASE = dict(
     ears=(1.0, 1.0), neck=.046, tone=(.72, .49, .37), tone2=None, blush=.5, freckles=0.0, shadow=0.0, lipstick=None, eyeshadow=None, mole=None, scar=False,
     iris=((.24, .15, .07), (.24, .15, .07)), blind=None, patch=False,
     hair="bald", hair_col=(.09, .06, .045), streak=None, brows=(1.0, 1.0, .0), brow_col=None, beard=None, lashes=0.0,
-    glasses=False, earrings=False, nose_ring=False, seed=1)
+    glasses=False, earrings=False, nose_ring=False, raw=False, seed=1)
 
 PEOPLE = dict(
     granny=dict(width=(.86, .92, .98, .96, .98), tall=.95, jowl=.9, wrinkle=1.0, forehead=1.5, bags=1.6, lids=((.0036, .0046), (.0026, .0046)), slant=-.10, nose=(1.0, 1.12, 1.08), lips=.62, curve=-.003,
@@ -43,6 +43,17 @@ PEOPLE = dict(
                 iris=((.20, .50, .48), (.20, .50, .48)), patch=True, hair="mullet", hair_col=(.72, .53, .25), brows=(1.2, 1.1, .0), beard=("moustache", .024), neck=.053, earrings=True, seed=12),
     dreamer=dict(width=(1.02, 1.10, 1.10, 1.0, .98), tall=.96, jaw=.0150, jowl=.1, double_chin=.5, hollow=.0, cheek=.4, brow=.05, eye_r=.0140, lids=((.0062, .0056), (.0044, .0056)), slant=.03, bags=.6, nose=(.90, .82, .84), lips=1.20, curve=.004, forehead=0, ears=(.88, .88),
                  tone=(.88, .67, .57), freckles=.7, blush=1.1, lipstick=(.72, .22, .22), iris=((.40, .24, .62), (.40, .24, .62)), hair="long", hair_col=(.34, .085, .035), brows=(.6, .8, .005), lashes=1.0, neck=.043, seed=13))
+
+# the first three full characters
+PEOPLE.update(
+    lenny=dict(width=(1.08, 1.06, 1.02, 1.02, .96), tall=1.05, lean=-.005, jaw=.0185, chin=(.024, .017, .017), jowl=.45, hollow=.9, cheek=1.25, brow=1.35, bags=1.7, forehead=1.3, wrinkle=.35, lids=((.0040, .0050), (.0052, .0052)), slant=-.05,
+               nose=(1.05, 1.16, 1.10), bend=.0085, mouth=1.02, lips=.72, curve=-.004, ears=(1.0, 1.34), tone=(.72, .50, .38), blush=.7, shadow=.45, iris=((.24, .15, .07), (.38, .46, .40)),
+               hair="mullet", hair_col=(.115, .075, .055), brows=(1.35, 1.1, .002), neck=.048, seed=21),
+    tony=dict(width=(.86, .92, .98, .96, .94), tall=1.07, jaw=.0140, chin=(.017, .014, .015), chin_out=.005, hollow=1.35, cheek=1.35, brow=.8, bags=1.1, forehead=.7, lids=((.0034, .0046), (.0030, .0046)), slant=.05,
+              nose=(.86, 1.24, 1.12), bend=-.003, mouth=.96, lips=.8, curve=.003, ears=(1.06, 1.06), tone=(.70, .48, .34), blush=.4, shadow=.3, iris=((.16, .10, .05), (.16, .10, .05)),
+              hair="slick", hair_col=(.028, .024, .024), brows=(.9, 1.0, .007), beard=("moustache", .010), neck=.040, seed=22),
+    barry=dict(width=(.98, 1.02, 1.02, .98, .97), tall=.98, jaw=.0165, cheek=1.35, hollow=1.2, brow=.7, bags=.6, forehead=0, lids=((.0066, .0058), (.0066, .0058)), slant=-.06, nose=(.92, .70, .84), mouth=1.06, lips=.42, curve=.007, grin=.55, ears=(.62, .60),
+               tone=(.62, .10, .09), blush=0, iris=((.30, .52, .66), (.30, .52, .66)), raw=True, brows=None, neck=.044, seed=23))
 
 
 def near(fn, p, c, r):
@@ -208,8 +219,20 @@ class Person:
         if o["freckles"]:
             m = (p[:, 1] < -.03) * np.clip((.055 - p[:, 2]) / .02, 0, 1) * np.clip((p[:, 2] + .045) / .02, 0, 1)
             c = mix(c, tone * [.66, .46, .34], np.clip((N(v, 260, 6) - .22) * 7, 0, 1) * m * o["freckles"] * .75)
+        if o["raw"]:                                     # muscle fibres: rings round eyes and mouth, strands elsewhere
+            rings = [np.linalg.norm((v - e)[:, [0, 2]], axis=1) for e in self.eye] + [np.hypot(p[:, 0], (p[:, 2] + .046) * 1.5)]
+            reach = (.030, .030, .042)
+            w = np.stack([np.clip(1.4 - q_ / k, 0, 1) * (p[:, 1] < -.03) for q_, k in zip(rings, reach)])
+            f = np.sin(np.stack(rings) * 2 * np.pi / .0032 + N(v, 40, 3) * 2)
+            up = np.sin((np.arctan2(p[:, 0], -(p[:, 1] - .02)) * .085 + .012 * N(v, 14, 2)) * 2 * np.pi / .0036 + N(v, 40, 5) * 1.5)
+            t = np.clip(w.sum(0), 0, 1)
+            fib = (f * w).sum(0) / np.maximum(w.sum(0), 1e-6) * t + up * (1 - t)
+            c = mix(flat([.60, .085, .075])(v), [.30, .02, .025], np.clip(-fib, 0, 1) * .75)
+            c = mix(c, [.86, .42, .36], np.clip(fib - .45, 0, 1) * .8)
+            c = mix(c, [.90, .80, .62], np.clip((N(v, 26, 9) - .16) * 5, 0, 1) * .55)
+            c = mix(c, [.88, .78, .70], np.clip((p[:, 2] - .088) / .02, 0, 1) * .75)
         lipd = self.lip(p, -.0004)
-        c = mix(c, o["lipstick"] or tone * [.84, .46, .46], (.0014 - lipd) / .0010 * (1 if o["lipstick"] else .75))
+        c = c if o["raw"] else mix(c, o["lipstick"] or tone * [.84, .46, .46], (.0014 - lipd) / .0010 * (1 if o["lipstick"] else .75))
         if o["scar"]:
             sc = path(p, [(.020, -.095, .062), (.030, -.092, .030), (.037, -.085, -.008), (.034, -.090, -.034)], .0016, 5)
             c = mix(c, [.62, .36, .32], (.0020 - sc) / .002)
@@ -391,7 +414,7 @@ class Person:
         W = max(o["width"])
         cut = Cut((0, .024, -.130 * max(o["tall"], 1)), (0, .12, -1), o["neck"] * 1.08, [(0, .008, .0150, .030)], 9, o["seed"], 1.0, local=True, reach=1.42)
         lo, hi = (-.098 * W - .012, -.132, -.170), (.098 * W + .012, .120, .144 * o["tall"])
-        L = flesh_part(body, [cut], o["tone"], lo, hi, .0018, 70000, self.extra, .44)
+        L = flesh_part(body, [cut], o["tone"], lo, hi, .0018, 70000, self.extra, .22 if o["raw"] else .44)
         R = o["eye_r"]
         for i, c in enumerate(self.eye):
             if o["patch"] and i == 1:
@@ -401,7 +424,8 @@ class Person:
                 f = lambda v, c=c: mix(eye_paint(R, (.62, .66, .68), c)(v), [.66, .70, .72], .50 * np.exp(-(np.hypot(v[:, 0] - c[0], v[:, 2] - c[2]) / (R * .60)) ** 4) * (v[:, 1] < c[1]))
             L[f"eye_{i}"] = (mesh(lambda p: np.linalg.norm(p - c, axis=-1) - R, c - R * 1.1, c + R * 1.1, .0005, 7000), f, .05)
         dark = A(*(o["brow_col"] or A(*o["hair_col"]) * (.8 if max(o["hair_col"]) > .5 else 1)))
-        L["brows"] = (self.brow(body), flat(dark), .6)
+        if o["brows"]:
+            L["brows"] = (self.brow(body), flat(dark), .6)
         if o["hair"] != "bald":
             m, c = self.hair(body)
             L["hair"] = (m, lambda v, k=c: k, .42)
