@@ -140,6 +140,7 @@ func load_game() -> bool:
 	cups = data.get("cups", {})
 	bladder = data.get("bladder", {})
 	flags = data.get("flags", {})
+	flags.erase("fever_night")
 	flags.erase("chase")                                                       # nobody is still running after you
 	heat = float(data.get("heat", 0.0))
 	if not ledger.problems().is_empty():

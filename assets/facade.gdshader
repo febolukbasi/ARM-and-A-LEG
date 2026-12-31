@@ -4,6 +4,7 @@ uniform vec3 brick : source_color = vec3(0.30, 0.15, 0.11);
 uniform float seed = 1.0;
 uniform float shop_height = 3.7;
 uniform float lit = 0.35;
+global uniform float fever;
 varying vec3 at;
 varying vec3 face;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + seed * 17.3) * 43758.5453); }
@@ -34,6 +35,15 @@ void fragment() {
 			float on = step(1.0 - lit, hash(id));
 			float curtain = smoothstep(0.30 + 0.12 * hash(id + 5.0), 0.28, q.x) + smoothstep(0.70 - 0.12 * hash(id + 6.0), 0.72, q.x);
 			vec3 warm = mix(vec3(1.0, 0.62, 0.27), vec3(0.62, 0.80, 0.55), step(0.8, hash(id + 7.0)));
+			// feverish windows look back
+			vec2 e = (q - vec2(0.5, 0.52)) * vec2(2.3, 2.9);
+			vec2 gaze = clamp((CAMERA_POSITION_WORLD.xy - at.xy) * 0.03, vec2(-0.22), vec2(0.22));
+			if (face.x > 0.5) { gaze.x = clamp((CAMERA_POSITION_WORLD.z - at.z) * 0.03, -0.22, 0.22); }
+			float shut = step(0.97, sin(TIME * 0.7 + hash(id) * 40.0));
+			float iris = 1.0 - smoothstep(0.20, 0.23, length(e - gaze));
+			float pupil = 1.0 - smoothstep(0.09, 0.11, length(e - gaze));
+			float watching = smoothstep(0.45, 0.75, fever) * step(hash(id + 21.0), 0.25 + fever * 0.6);
+			warm = mix(warm, mix(warm, vec3(0.55, 0.10, 0.05), iris) * (1.0 - pupil) * (1.0 - 0.9 * shut), watching);
 			c = vec3(0.015, 0.018, 0.025);
 			glow = warm * on * mix(0.95, 0.28, clamp(curtain, 0.0, 1.0)) * mix(0.55, 1.1, noise(p * 3.0 + 40.0));
 			rough = 0.08;

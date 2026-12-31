@@ -38,6 +38,12 @@ var _mirror: SubViewport
 var _mirror_eye: Camera3D
 var _rooms: Array[Node3D] = []
 var _tag: TextureRect
+var night: NightHost
+var _fever: FeverView
+var _gun: ToothGun
+var _gun_on_wall: Node3D
+var _mouth: Node3D
+var _snap := 0.0
 var _badge: Label
 var _stall_day := -1
 var _journal: PanelContainer
@@ -104,6 +110,11 @@ func _ready() -> void:
 		host.story = story
 		story.poker.set("story", story)
 		add_child(story)
+		night = NightHost.new()
+		night.town = host
+		night.story = story
+		story.night = night
+		add_child(night)
 	Link.to_host("look")
 	World.changed.connect(_show_story)
 	_beacon.position = Vector3(0, 3.2, 3.6)
@@ -112,6 +123,7 @@ func _ready() -> void:
 	add_child(_beacon)
 	table.connect("stood_up", _stood_up)
 	_make_uses()
+	_make_night_things()
 	_make_rain()
 	_make_band()
 	if AudioServer.get_bus_effect_count(0) == 0:
@@ -175,6 +187,37 @@ func _make_uses() -> void:
 		subtitle(["Ear in a jar: \"Say that again?\"", "Tongue in a jar: \"I shouldn't gossip. Pull up a chair.\"", "The empty jar is the only one with nothing to say."].pick_random()))
 
 
+## The gun over the radiator, the one in your hand, and the mouth in the corner of the casino.
+func _make_night_things() -> void:
+	_gun_on_wall = Node3D.new()
+	add_child(_gun_on_wall)
+	_gun_on_wall.position = NightHost.GUN
+	_gun_on_wall.rotation = Vector3(0.06, 0, 0)
+	ToothGun.model(_gun_on_wall)
+	for z: float in [-0.45, 0.15]:
+		BackRoom.box(self, Vector3(0.09, 0.03, 0.03), NightHost.GUN + Vector3(0.03, -0.055, z), Dressing.mat("bone"))
+	Usable.make(_gun_on_wall, Vector3(-0.05, 0, -0.2), Vector3(0.4, 0.5, 1.3), "Take Grandfather's shotgun", func() -> void: Link.to_host("gun"))
+	_gun = ToothGun.new()
+	_gun.town = self
+	_gun.visible = false
+	walker.camera.add_child(_gun)
+	var at := NightHost.MOUTH
+	TownBuilder.solid(self, Vector3(0.8, 0.9, 0.7), at + Vector3(0, 0.45, 0), Dressing.mat("dark"))
+	BackRoom.box(self, Vector3(0.9, 0.05, 0.8), at + Vector3(0, 0.92, 0), Dressing.mat("gold"))
+	_mouth = Node3D.new()
+	add_child(_mouth)
+	_mouth.position = at + Vector3(0, 0.95, 0)
+	_mouth.rotation.y = PI * 0.72
+	TownBuilder._model(_mouth, "teeth", Vector3(0, 0.30, 0), 0.72)
+	BackRoom.bulb(self, at + Vector3(0.3, 2.2, -0.5), Color(0.75, 0.95, 1.0), 2.2, 3.5)
+	Usable.make(self, at + Vector3(0, 1.1, 0), Vector3(1.0, 1.1, 0.9), "Put something in the Russian Dentist", func() -> void:
+		if _papers == null:
+			var d := DentistScreen.new()
+			_open_papers(d)
+			d.closed.connect(_close_papers)
+			_place_papers())
+
+
 func _sit() -> void:
 	walker.frozen = true
 	walker.velocity = Vector3.ZERO
@@ -213,6 +256,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		Link.to_host("hide", {"on": false})
 	elif _seat != "" and event.is_action_pressed("use"):
 		Link.to_host("car", {"do": "out"})
+	elif event.is_action_pressed("fire") and _armed():
+		shoot()
+	elif event.is_action_pressed("load") and _armed():
+		Link.to_host("load")
 	elif event.is_action_pressed("journal") and _intro < 0:
 		_journal.visible = not _journal.visible
 	elif _intro >= 0 and (event.is_action_pressed("use") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.is_pressed())):
@@ -221,6 +268,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle_pause()
 	elif event.is_action_pressed("ui_cancel") and _papers is CourtScreen and story == null:
 		_close_papers()
+
+
+func _armed() -> bool:
+	return _gun.visible and not walker.frozen and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE or (_gun.visible and not walker.frozen and DisplayServer.get_name() == "headless")
+
+
+func shoot() -> void:
+	Link.to_host("shoot", {"what": _gun.target()})
+
+
+## Everyone who could be shot at, by the names the host uses.
+func everybody() -> Array:
+	var out: Array = _others.keys() + actors.names()
+	for i in people.count():
+		out.append("ped%d" % i)
+	return out
+
+
+func place_of(who: String) -> Vector3:
+	if _others.has(who):
+		return (_others[who]["rig"] as Node3D).global_position
+	return people.place(who.trim_prefix("ped").to_int()) if who.begins_with("ped") else actors.place(who)
 
 
 func next_intro() -> void:
@@ -344,7 +413,18 @@ func _show_players(on: bool) -> void:
 			(rigs[who] as Node3D).visible = on
 
 
+func _badge_shells() -> void:
+	var n := World.flag("shells_" + Link.me)
+	if n != _gun.shells:
+		_gun.shells = n
+
+
 func _show_story() -> void:
+	if _gun != null:
+		_gun.visible = World.flag("gun_" + Link.me) == 1
+		_gun_on_wall.visible = not _gun.visible
+		if _gun.visible:
+			_badge_shells()
 	var book := "JOURNAL\n\n"
 	var short := ""
 	for id: String in _quests:
@@ -470,6 +550,12 @@ func _on_host(kind: String, data: Dictionary) -> void:
 			(_papers as MarketScreen).closed.connect(_close_papers)
 		(_papers as MarketScreen).show_goods(data)
 		_place_papers()
+	elif kind == "fever":
+		_fever.hear(data)
+	elif kind == "dentist":
+		if _papers is DentistScreen:
+			(_papers as DentistScreen).show_game(data)
+			_place_papers()
 	elif kind == "talk":
 		_show_talk(data)
 	elif kind == "story":
@@ -519,7 +605,34 @@ func _event(e: Dictionary) -> void:
 		"bump":
 			Sounds.play("thud", 0.8)
 			Sounds.squelch()
-			people.bump(int(e["number"]))
+			people.bump(int(e["number"]), e.get("shot", false))
+		"fever_on":
+			Sounds.play("whistle", 0.45)
+			Sounds.play("win", 0.6)
+			note("FEVER NIGHT\n%s got too excited, and it spread.\nThe Dentist pays half as much again. Win a hand of poker and something rare is under your chair." % World.person_name(e["who"]))
+		"fever_off":
+			note("The fever breaks. Marrow straightens its tie. Nobody looks anybody in the eye.")
+		"click":
+			Sounds.play("card", 0.6)
+			subtitle("Click. It's gummy in there. [R] load teeth")
+		"loaded":
+			Sounds.play("stitch", 0.7)
+			if e["own"]:
+				Sounds.squelch()
+			if e["who"] == Link.me:
+				subtitle("You load your own teeth. \"Thith ith fine,\" you say." if e["own"] else "A full set. Four shots. They chatter with excitement.")
+		"shot":
+			var away := (e["at"] as Vector3).distance_to(walker.global_position)
+			Sounds.play("crash", 1.7, -4.0 - away * 0.4)
+			Sounds.play("card", 0.5, -2.0 - away * 0.4)
+			if e["who"] == Link.me:
+				_gun.fire()
+		"bitten":
+			Sounds.play("crash", 1.4)
+			Sounds.squelch()
+			_snap = 1.0
+			if e["who"] != Link.me:
+				subtitle("The Dentist has %s's %s." % [World.person_name(e["who"]), GameHud.nice(e["socket"])])
 		"caught_seat":
 			Sounds.play("win", 1.2, -6)
 		"hidden":
@@ -730,6 +843,8 @@ func _process(delta: float) -> void:
 	_move_stall()
 	_ride(delta)
 	_look_after_details()
+	_snap = maxf(0.0, _snap - delta * 0.7)
+	_mouth.scale = Vector3(1.0, 1.0 + 0.04 * sin(_time * 1.6) - 0.35 * _snap, 1.0)
 	if _beacon.visible:                                                    # a slow sweep, not a strobe
 		_beacon.light_color = Color(1, 0.1, 0.1).lerp(Color(0.15, 0.25, 1.0), 0.5 + 0.5 * sin(_time * 5.0))
 		_beacon.light_energy = 4.0
@@ -838,6 +953,12 @@ func _make_screen() -> void:
 	_day.add_theme_color_override("font_color", Color(0.17, 0.11, 0.09))
 	_day.position = Vector2(24, 34)
 	_tag.add_child(_day)
+	_fever = FeverView.new()
+	_fever.position = Vector2(26, 158)
+	_fever.speak = subtitle
+	_screen.add_child(_fever)
+	for w: Node in find_children("*", "WorldEnvironment", true, false):
+		_fever.environment = (w as WorldEnvironment).environment
 	_todo = _words(20, 0.0, 0.2)
 	_todo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_todo.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -873,6 +994,11 @@ func _make_screen() -> void:
 	volume.value = db_to_linear(AudioServer.get_bus_volume_db(0))
 	volume.value_changed.connect(func(v: float) -> void: AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.0001))))
 	box.add_child(volume)
+	var still := CheckButton.new()
+	still.text = "Hold the picture still"
+	still.button_pressed = _fever.calm
+	still.toggled.connect(_fever.set_calm)
+	box.add_child(still)
 	GameHud.button(box, "Save and leave", func() -> void:
 		World.save_game()
 		Link.close()

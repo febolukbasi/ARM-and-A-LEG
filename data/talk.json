@@ -818,6 +818,35 @@
 				],
 				"options": [
 					{
+						"say": "Could you wash mine? I'm wearing it.",
+						"if": [
+							"wearing skin",
+							"!washing"
+						],
+						"do": [
+							"laundry in"
+						],
+						"to": "wash"
+					},
+					{
+						"say": "I've come for my skin.",
+						"if": [
+							"washed"
+						],
+						"do": [
+							"laundry out"
+						],
+						"to": "ready"
+					},
+					{
+						"say": "Is mine done?",
+						"if": [
+							"washing",
+							"!washed"
+						],
+						"to": "soaking"
+					},
+					{
 						"say": "Did you wash a left hand last Thursday?",
 						"if": [
 							"flag court 1",
@@ -860,6 +889,35 @@
 			"skin": {
 				"text": "Collecting? Have you got your ticket?",
 				"options": [
+					{
+						"say": "Could you wash mine? I'm wearing it.",
+						"if": [
+							"wearing skin",
+							"!washing"
+						],
+						"do": [
+							"laundry in"
+						],
+						"to": "wash"
+					},
+					{
+						"say": "I've come for my skin.",
+						"if": [
+							"washed"
+						],
+						"do": [
+							"laundry out"
+						],
+						"to": "ready"
+					},
+					{
+						"say": "Is mine done?",
+						"if": [
+							"washing",
+							"!washed"
+						],
+						"to": "soaking"
+					},
 					{
 						"say": "It's... the medium one. That's me. That's mine.  {check charm 40}",
 						"check": [
@@ -948,6 +1006,36 @@
 				"options": [
 					{
 						"say": "You've saved a hand's life.",
+						"to": ""
+					}
+				]
+			},
+			"wash": {
+				"text": "Arms up. Arms DOWN. There. Ooh, you've got a lovely set of insides, love. It'll be ready tomorrow. Don't sit on leather.",
+				"options": [
+					{
+						"say": "(Leave, in a sense, naked)",
+						"to": ""
+					}
+				]
+			},
+			"ready": {
+				"text": [
+					"There we are, still warm. If it pinches, it's probably yours.",
+					"One skin. I counted them all out and I counted most of them back."
+				],
+				"options": [
+					{
+						"say": "(Put it on)",
+						"to": ""
+					}
+				]
+			},
+			"soaking": {
+				"text": "Tomorrow, love. It's on the slow cycle. It keeps trying to get out.",
+				"options": [
+					{
+						"say": "Tell it I miss it.",
 						"to": ""
 					}
 				]

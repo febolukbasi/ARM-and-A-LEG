@@ -158,4 +158,31 @@ func _run() -> void:
 			await _shot("heart")
 			await _look(Vector3(2.6, 0.15, -3.0), Vector3(0.3, 3.9, 6))
 			await _shot("house")
+		"i":
+			world.day = 2
+			await _look(Vector3(-3.2, 0.15, 12.9), Vector3(-4.7, 1.35, 14.5), 0.6)
+			await _shot("mouth")
+			link.to_host("dentist", {"do": "stake", "socket": "hand_l"})
+			var d: Control = load("res://scripts/game/dentist_screen.gd").new()
+			town._open_papers(d)
+			await _wait(0.2)
+			for t in 3:
+				link.to_host("dentist", {"do": "tap", "i": t * 3})
+			for t: int in [1, 2]:
+				link.to_host("dentist", {"do": "pull", "i": t})
+			town._place_papers()
+			await _shot("dentist")
+			town._close_papers()
+		"j":
+			await _look(Vector3(18.0, 0.15, 9.0), Vector3(19.7, 2.0, 9.1), 0.6)
+			await _shot("wallgun")
+			link.to_host("gun")
+			link.to_host("load")
+			town.night.fever["p1"] = 99.0
+			town.night.add("p1", 5.0)
+			await _look(Vector3(8.0, 0.15, 4.4), Vector3(-10, 3.4, -4), 4.0)
+			town._note.text = ""
+			await _shot("fever")
+			await _look(Vector3(60.0, 0.0, -20.0), Vector3(82, 8.6, -44), 1.0)
+			await _shot("moon")
 	quit()

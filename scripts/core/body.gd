@@ -109,6 +109,8 @@ func stat(what: String) -> float:
 		if id != 0:
 			var stats: Dictionary = PartCatalog.get_kind(ledger.kind_of(id)).get("stats", {})
 			sum += float(stats.get(what, 0.0)) * quality(socket)
+			if what == "charm" and ledger.part(id).get("clean", false):     # freshly laundered
+				sum += 1.0
 	return sum
 
 

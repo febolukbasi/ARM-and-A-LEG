@@ -110,7 +110,7 @@ func line_for(body: Body, who: String) -> String:
 
 
 ## Somebody drove into them. Something comes off; it is back on by the time you look again.
-func bump(i: int) -> void:
+func bump(i: int, shot := false) -> void:
 	if i < 0 or i >= _all.size() or _all[i]["hold"] > 0.0:
 		return
 	var p := _all[i]
@@ -118,6 +118,8 @@ func bump(i: int) -> void:
 	p["hold"] = 5.0
 	var has := [&"arm_l", &"arm_r", &"leg_l", &"hand_r", &"foot_l"].filter(func(s: StringName) -> bool: return rig.has_part(s))
 	var line: String = ["That's my good side!", "Oi! I've only just had that sewn on!", "You could have killed me! You couldn't, but you could have!", "Mind the paintwork. On me."].pick_random()
+	if shot:
+		line = ["Ow! Is that a molar?", "I've been bitten from over there!", "Those had better be clean!", "One of these has a filling. Are you all right?"].pick_random()
 	if p["name"] == "Gary":
 		line = "No harm done. I should have looked."
 	elif not has.is_empty():

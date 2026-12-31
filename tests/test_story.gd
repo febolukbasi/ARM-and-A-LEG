@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car", "work"]:
+	for part: String in ["talk", "quests", "police", "car", "work", "fever"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -501,3 +501,104 @@ func _say_quiet(start: String) -> bool:
 ## By file name: naming the screens here would load them before the autoloads exist.
 func _showing(what: String) -> bool:
 	return town._papers != null and (town._papers.get_script() as Script).resource_path.ends_with(what + "_screen.gd")
+
+
+func _fever() -> void:
+	var night: Node = town.night
+	var body: Body = world.body("p1")
+	# the laundry
+	_at("elbows")
+	var skin := body.part_in(&"skin")
+	check(_say("Could you wash mine") and world.ledger.place_of(skin) == "laundry:p1" and body.part_in(&"skin") == 0, "your skin goes in the wash")
+	_at("elbows")
+	check(_say("Is mine done"), "it is not ready the same day")
+	world.day += 1
+	_at("elbows")
+	check(_say("I've come for my skin") and body.part_in(&"skin") != 0, "you leave in a skin")
+	check(world.ledger.parts_at("laundry:").is_empty() and world.ledger.exists(skin), "and yours still exists")
+	check(world.ledger.part(body.part_in(&"skin")).get("clean", false), "it is clean")
+	var mixed := 0
+	for i in 200:
+		var now := body.part_in(&"skin")
+		night.laundry("p1", "in")
+		night.laundry("p1", "out")
+		if body.part_in(&"skin") != now:
+			mixed += 1
+	check(mixed > 25 and mixed < 80, "about a quarter get mixed up (%d of 200)" % mixed)
+	# the gun
+	_go(Vector3(18.6, 0.2, 9.2))
+	link.to_host("shoot", {"what": "ped1"})
+	check(world.heat < 30.0 and not town._gun.visible, "no shooting without a gun")
+	link.to_host("gun")
+	await _wait(0.1)
+	check(town._gun.visible and not town._gun_on_wall.visible, "the gun is in your hand")
+	for id: int in world.bag("p1"):
+		if world.ledger.kind_of(id).contains("teeth"):
+			world.ledger.move(id, "city")
+	link.to_host("load")
+	check(world.flag("shells_p1") == 4 and body.part_in(&"teeth") == 0, "it takes your own teeth if it must")
+	link.to_host("load")
+	check(world.flag("shells_p1") == 4, "one set at a time")
+	_go(town.people.place(1) + Vector3(0, 0, 3.0))
+	town.people._all[1]["hold"] = 0.0
+	town.walker.face_towards(town.people.place(1) + Vector3(0, 1.1, 0))
+	await physics_frame
+	await process_frame
+	town.walker.face_towards(town.people.place(1) + Vector3(0, 1.1, 0))
+	town.walker._bob("walk", 0.0, 0.0)
+	check(town._gun.target() == "ped1", "you hit who you aim at (%s)" % town._gun.target())
+	for i in 6:
+		link.to_host("shoot", {"what": "ped1"})
+		OS.delay_msec(470)
+	check(world.flag("shells_p1") == 0, "four shots and it is empty")
+	story.raid()
+	_go(Vector3(0, 0.2, -2))
+	world.flags["shells_p1"] = 1
+	link.to_host("shoot", {"what": "@whole"})
+	check(float(story.actors["@whole"].get("out", 0.0)) > 5.0, "teeth stop a policeman for a while")
+	story.end_chase("")
+	# the dentist
+	_go(Vector3(-4.0, 0.2, 13.4))
+	link.to_host("dentist", {"do": "stake", "socket": "heart"})
+	check(not night.games.has("p1"), "no hearts in the mouth")
+	var bitten := false
+	var won := false
+	for i in 60:
+		if body.part_in(&"nose") == 0:
+			body.attach(world.ledger.create("plain_nose", "p1", "bag:p1"), &"nose")
+		var had: int = world.bag("p1").size()
+		link.to_host("dentist", {"do": "stake", "socket": "nose"})
+		var g: RefCounted = night.games["p1"]
+		for k in 5:
+			link.to_host("dentist", {"do": "pull", "i": k})
+		link.to_host("dentist", {"do": "stop"})
+		if g.over == "bitten":
+			bitten = true
+			check(body.part_in(&"nose") == 0, "a bite takes the nose")
+		elif g.over == "won":
+			won = true
+			check(body.part_in(&"nose") != 0 and world.bag("p1").size() > had, "a win pays and gives the nose back")
+		if won and bitten:
+			break
+	check(won and bitten, "both happen")
+	# the night
+	night._end()
+	night.fever["p1"] = 95.0
+	link.to_host("tea")
+	check(absf(float(night.fever["p1"]) - 83.0) < 0.1, "tea cools you down")
+	night.fever["p1"] = 95.0
+	if body.part_in(&"liver") != 0:
+		body.lose(&"liver", "table:main")
+	await _wait(0.1)
+	check(world.flag("fever_night") == 1 and night.night > 100.0, "losing a liver tips you over")
+	check(town._fever.night > 0.0, "and your screen knows")
+	link.to_host("dentist", {"do": "stake", "socket": "nose"})
+	if night.games.has("p1") and night.games["p1"].over == "":
+		check(night.games["p1"].bonus == 1.5, "the Dentist pays more tonight")
+	var rich: int = world.bag("p1").size()
+	link.to_all("event", {"type": "won", "who": "p1", "parts": [], "hand": "", "tie": false})
+	check(world.bag("p1").size() == rich + 1, "something rare is under the chair")
+	night.night = 0.05
+	await _wait(0.3)
+	check(world.flag("fever_night") == 0 and float(night.fever["p1"]) < 40.0, "and then it is morning, more or less")
+	check(world.ledger.problems().is_empty(), "every part is in one place")

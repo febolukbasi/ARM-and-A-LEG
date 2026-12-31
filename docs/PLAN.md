@@ -29,7 +29,7 @@ Updated with all owner-approved ideas from `BLACK_MARKET.md` (BM). The hours bel
 | [x] M4 | Title screen with logo, wake-up, one street, casino, apartment, seamless interiors (BM 6) | Playable from title to first bet, no teleports | 2 |
 | [x] M5a | Slice, part 1: car, tea, NPCs, 3 quests, raid, theft | Works solo and co-op | 2 |
 | [x] M5b | Slice, part 2: trial, smuggling job, frying, market stall, "Break a Leg" (BM 2-5, 7) | Full loop: steal, improve, cook or sell | 1.5 |
-| [ ] M5c | Slice, part 3: shotgun, Skin Laundry, Fever Night, second gambling game | Works solo and co-op | 2 |
+| [x] M5c | Slice, part 3: shotgun, Skin Laundry, Fever Night, second gambling game | Works solo and co-op | 2 |
 | [ ] M6 | Windows export; owner playtest | Owner confirms FPS and feel | 0.5 |
 | [ ] M7 | Parts to 50+, people to 45+, incl. Clive, Desmond, Nigel, Captain Grounded | Mostly data, little new code | 3.5 |
 | [ ] M8 | City districts, day/night, weather, animals, 10-12 enterable buildings | Streams at target FPS | 4 |
@@ -164,5 +164,6 @@ Still open from M0: art guide and SPOILERS.md.
 - Done: signs, room interiors, paper-style panels, night sky, mirror, Marrow Square with market, chapel and harbour, four new people to talk to. `tests/test_square.gd` walks to all of it.
 - Online: `tests/run_town_net.sh GODOT 2` and `... 6` both pass (one person drops out mid-hand with 6). The earlier failure was the default 5 second network timeout while the town loads. Table seats 6, car carries 6 (two on the roof). Still not tried between real computers.
 - Known gaps: hats, wigs and butcher shops, station and police are fronts only; harbour is still dark; FPS and Forward+ look untested; the car cannot reach the square.
-- Next: M5c, then M6 Windows export.
+- M5c is done (`scripts/game/night_host.gd`, `scripts/core/dentist.gd`). Fever 100 starts a 150 second Fever Night for everyone.
+- Next: M6 Windows export, then people and outfits.
 - Owner decision (31 Dec): online play stays at 2-6 players.

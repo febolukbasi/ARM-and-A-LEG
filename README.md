@@ -23,6 +23,8 @@ Latest addition: painted signs and proper lettering, fuller rooms, a working mir
 | E, controller A | use, talk, pick up |
 | Shift | hurry |
 | W/S, A/D, Shift, E in the car | pedals, steering, brake, get out |
+| Left mouse, right trigger | shoot (once you have taken the shotgun in your flat) |
+| R, controller Y | load the shotgun with teeth |
 | J, controller Back | journal |
 | Esc | pause, volume, save and leave |
 
@@ -33,8 +35,8 @@ One person picks **Host for friends**, the others type that person's address and
 If somebody drops out they can rejoin, and their parts are kept.
 
 ## Tests
-Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town). With `--fixed-fps 60` added: `tests/test_story.gd` (every conversation, quests, raids, the trial, a diner shift, the market, two laps in the car), and `tests/test_trial.gd` (4,500 simulated trials).
-Network: `tests/run_net_test.sh GODOT` (3 players, one drops mid-bet) and `tests/run_town_net.sh GODOT`.
+Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town). With `--fixed-fps 60` added: `tests/test_story.gd` (every conversation, quests, raids, the trial, a diner shift, the market, two laps in the car, the Fever features), `tests/test_square.gd` (walks to every new place), and `tests/test_trial.gd` (4,500 simulated trials) and `tests/test_dentist.gd` (are the shown odds true).
+Network: `tests/run_net_test.sh GODOT` (3 players, one drops mid-bet) and `tests/run_town_net.sh GODOT 6` (any number from 2 to 6).
 Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 
 ## Please test on your own PC
@@ -62,6 +64,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M4: menu, wake-up, street, casino, apartment, tea, sleep, sneezing
 - [x] M5a: car, 5 small quests, conversations, police raid, undercover officer, theft, pickpocket, pawnshop
 - [x] M5b: courtroom and first trial, a shift (and smuggling) at Soup of the Day, cooking, night market, "Break a leg"
-- [ ] M5c: teeth shotgun, Skin Laundry, Fever Night, second gambling game (next)
+- [x] M5c: signs, fuller rooms, Marrow Square; teeth shotgun, Skin Laundry, Fever and Fever Night, the Russian Dentist; online for 2-6
+- [ ] M6: Windows version (next)
 
-Known gaps: buildings other than the House, the flats, the diner and the court are fronts only. Most special part powers in `data/parts.json` are descriptions; working so far: stats, accountant's eye (exact odds), luck, and hearing/seeing/moving losses. The bandits only shake hands.
+Known gaps: buildings other than the House, the flats, the diner, the court and the chapel are fronts only. Most special part powers in `data/parts.json` are descriptions; working so far: stats, accountant's eye (exact odds), luck, and hearing/seeing/moving losses. The bandits only shake hands.

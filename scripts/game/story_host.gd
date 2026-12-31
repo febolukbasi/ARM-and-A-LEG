@@ -29,6 +29,7 @@ var trial: Trial
 var defendant := ""
 var _spare: Array = []
 var shifts: Dictionary = {}
+var night: NightHost
 var _guests: Array[String] = ["The Critic", "Two Mikes", "A vegetarian (he makes exceptions)", "Mrs. Aldgate", "A couple who want someone local", "Sir Roland", "A man eating for one and a half"]
 
 
@@ -172,6 +173,8 @@ func _is(person: String, what: String) -> bool:
 		"tea": return float(World.cups.get(person, 0.0)) > 0.0
 		"bag": return _cheapest(person) != 0 if w[1] == "any" else _in_bag(person, w[1]) != 0
 		"kind": return _of_kind(person, w[1]) != 0
+		"washing": return not World.ledger.parts_at("laundry:" + person).is_empty()
+		"washed": return not World.ledger.parts_at("laundry:" + person).is_empty() and World.flag("wash_" + person) < World.day
 		"fresh": return World.flag(w[1] + "_day") != World.day
 		"wearing": return World.body(person).part_in(StringName(w[1])) != 0
 	push_error("unknown condition: " + what)
@@ -246,6 +249,7 @@ func _do(person: String, who: String, what: String) -> void:
 				_spare = []
 		"trial": _open_trial(person, w[1])
 		"shift": _open_shift(person)
+		"laundry": night.laundry(person, w[1])
 		"market": _market(person)
 		"trade": Link.to_person(person, "event", {"type": "trade"})
 		"evidence":
@@ -878,7 +882,7 @@ func _cook(person: String, data: Dictionary) -> void:
 ## Fair price of something at the market. Good cooking adds up to 80 per cent, bad cooking ruins it.
 func worth(id: int) -> int:
 	var part := World.ledger.part(id)
-	return maxi(1, roundi(PartCatalog.value(part["kind"]) * (0.4 + 1.4 * float(part["cooked"]) if part.has("cooked") else 1.0)))
+	return maxi(1, roundi(PartCatalog.value(part["kind"]) * (0.4 + 1.4 * float(part["cooked"]) if part.has("cooked") else (1.25 if part.get("clean", false) else 1.0))))
 
 
 const CLAIMS: Array = [["No story. It is what it is.", "", 100.0, 1.0], ["\"One careful owner.\"", "charm", 60.0, 1.35], ["\"It belonged to a dancer.\"", "charm", 42.0, 1.8], ["\"This was Sir Roland's.\"", "nerve", 25.0, 2.6]]
@@ -894,6 +898,22 @@ func _market(person: String) -> void:
 	Link.to_person(person, "market", {"goods": goods, "claims": claims})
 
 
+## Pays in parts, largest first, never more than it is worth. Returns their names.
+func pay_out(person: String, sum: float, owners: Array) -> Array[String]:
+	var got: Array[String] = []
+	var kinds := PartCatalog.kinds().keys().filter(func(k: String) -> bool: return not PartCatalog.get_kind(k)["slot"] in ["heart", "head", "brain"] and k != "famous_leg")
+	while got.size() < 5:
+		var fits := kinds.filter(func(k: String) -> bool: return PartCatalog.value(k) <= sum)
+		if fits.is_empty():
+			break
+		fits.sort_custom(func(a: String, b: String) -> bool: return PartCatalog.value(a) > PartCatalog.value(b))
+		var k: String = fits.slice(0, 6).pick_random()
+		sum -= PartCatalog.value(k)
+		got.append(PartCatalog.part_name(k).to_lower())
+		World.touch(World.ledger.create(k, owners.pick_random(), "bag:" + person))
+	return got
+
+
 func _sell(person: String, data: Dictionary) -> void:
 	var id := int(data.get("part", 0))
 	var i := int(data.get("claim", 0))
@@ -903,20 +923,9 @@ func _sell(person: String, data: Dictionary) -> void:
 	var truth: bool = i == 3 and World.ledger.part(id)["owner"] == "roland"
 	var believed: bool = c[1] == "" or truth or randf() < chance(person, c[1], c[2])
 	var pay := worth(id) * (float(c[3]) if believed else 0.6)
-	var got: Array[String] = []
-	var kinds := PartCatalog.kinds().keys().filter(func(k: String) -> bool: return not PartCatalog.get_kind(k)["slot"] in ["heart", "head", "brain"] and k != "famous_leg")
-	while got.size() < 5:                                                  # paid in parts, largest first, never more than it is worth
-		var fits := kinds.filter(func(k: String) -> bool: return PartCatalog.value(k) <= pay)
-		if fits.is_empty():
-			break
-		fits.sort_custom(func(a: String, b: String) -> bool: return PartCatalog.value(a) > PartCatalog.value(b))
-		var k: String = fits.slice(0, 6).pick_random()
-		pay -= PartCatalog.value(k)
-		got.append(k)
+	var got := pay_out(person, pay, ["critic", "nigel", "roland", "crumb"])
 	World.ledger.move(id, "eaten" if World.ledger.part(id).has("cooked") else "city")
-	for k in got:
-		World.touch(World.ledger.create(k, ["critic", "nigel", "roland", "crumb"].pick_random(), "bag:" + person))
 	if not believed:
 		heat(3)
-	tell(person, ("\"I knew it! I didn't know it. I'm so sorry I doubted you.\"" if believed and i > 0 else ("\"Thank you. Sorry. Thank you.\"" if i == 0 else "\"That's not true, is it? I'm sorry for noticing. I'll give you a bit less. Sorry.\"")) + ("\nYou get: " + ", ".join(got.map(func(k: String) -> String: return PartCatalog.part_name(k).to_lower())) + "." if not got.is_empty() else "\nHe gives you a button."))
+	tell(person, ("\"I knew it! I didn't know it. I'm so sorry I doubted you.\"" if believed and i > 0 else ("\"Thank you. Sorry. Thank you.\"" if i == 0 else "\"That's not true, is it? I'm sorry for noticing. I'll give you a bit less. Sorry.\"")) + ("\nYou get: " + ", ".join(got) + "." if not got.is_empty() else "\nHe gives you a button."))
 	_market(person)
