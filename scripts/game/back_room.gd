@@ -14,22 +14,35 @@ static func blood() -> StandardMaterial3D:
 	return _blood
 
 
+static var _grimes: Dictionary = {}
+
+
+## Dirt, made once per strength and shared: making it is slow.
+static func _grime(amount: float) -> NoiseTexture2D:
+	var key := snappedf(amount, 0.2)
+	if not _grimes.has(key):
+		var n := FastNoiseLite.new()
+		n.frequency = 0.03
+		n.fractal_octaves = 5
+		var ramp := Gradient.new()
+		ramp.set_color(0, Color.WHITE.darkened(key))
+		ramp.set_color(1, Color.WHITE)
+		var t := NoiseTexture2D.new()
+		t.width = 256
+		t.height = 256
+		t.noise = n
+		t.seamless = true
+		t.color_ramp = ramp
+		_grimes[key] = t
+	return _grimes[key]
+
+
 static func mat(color: Color, rough := 0.8, noise := 0.0, scale := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.roughness = rough
 	if noise > 0.0:
-		var n := FastNoiseLite.new()
-		n.frequency = 0.012
-		n.fractal_octaves = 5
-		var ramp := Gradient.new()
-		ramp.set_color(0, Color.WHITE.darkened(noise))
-		ramp.set_color(1, Color.WHITE)
-		var t := NoiseTexture2D.new()
-		t.noise = n
-		t.seamless = true
-		t.color_ramp = ramp
-		m.albedo_texture = t
+		m.albedo_texture = _grime(noise)
 		m.uv1_triplanar = true
 		m.uv1_scale = Vector3.ONE * scale
 	return m
@@ -76,6 +89,11 @@ static func chair(rig: Node3D) -> void:
 
 
 static func build(into: Node3D) -> void:
+	walls(into)
+	furniture(into)
+
+
+static func walls(into: Node3D) -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.01, 0.01, 0.012)
@@ -107,7 +125,6 @@ static func build(into: Node3D) -> void:
 			var side := Vector3(cos(a), 0, -sin(a)) * (k - 7) * 0.42
 			box(into, Vector3(0.10, 1.95, 0.01), out * 0.982 + side + Vector3(0, 1.97, 0), mat(Color(0.40, 0.33, 0.20), 0.9)).rotation.y = a
 	# crooked pictures of previous winners, mostly parts
-	var shelf := 0
 	for picture: Array in [["heart", -1.9, 1.75, 0.06], ["skull_old", -0.75, 1.95, -0.05], ["hand_six", 0.55, 1.72, 0.03], ["lungs_smoker", 1.8, 1.9, -0.08]]:
 		var f := Node3D.new()
 		into.add_child(f)
@@ -121,8 +138,21 @@ static func build(into: Node3D) -> void:
 		var k := 0.34 / maxf(b.size.x, maxf(b.size.y, b.size.z))
 		model.scale *= k
 		model.position = -b.get_center() * k + Vector3(0, 0, 0.09)
-		shelf += 1
-	# table
+	for l: Array in [[Vector3(0, 1.75, 1.5), Color(1.0, 0.72, 0.5), 0.55, 4.0], [Vector3(-2.4, 2.1, -1.6), Color(1.0, 0.25, 0.4), 1.3, 4.5], [Vector3(2.5, 2.0, -1.2), Color(0.35, 0.55, 1.0), 0.9, 4.5]]:
+		bulb(into, l[0], l[1], l[2], l[3])
+
+
+static func bulb(into: Node3D, at: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
+	var o := OmniLight3D.new()
+	o.position = at
+	o.light_color = color
+	o.light_energy = energy
+	o.omni_range = reach
+	into.add_child(o)
+	return o
+
+
+static func furniture(into: Node3D) -> void:
 	var felt := mat(Color(0.07, 0.24, 0.15), 0.95, 0.35, 2.0)
 	var rim := mat(Color(0.24, 0.11, 0.05), 0.35, 0.4, 2.0)
 	tube(into, 0.70, 0.70, 0.03, Vector3(0, 0.745, 0), felt, 72)
@@ -151,15 +181,8 @@ static func build(into: Node3D) -> void:
 	var shade := tube(into, 0.07, 0.30, 0.20, Vector3(0, 2.36, 0), mat(Color(0.08, 0.22, 0.14), 0.3), 40)
 	shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	tube(into, 0.006, 0.006, 0.6, Vector3(0, 2.72, 0), mat(Color(0.05, 0.05, 0.05)), 8)
-	var bulb := StandardMaterial3D.new()
-	bulb.emission_enabled = true
-	bulb.emission = Color(1, 0.8, 0.5)
-	bulb.emission_energy_multiplier = 4.0
-	tube(into, 0.05, 0.05, 0.02, Vector3(0, 2.27, 0), bulb, 20)
-	for l: Array in [[Vector3(0, 1.75, 1.5), Color(1.0, 0.72, 0.5), 0.55, 4.0], [Vector3(-2.4, 2.1, -1.6), Color(1.0, 0.25, 0.4), 1.3, 4.5], [Vector3(2.5, 2.0, -1.2), Color(0.35, 0.55, 1.0), 0.9, 4.5]]:
-		var o := OmniLight3D.new()
-		o.position = l[0]
-		o.light_color = l[1]
-		o.light_energy = l[2]
-		o.omni_range = l[3]
-		into.add_child(o)
+	var glow := StandardMaterial3D.new()
+	glow.emission_enabled = true
+	glow.emission = Color(1, 0.8, 0.5)
+	glow.emission_energy_multiplier = 4.0
+	tube(into, 0.05, 0.05, 0.02, Vector3(0, 2.27, 0), glow, 20)

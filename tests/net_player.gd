@@ -127,6 +127,7 @@ func _process(delta: float) -> bool:
 					stitches.append(Vector2((i + 0.5) / 9.0, 0.05))
 				link.to_host("sew", {"part": id, "socket": gaps[0], "stitches": stitches})
 		if view.is_empty() or view["phase"] == 3:
+			link.to_host("sit")
 			link.to_host("ready")
 	if _time > _limit:
 		_report()

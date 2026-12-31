@@ -10,6 +10,8 @@ var part := 0
 var socket := &""
 var stitches: Array[Vector2] = []
 var shake := 0.0
+## In a mirror your hand goes the other way.
+var mirrored := false
 var _cloth: Control
 var _info: Label
 var _time := 0.0
@@ -59,7 +61,10 @@ func _seam(x: float) -> Vector2:
 
 
 func _hand() -> Vector2:
-	return _cloth.get_local_mouse_position() + Vector2(sin(_time * 7.3) + sin(_time * 3.1), cos(_time * 6.1) + sin(_time * 4.7)) * shake * 0.5
+	var at := _cloth.get_local_mouse_position()
+	if mirrored:
+		at.x = _cloth.size.x - at.x
+	return at + Vector2(sin(_time * 7.3) + sin(_time * 3.1), cos(_time * 6.1) + sin(_time * 4.7)) * shake * 0.5
 
 
 func _process(delta: float) -> void:

@@ -4,6 +4,9 @@ extends Node3D
 const TOP := 0.76
 const RADIUS := 0.74
 
+## True inside the town, where the room already exists and you can get up and walk off.
+var embedded := false
+var sitting := false
 var hud: GameHud
 var rigs: Dictionary = {}
 var worn: Dictionary = {}
@@ -22,7 +25,10 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	BackRoom.build(self)
+	if embedded:
+		BackRoom.furniture(self)
+	else:
+		BackRoom.build(self)
 	_lamp = $Lamp as SpotLight3D
 	_camera = Camera3D.new()
 	_camera.fov = 62
@@ -34,9 +40,13 @@ func _ready() -> void:
 	hud.action.connect(func(data: Dictionary) -> void: Link.to_host("poker", data))
 	hud.deal_me_in.connect(func() -> void: hud.waiting(true); Link.to_host("ready"))
 	hud.sew.connect(func(part: int, socket: StringName, stitches: Array[Vector2]) -> void: Link.to_host("sew", {"part": part, "socket": socket, "stitches": stitches}))
-	hud.leave.connect(_leave)
+	hud.leave.connect(func() -> void:
+		if embedded:
+			stand()
+		else:
+			_leave())
+	hud.visible = false
 	Link.from_host.connect(_on_host)
-	Link.ended.connect(func(_why: String) -> void: get_tree().change_scene_to_file("res://scenes/menu.tscn"))
 	World.changed.connect(_dress_all)
 	Sounds.atmosphere(true)
 	if Link.is_host():
@@ -45,6 +55,27 @@ func _ready() -> void:
 		add_child(host)
 	else:
 		Link.to_host("look")
+	if not embedded:
+		sit()
+
+
+signal stood_up
+
+
+func sit() -> void:
+	sitting = true
+	hud.visible = true
+	_camera.current = true
+	Link.to_host("sit")
+
+
+func stand() -> void:
+	sitting = false
+	hud.visible = false
+	hud.close_sewing()
+	_camera.current = false
+	Link.to_host("stand")
+	stood_up.emit()
 
 
 func _exit_tree() -> void:
@@ -356,7 +387,8 @@ func _process(delta: float) -> void:
 	var screen := get_viewport().get_visible_rect().size
 	var mouse := (get_viewport().get_mouse_position() / screen - Vector2(0.5, 0.5)).clamp(Vector2(-0.5, -0.5), Vector2(0.5, 0.5))
 	_look = _look.lerp(mouse, 1.0 - exp(-4.0 * delta))
-	_camera.rotation = Vector3(-0.20 - _look.y * 0.35, -_look.x * 0.7, sin(_time * 0.4) * 0.004)
+	if sitting:
+		_camera.rotation = Vector3(-0.20 - _look.y * 0.35, -_look.x * 0.7, sin(_time * 0.4) * 0.004)
 	if _lamp != null:
 		_lamp.light_energy = 3.4 * (1.0 - 0.25 * float(fmod(_time, 7.3) < 0.07))
 		_lamp.rotation.z = sin(_time * 0.7) * 0.03

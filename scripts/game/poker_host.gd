@@ -11,6 +11,7 @@ var game: FleshPoker
 var minds: Dictionary = {}
 var ready_people: Dictionary = {}
 var quick := false
+var seated: Dictionary = {}
 var _wait := 0.0
 var _turn_left := TURN_SECONDS
 var _last_turn := ""
@@ -36,7 +37,7 @@ func between_hands() -> bool:
 func seats() -> Array[String]:
 	var out: Array[String] = []
 	for person: String in Link.roster:
-		if Link.here(person):
+		if Link.here(person) and seated.has(person):
 			out.append(person)
 	for npc in npcs:
 		if out.size() < SEATS:
@@ -53,6 +54,9 @@ func start_hand() -> void:
 		bodies[person] = b
 	game = FleshPoker.new(World.ledger, "main", bodies)
 	game.happened.connect(_on_event)
+	for person in game.order:
+		game.players[person]["tea"] = World.luck_from_tea(person)
+		game.players[person]["bursting"] = World.bursting(person)
 	share_table()
 	Link.to_all("event", {"type": "deal"})
 	share_views()
@@ -186,6 +190,12 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 			World.send_everything(person)
 			share_table()
 			share_views()
+		"sit":
+			seated[person] = true
+			share_table()
+			share_views()
+		"stand":
+			_get_up(person)
 		"poker":
 			if game == null or between_hands():
 				return
@@ -195,18 +205,18 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 			_wait = maxf(_wait, _pause(0.9))
 			share_views()
 		"ready":
-			if not between_hands():
+			if not between_hands() or not seated.has(person):
 				return
 			ready_people[person] = true
 			share_table()
 			for other: String in Link.roster:
-				if Link.here(other) and not ready_people.has(other):
+				if Link.here(other) and seated.has(other) and not ready_people.has(other):
 					return
 			start_hand()
 		"sew":
 			_sew(person, data)
 		"unpick":
-			if between_hands():
+			if between_hands() or not game.order.has(person):
 				var socket := StringName(str(data.get("socket", "")))
 				if Body.SOCKETS.has(socket) and not FleshPoker.NEVER.has(socket):
 					World.body(person).lose(socket, "bag:" + person)
@@ -215,7 +225,7 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 func _sew(person: String, data: Dictionary) -> void:
 	var id := int(data.get("part", 0))
 	var socket := StringName(str(data.get("socket", "")))
-	if not between_hands() or World.ledger.place_of(id) != "bag:" + person:
+	if (not between_hands() and game.order.has(person)) or World.ledger.place_of(id) != "bag:" + person:
 		Link.to_person(person, "event", {"type": "no", "why": "Not now."})
 		return
 	var stitches: Array[Vector2] = []
@@ -231,6 +241,11 @@ func _sew(person: String, data: Dictionary) -> void:
 
 
 func _on_left(person: String) -> void:
+	_get_up(person)
+
+
+func _get_up(person: String) -> void:
+	seated.erase(person)
 	ready_people.erase(person)
 	if game != null and not between_hands():
 		game.set_away(person, true)

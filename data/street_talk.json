@@ -1,0 +1,10 @@
+{
+	"any": ["Soup's gone up again.", "They've moved the bus stop. Nobody's told the bus.", "I'd stop, but these aren't my legs. They've somewhere to be.", "Lovely evening. Damp, but lovely.", "If you see a left ear, it answers to Colin.", "I'm on nights. The rest of me's on days.", "He said he'd meet me at eight. Most of him did.", "You can't park a pram there. Not with that in it.", "My knees and I are taking some time apart.", "I had a perfectly good elbow when I left the house.", "It's the rent. It's always the rent. It's always a toe.", "Do you know the way to the docks? My feet do, but they won't say.", "My sister married a spine. Very upright family.", "I don't gamble. I just put things down near people who do.", "That's not blood. That's the soup."],
+	"no_nose": ["You've something missing on your face. Middle. No, middle.", "No nose! Lucky. The canal's been awful."],
+	"no_eye": ["Wink if you can hear me. Oh. You are."],
+	"no_arm": ["Need a hand? Don't answer that.", "Lopsided suits you."],
+	"no_leg": ["Mind the kerb, love. And the next one.", "Saves on shoes."],
+	"no_skin": ["Aren't you cold? You look like Barry."],
+	"not_you": ["Don't I know that hand?", "You're wearing my cousin.", "That ear's from round here. You're not."],
+	"whole": ["All your own parts? In this economy?", "Look at that. Matching hands. Show-off."]
+}

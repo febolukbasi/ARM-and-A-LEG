@@ -2,7 +2,7 @@
 
 A first-person 3D game about gambling with body parts, for solo play or 2-6 friends online. Made in Godot 4.
 
-**Status: early. There is no playable game yet, only animated heads you can talk to and a library of body parts.**
+**Status: early but playable.** You wake up at the casino table, play Flesh Poker with your own body parts, then walk around one street with a casino and your apartment. Works alone or online.
 
 - [Brief](docs/BRIEF.md): what the game should be
 - [Plan](docs/PLAN.md): timeline, architecture, performance, new ideas
@@ -13,12 +13,34 @@ A first-person 3D game about gambling with body parts, for solo play or 2-6 frie
 1. Install Godot 4.8 (standard version). Blender is not needed.
 2. In Godot choose Import, pick `project.godot`, wait for the first import, then press F5.
 
-Right now F5 opens the **face viewer**: 12 heads that blink, follow your mouse and talk. Click one to make it speak; left/right arrows turn them.
+## Controls
+| | |
+|---|---|
+| WASD or arrows, left stick | move (hop, crawl or roll, depending on what you have left) |
+| Mouse, right stick | look |
+| E, controller A | use, talk, pick up |
+| Shift | hurry |
+| Esc | pause, volume, save and leave |
 
-Tests: `godot --headless --path . -s tests/run_tests.gd`
+At the table everything is done with the mouse; **Rules** explains the game. The mirror in your flat (the building on the same side as the House, green door) is where you take parts off and sew others on.
+
+## Playing with friends
+One person picks **Host for friends**, the others type that person's address and pick **Join a friend**. UDP port 24500 must be open on the host's router, or use a VPN such as Tailscale or ZeroTier. Room codes would need a relay or Steam (later decision).
+If somebody drops out they can rejoin, and their parts are kept.
+
+## Tests
+Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town).
+Network: `tests/run_net_test.sh GODOT` (3 players, one drops mid-bet) and `tests/run_town_net.sh GODOT`.
+Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
+
+## Please test on your own PC
+- Frame rate in the street and at the table (cannot be measured here: no graphics card).
+- The Forward+ look: fog, reflections in puddles, glow. Only the simpler renderer was seen here.
+- Mouse feel, sound levels, a controller, and playing between two real computers.
 
 ## Files
-- `assets/heads`: 12 animated heads. `assets/parts_light`: 136 light body parts for the game.
+- `scripts/core`: rules without graphics. `scripts/net/link.gd`: the only networking file. `scripts/game`: what you see. `data`: parts, people, lines.
+- `assets/heads`: 15 animated heads. `assets/bodies`: jointed bodies. `assets/parts_light`: 136 light body parts for the game.
 - `assets/parts`: detailed originals (Godot ignores this folder). `tools/parts`: scripts that make them all.
 
 ## Decisions
@@ -30,4 +52,10 @@ Tests: `godot --headless --path . -s tests/run_tests.gd`
 - [x] Brief, plan, .gitignore
 - [x] Body parts with variants, light versions, heads that blink and talk
 - [x] M0: Godot project and test runner
-- [ ] M3: three animated characters (next)
+- [x] M1: body system, 52 kinds of part, sewing
+- [x] M2: Flesh Poker, alone or online
+- [x] M3: Lenny, Tony and Barry, with walks for every injury
+- [x] M4: menu, wake-up, street, casino, apartment, tea, sleep, sneezing
+- [ ] M5: car, quests, raid, theft, trial, smuggling, cooking (next)
+
+Known gaps: buildings other than the House and the flats are fronts only; Most special part powers in `data/parts.json` are descriptions; working so far: stats, accountant's eye (exact odds), luck, and hearing/seeing/moving losses. The bandits only shake hands.

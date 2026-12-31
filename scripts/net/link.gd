@@ -5,6 +5,7 @@ extends Node
 
 signal from_person(person: String, kind: String, data: Dictionary)
 signal from_host(kind: String, data: Dictionary)
+signal streamed(person: String, data: Array)
 signal roster_changed
 signal person_left(person: String)
 signal person_joined(person: String, returning: bool)
@@ -14,7 +15,7 @@ signal ended(reason: String)
 const PORT := 24500
 const VERSION := 1
 const MOST := 6
-const KINDS: Array[String] = ["poker", "ready", "sew", "unpick", "look"]
+const KINDS: Array[String] = ["poker", "ready", "sew", "unpick", "look", "sit", "stand", "tea", "toilet", "sleep", "pickup", "talk"]
 
 var me := "p1"
 var my_name := "Stranger"
@@ -96,6 +97,36 @@ func to_person(person: String, kind: String, data: Dictionary) -> void:
 		from_host.emit(kind, data)
 	elif _peers.has(person):
 		_down.rpc_id(_peers[person], kind, data)
+
+
+## Movement and other things where only the newest message matters.
+func stream(data: Array) -> void:
+	if not online:
+		return
+	if multiplayer.is_server():
+		for person: String in _peers:
+			_flow_down.rpc_id(_peers[person], me, data)
+	elif me != "":
+		_flow_up.rpc_id(1, data)
+
+
+@rpc("any_peer", "call_remote", "unreliable_ordered", 1)
+func _flow_up(data: Array) -> void:
+	if not multiplayer.is_server() or data.size() > 8:
+		return
+	var from := multiplayer.get_remote_sender_id()
+	for person: String in _peers:
+		if _peers[person] == from:
+			streamed.emit(person, data)
+			for other: String in _peers:
+				if other != person:
+					_flow_down.rpc_id(_peers[other], person, data)
+			return
+
+
+@rpc("authority", "call_remote", "unreliable_ordered", 1)
+func _flow_down(person: String, data: Array) -> void:
+	streamed.emit(person, data)
 
 
 func here(person: String) -> bool:

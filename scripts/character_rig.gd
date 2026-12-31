@@ -41,6 +41,8 @@ var _lean := 0.0
 var _drop := 0.0
 var _gesture := 0.0
 var _look: Node3D
+var _tint := Color.WHITE
+static var _tinted: Dictionary = {}
 
 
 static func create(person: Dictionary) -> CharacterRig:
@@ -52,6 +54,7 @@ static func create(person: Dictionary) -> CharacterRig:
 func dress(person: Dictionary) -> void:
 	gait.merge(person.get("gait", {}) as Dictionary, true)
 	var outfit: String = person["outfit"]
+	_tint = person.get("tint", Color.WHITE)
 	hips = _joint(self, "hips", Vector3(0, 1.0, 0))
 	_joints[&"hips"] = hips
 	hips.add_child(_piece(outfit, "pelvis"))
@@ -294,7 +297,16 @@ func _joint(parent: Node3D, joint_name: String, at: Vector3) -> Node3D:
 
 
 func _piece(kind: String, piece: String) -> Node3D:
-	return (load(PIECES % [kind, piece]) as PackedScene).instantiate() as Node3D
+	var node := (load(PIECES % [kind, piece]) as PackedScene).instantiate() as Node3D
+	if _tint != Color.WHITE and piece != "hand" and piece != "foot":        # dyed clothes, one material per colour
+		for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			var key := "%s_%s_%s" % [kind, piece, _tint.to_html()]
+			if not _tinted.has(key):
+				var dyed := m.mesh.surface_get_material(0).duplicate() as BaseMaterial3D
+				dyed.albedo_color = _tint
+				_tinted[key] = dyed
+			m.material_override = _tinted[key]
+	return node
 
 
 func _put(kind: String, piece: String, at: Node3D) -> Node3D:

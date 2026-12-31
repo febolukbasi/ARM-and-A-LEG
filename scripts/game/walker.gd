@@ -1,0 +1,129 @@
+class_name Walker
+extends CharacterBody3D
+## You, on foot. How you move, see and hear depends on what you still have.
+
+const EYE := {"walk": 1.60, "hop": 1.56, "crawl": 0.42, "roll": 0.20}
+
+signal looking_at(prompt: String)
+
+var camera := Camera3D.new()
+var rig: CharacterRig
+var worn: Dictionary = {}
+var frozen := false
+var _pitch := 0.0
+var _eye := 1.6
+var _phase := 0.0
+var _ray := RayCast3D.new()
+var _target: Usable
+var _sent := 0.0
+var _step_side := false
+
+
+func _ready() -> void:
+	var shape := CollisionShape3D.new()
+	var pill := CapsuleShape3D.new()
+	pill.radius = 0.28
+	pill.height = 1.5
+	shape.shape = pill
+	shape.position.y = 0.78
+	add_child(shape)
+	floor_snap_length = 0.3
+	camera.fov = 72
+	camera.near = 0.04
+	camera.position.y = _eye
+	add_child(camera)
+	_ray.target_position = Vector3(0, 0, -2.4)
+	_ray.collision_mask = 3
+	_ray.collide_with_areas = true
+	camera.add_child(_ray)
+	_ray.add_exception(self)
+	rig = CharacterRig.create(World.look(Link.me))
+	add_child(rig)
+	rig.rotation.y = PI
+	rig.position = Vector3(0, 0, 0.20)
+	World.changed.connect(dress)
+	dress()
+
+
+func dress() -> void:
+	PartModel.dress(rig, World.body(Link.me), worn)
+	if rig.face != null:
+		rig.face.visible = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if frozen:
+		return
+	var move := event as InputEventMouseMotion
+	if move != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotation.y -= move.relative.x * 0.0024
+		_pitch = clampf(_pitch - move.relative.y * 0.0024, -1.35, 1.35)
+	elif event.is_action_pressed("use") and _target != null:
+		_target.used.emit()
+
+
+func _physics_process(delta: float) -> void:
+	var body := World.body(Link.me)
+	var way := body.movement()
+	var wish := Vector2.ZERO
+	if not frozen:
+		wish = Input.get_vector("left", "right", "forward", "back")
+		var turn := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+		rotation.y -= turn.x * delta * 2.6
+		_pitch = clampf(_pitch - turn.y * delta * 2.0, -1.35, 1.35)
+	var top := 3.0 * body.pace() * (1.55 if Input.is_action_pressed("run") and way in ["walk", "hop"] else 1.0)
+	var goal := basis * Vector3(wish.x, 0, wish.y) * top
+	velocity.x = move_toward(velocity.x, goal.x, delta * 14.0)
+	velocity.z = move_toward(velocity.z, goal.z, delta * 14.0)
+	velocity.y = -1.0 if is_on_floor() else velocity.y - 12.0 * delta
+	move_and_slide()
+	var speed := Vector2(velocity.x, velocity.z).length()
+	_bob(way, speed, delta)
+	rig.speed = speed
+	_look_for_things()
+	_sent += delta
+	if _sent > 0.06:
+		_sent = 0.0
+		Link.stream([global_position, rotation.y, speed, 0 if frozen else 1])
+
+
+func _bob(way: String, speed: float, delta: float) -> void:
+	_eye = lerpf(_eye, EYE[way], 1.0 - exp(-5.0 * delta))
+	var was := _phase
+	_phase += speed * delta * (3.0 if way == "walk" else 4.6)
+	var up := 0.0
+	var tilt := 0.0
+	match way:
+		"walk":
+			up = absf(sin(_phase)) * 0.035
+			tilt = sin(_phase) * 0.004
+		"hop":
+			up = absf(sin(_phase)) * 0.17
+			tilt = sin(_phase) * 0.012
+		"crawl":
+			up = sin(_phase) * 0.05
+			tilt = sin(_phase) * 0.06
+		"roll":                                                           # a head. It rolls.
+			tilt = fmod(_phase * 0.7, TAU)
+	var calm := clampf(speed, 0.0, 1.0)
+	camera.position = Vector3(0, _eye + up * calm, -0.06)
+	camera.rotation = Vector3(_pitch, 0, tilt * (calm if way != "roll" else 1.0))
+	if way != "roll" and int(was / PI) != int(_phase / PI) and speed > 0.4:
+		_step_side = not _step_side
+		Sounds.play("step_%d" % randi_range(1, 3), randf_range(0.85, 1.1) * (1.1 if _step_side else 1.0), -14)
+
+
+func _look_for_things() -> void:
+	var now: Usable = null
+	if not frozen and _ray.is_colliding():
+		now = _ray.get_collider() as Usable
+	if now != _target or (now != null and is_instance_valid(now)):
+		_target = now
+		looking_at.emit(now.prompt if now != null else "")
+
+
+## Straight to the thing in front of you, for tests and for screenshots.
+func face_towards(point: Vector3) -> void:
+	var d := point - (global_position + Vector3(0, _eye, 0))
+	rotation.y = atan2(-d.x, -d.z)
+	_pitch = atan2(d.y, Vector2(d.x, d.z).length())

@@ -99,7 +99,7 @@ func _join() -> void:
 
 
 func _go() -> void:
-	get_tree().change_scene_to_file("res://scenes/table.tscn")
+	get_tree().change_scene_to_file("res://scenes/town.tscn")
 
 
 func _failed(why: String) -> void:

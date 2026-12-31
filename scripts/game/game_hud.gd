@@ -352,21 +352,29 @@ func _fill_between(body: Body) -> void:
 		_between_list.add_child(l)
 		var grid := HFlowContainer.new()
 		_between_list.add_child(grid)
-		for id in bag.slice(0, 18):
-			var part: Dictionary = World.ledger.part(id)
-			var menu := MenuButton.new()
-			menu.flat = false
-			menu.text = "%s's %s" % [World.person_name(part["owner"]), PartCatalog.part_name(part["kind"]).to_lower()]
-			var slot: String = PartCatalog.get_kind(part["kind"])["slot"]
-			var spots := gone.duplicate()
-			spots.sort_custom(func(a: StringName, b: StringName) -> bool: return int(Body.SOCKETS[a] == slot) > int(Body.SOCKETS[b] == slot))
-			for s: StringName in spots:
-				menu.get_popup().add_item(nice(s) + ("" if Body.SOCKETS[s] == slot else "   (that's wrong, but fine)"))
-			menu.get_popup().index_pressed.connect(func(i: int) -> void: open_sewing(id, spots[i]))
-			grid.add_child(menu)
+		bag_menus(grid, body, open_sewing, nice)
 	var go := button(_between_list, "Waiting for the others..." if _waiting else "Deal me in", func() -> void: deal_me_in.emit())
 	go.disabled = _waiting
 	go.add_theme_font_size_override("font_size", 28)
+
+
+## One menu per part in the bag, listing the empty places it could go. Right places first.
+static func bag_menus(into: Node, body: Body, chosen_one: Callable, namer: Callable) -> void:
+	var gone := body.missing()
+	for id in World.bag(Link.me).slice(0, 24):
+		var part: Dictionary = World.ledger.part(id)
+		var menu := MenuButton.new()
+		menu.flat = false
+		menu.text = "%s's %s" % [World.person_name(part["owner"]), PartCatalog.part_name(part["kind"]).to_lower()]
+		menu.disabled = gone.is_empty()
+		var kind := PartCatalog.get_kind(part["kind"])
+		menu.tooltip_text = "%s\n%s\n%s" % [kind["power"], kind["flaw"], kind["memory"]]
+		var spots := gone.duplicate()
+		spots.sort_custom(func(a: StringName, b: StringName) -> bool: return int(Body.SOCKETS[a] == kind["slot"]) > int(Body.SOCKETS[b] == kind["slot"]))
+		for s: StringName in spots:
+			menu.get_popup().add_item(namer.call(s) + ("" if Body.SOCKETS[s] == kind["slot"] else "   (that's wrong, but fine)"))
+		menu.get_popup().index_pressed.connect(func(i: int) -> void: chosen_one.call(id, spots[i]))
+		into.add_child(menu)
 
 
 func open_sewing(id: int, socket: StringName) -> void:

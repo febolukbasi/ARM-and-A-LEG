@@ -172,7 +172,7 @@ func shown_odds(who: String) -> float:
 
 func swap_risk(who: String) -> float:
 	var body: Body = players[who]["body"]
-	var risk := 0.45 - 0.07 * body.stat("steady") + (0.0 if body.can("two_hands") else 0.20)
+	var risk := 0.45 - 0.07 * body.stat("steady") + (0.0 if body.can("two_hands") else 0.20) + (0.12 if players[who].get("bursting", false) else 0.0)
 	return clampf(risk, 0.05, 0.85)
 
 

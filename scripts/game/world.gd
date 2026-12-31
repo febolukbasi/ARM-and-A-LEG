@@ -13,6 +13,10 @@ var ledger := PartLedger.new()
 var bodies: Dictionary = {}
 var people: Dictionary = {}
 var hands_played := 0
+var day := 1
+var clock := 0.0
+var cups: Dictionary = {}
+var bladder: Dictionary = {}
 var _dirty: Dictionary = {}
 
 
@@ -28,6 +32,9 @@ func reset() -> void:
 	bodies.clear()
 	_dirty.clear()
 	hands_played = 0
+	day = 1
+	cups.clear()
+	bladder.clear()
 
 
 func body(person: String) -> Body:
@@ -61,6 +68,15 @@ func person_name(person: String) -> String:
 	return "The House" if person == "house" else person
 
 
+## A cup of tea is worth exactly 0.01% luck, up to ten cups. It wears off overnight.
+func luck_from_tea(person: String) -> float:
+	return 0.0001 * minf(float(cups.get(person, 0.0)), 10.0)
+
+
+func bursting(person: String) -> bool:
+	return float(bladder.get(person, 0.0)) >= 5.0
+
+
 func bag(person: String) -> Array[int]:
 	return ledger.parts_at("bag:" + person)
 
@@ -82,7 +98,7 @@ func save_game() -> void:
 	var file := FileAccess.open(SAVE + ".new", FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify({"version": 1, "hands": hands_played, "ledger": ledger.to_data()}))
+	file.store_string(JSON.stringify({"version": 1, "hands": hands_played, "day": day, "cups": cups, "bladder": bladder, "ledger": ledger.to_data()}))
 	file.close()
 	DirAccess.rename_absolute(SAVE + ".new", SAVE)
 
@@ -98,6 +114,9 @@ func load_game() -> bool:
 		return false
 	ledger.from_data(data["ledger"])
 	hands_played = int(data["hands"])
+	day = int(data.get("day", 1))
+	cups = data.get("cups", {})
+	bladder = data.get("bladder", {})
 	if not ledger.problems().is_empty():
 		push_warning("Save is damaged: %s" % [ledger.problems()])
 		reset()
