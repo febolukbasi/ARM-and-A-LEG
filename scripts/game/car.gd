@@ -4,7 +4,8 @@ extends CharacterBody3D
 ## Arms steer. Legs do the pedals. Without legs the accelerator is a brick: it is on or it is off. A passenger with legs can do it for you.
 
 const TOP := 15.0
-const SEATS := {"driver": Vector3(0.36, 0.0, -0.12), "passenger": Vector3(-0.36, 0.0, -0.12)}
+## Two in front, two behind, two on the roof. The roof is worse, and everybody wants it.
+const SEATS := {"driver": Vector3(0.36, 0.0, -0.12), "passenger": Vector3(-0.36, 0.0, -0.12), "back_l": Vector3(0.36, 0.05, -0.92), "back_r": Vector3(-0.36, 0.05, -0.92), "roof_l": Vector3(0.36, 1.0, -0.55), "roof_r": Vector3(-0.36, 1.0, -0.55)}
 
 signal crashed(force: float)
 signal bumped(what: String)

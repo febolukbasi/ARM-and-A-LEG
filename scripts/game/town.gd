@@ -375,7 +375,8 @@ func _make_car() -> void:
 
 ## seats: who drives and who sits beside them.
 func _take_seat(seats: Array) -> void:
-	var now := "driver" if seats[0] == Link.me else ("passenger" if seats[1] == Link.me else "")
+	var mine := seats.find(Link.me)
+	var now: String = Car.SEATS.keys()[mine] if mine >= 0 else ""
 	car.running(seats[0] != "")
 	if seats[1] == "":
 		car.helper = 0.0
@@ -398,7 +399,7 @@ func _take_seat(seats: Array) -> void:
 				break
 	else:
 		_prompt.text = ""
-		note("W and S: pedals.  A and D: steer.  Shift: brake.  E: get out." if now == "driver" else "If your driver has no legs, W and S are yours.")
+		note("W and S: pedals.  A and D: steer.  Shift: brake.  E: get out." if now == "driver" else ("If your driver has no legs, W and S are yours." if now == "passenger" else ("You are on the roof. Hold on to something. Ideally the car." if now.begins_with("roof") else "The back seat. Your job is opinions.")))
 
 
 func _ride(delta: float) -> void:
@@ -412,7 +413,7 @@ func _ride(delta: float) -> void:
 		var pedal := -Input.get_axis("forward", "back")
 		if _seat == "passenger" and Link.is_host():
 			car.helper = pedal
-		Link.stream([car.global_position, car.rotation.y, car.speed, 2 if _seat == "driver" else 3, car.steer if _seat == "driver" else pedal])
+		Link.stream([car.global_position, car.rotation.y, car.speed, 2 + Car.SEATS.keys().find(_seat), car.steer if _seat == "driver" else pedal])
 	if _seat != "driver" or absf(car.speed) < 2.0:
 		return
 	for i in people.count():
@@ -565,7 +566,7 @@ func _on_stream(person: String, data: Array) -> void:
 	var how := int(data[3])
 	(o["rig"] as CharacterRig).visible = how >= 1
 	(o["rig"] as CharacterRig).sitting = how >= 2
-	o["seat"] = "driver" if how == 2 else ("passenger" if how == 3 else "")
+	o["seat"] = Car.SEATS.keys()[how - 2] if how >= 2 and how - 2 < Car.SEATS.size() else ""
 	if how == 2 and data.size() >= 5 and not car.mine:
 		car.to_at = data[0]
 		car.to_turn = float(data[1])

@@ -270,6 +270,14 @@ func _car() -> void:
 	link.to_host("car", {"do": "out"})
 	await _wait(0.2)
 	check(not car.mine and not town.walker.frozen and town.walker.global_position.distance_to(car.global_position) < 4.0, "and out")
+	for i in 7:                                                              # six fit, the seventh walks
+		town.host.where["x%d" % i] = car.global_position
+		story._car("x%d" % i, "in")
+	check(story._riders() == ["x0", "x1", "x2", "x3", "x4", "x5"], "six people fit in the car")
+	for i in 7:
+		story._car("x%d" % i, "out")
+		town.host.where.erase("x%d" % i)
+	check(story._riders().all(func(r: String) -> bool: return r == ""), "and all get out")
 	world.body("p1").lose(&"buttocks", "roam:seat")
 	story.set_flag("seat", 1)
 	story._start_seat()

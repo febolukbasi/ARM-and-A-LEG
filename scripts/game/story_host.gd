@@ -16,7 +16,7 @@ var poker: Node                                                  # the PokerHost
 var talk: Dictionary = {}
 var cards: Dictionary = {}
 var actors: Dictionary = {}                                      # "@name" -> {at, to, turn, speed, mode, ...}
-var car: Dictionary = {"driver": "", "passenger": "", "at": Vector3(22, 0, 2.3), "turn": PI / 2}
+var car: Dictionary = {"driver": "", "passenger": "", "back_l": "", "back_r": "", "roof_l": "", "roof_r": "", "at": Vector3(22, 0, 2.3), "turn": PI / 2}
 var hidden: Dictionary = {}
 var _open: Dictionary = {}                                       # person -> [who, node]
 var _pending: Dictionary = {}                                    # person -> effect to run after the picture cards
@@ -50,7 +50,7 @@ func _ready() -> void:
 
 
 func share() -> void:
-	Link.to_all("story", {"flags": World.flags, "heat": World.heat, "car": [car["driver"], car["passenger"]]})
+	Link.to_all("story", {"flags": World.flags, "heat": World.heat, "car": _riders()})
 
 
 func set_flag(what: String, to: int) -> void:
@@ -297,9 +297,10 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 		"grab": _grab(person, str(data.get("what", "")))
 		"crash":
 			if car["driver"] == person:
-				for who: String in [car["driver"], car["passenger"]]:
+				for who: String in _riders():
 					if who != "":
-						town.sneeze(who, clampf(float(data.get("force", 0.3)), 0.0, 1.0))
+						var up := 1.6 if str(Car.SEATS.find_key(Car.SEATS.values()[_riders().find(who)])).begins_with("roof") else 1.0
+						town.sneeze(who, clampf(float(data.get("force", 0.3)) * up, 0.0, 1.0))
 		"bump":
 			if car["driver"] == person:
 				_bump(str(data.get("what", "")))
@@ -324,7 +325,7 @@ func _on_left(person: String) -> void:
 	shifts.erase(person)
 	if person == defendant:                                                # the court waits; you can start again
 		_close_court()
-	for seat: String in ["driver", "passenger"]:
+	for seat: String in Car.SEATS:
 		if car[seat] == person:
 			car[seat] = ""
 	share()
@@ -332,16 +333,21 @@ func _on_left(person: String) -> void:
 
 # ---------------------------------------------------------------- the car
 
+## Who sits where, in the order of Car.SEATS. Empty seats are "".
+func _riders() -> Array:
+	return Car.SEATS.keys().map(func(seat: String) -> String: return car[seat])
+
+
 func _car(person: String, what: String) -> void:
-	if what == "out" or person in [car["driver"], car["passenger"]]:
-		for seat: String in ["driver", "passenger"]:
+	if what == "out" or person in _riders():
+		for seat: String in Car.SEATS:
 			if car[seat] == person:
 				car[seat] = ""
 	elif what == "in" and where(person).distance_to(car["at"]) < 5.0:
-		if car["driver"] == "":
-			car["driver"] = person
-		elif car["passenger"] == "":
-			car["passenger"] = person
+		for seat: String in Car.SEATS:
+			if car[seat] == "":
+				car[seat] = person
+				break
 	share()
 
 
@@ -471,7 +477,7 @@ func _run_chase(delta: float) -> void:
 		var away := where(target).distance_to(a["at"])
 		nearest = minf(nearest, away)
 		_step(a, Ways.next(a["at"], where(target)), 1.7 if who == "@whole" else 3.35, delta)
-		var driving: bool = target in [car["driver"], car["passenger"]]
+		var driving: bool = target in _riders()
 		if away < 1.15 and not driving:
 			if who.begins_with("@collector"):
 				_do(target, "tibia", "give_any tibia")
@@ -599,7 +605,7 @@ func _run_seat(delta: float) -> void:
 	var dodge := 0.0
 	for p in players():
 		var d := where(p).distance_to(a["at"])
-		if d < 7.0 and not p in [car["driver"], car["passenger"]]:           # they see you coming, somehow
+		if d < 7.0 and not p in _riders():           # they see you coming, somehow
 			speed = 5.6
 			dodge = 2.4 if (where(p) - (a["at"] as Vector3)).dot(Vector3(cos(a["turn"]), 0, -sin(a["turn"]))) < 0.0 else -2.4
 	a["s"] = fposmod(float(a["s"]) + speed * delta, Ways.length())
@@ -626,7 +632,7 @@ func _run_tomas(delta: float) -> void:
 			return
 		_tomas_in = randf_range(140, 260)
 		for p in players():
-			if Ways.room(where(p)) == "" and _cheapest(p) != 0 and not p in [car["driver"], car["passenger"]] and not _open.has(p):
+			if Ways.room(where(p)) == "" and _cheapest(p) != 0 and not p in _riders() and not _open.has(p):
 				var a := _actor("@tomas", where(p) + Vector3([-5.0, 5.0].pick_random(), 0, 0), "creep")
 				a["mark"] = p
 				a["t"] = 0.0

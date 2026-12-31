@@ -162,7 +162,7 @@ Still open from M0: art guide and SPOILERS.md.
 
 ## Resume here (signs, rooms and bigger city pass)
 - Done: signs, room interiors, paper-style panels, night sky, mirror, Marrow Square with market, chapel and harbour, four new people to talk to. `tests/test_square.gd` walks to all of it.
-- Two-player town test: FAILS: host and join do not see each other. Look at this first.
+- Online: `tests/run_town_net.sh GODOT 2` and `... 6` both pass (one person drops out mid-hand with 6). The earlier failure was the default 5 second network timeout while the town loads. Table seats 6, car carries 6 (two on the roof). Still not tried between real computers.
 - Known gaps: hats, wigs and butcher shops, station and police are fronts only; harbour is still dark; FPS and Forward+ look untested; the car cannot reach the square.
 - Next: M5c, then M6 Windows export.
-- Owner decision (31 Dec): online play stays at 2-6 players, as in the brief. The poker table (4 seats) and car (2 seats) must fit 6, or give the extra players something to do. Run the town test with 2 and with 6 copies of the game: all see each other, play a hand, and survive one dropping out.
+- Owner decision (31 Dec): online play stays at 2-6 players.

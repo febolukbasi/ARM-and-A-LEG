@@ -61,7 +61,7 @@ func _run() -> void:
 	if args.is_empty():
 		await _alone()
 	else:
-		await _together(args[0])
+		await _together(args[0], int(args[1]) if args.size() > 1 else 2)
 	print("%d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -153,39 +153,49 @@ func _alone() -> void:
 	check(world.load_game() and world.ledger.parts_at("").size() == parts and world.day == 33, "save and load")
 
 
-func _together(role: String) -> void:
+## role: "host", "join1", "join2"... many: how many people should turn up.
+func _together(role: String, many: int) -> void:
 	link.my_name = role
 	link.set_token("town-test-" + role)
 	world.reset()
 	if role == "host":
 		check(link.host(24633) == "", "hosting works")
 	else:
-		link.join("127.0.0.1", 24633)
-		await _until(func() -> bool: return link.me != "", 20)
-		check(link.me == "p2", "joining works")
+		for tries in 6:                                                    # the host may still be loading
+			link.join("127.0.0.1", 24633)
+			if await _until(func() -> bool: return link.me != "", 6):
+				break
+		check(link.me.begins_with("p") and link.me != "p1", role + " joins")
 	await _open(false)
-	var friend := "p2" if role == "host" else "p1"
-	town.walker.global_position = Vector3(-3 if role == "host" else 3, 0.2, 1.0)
-	check(await _until(func() -> bool: return town._others.has(friend), 20), role + " sees the other player")
-	await _wait(2.0)
-	check(town._others.has(friend) and absf((town._others[friend]["rig"] as Node3D).position.x - (3.0 if role == "host" else -3.0)) < 0.3, role + " sees them in the right place")
-	check(world.ledger.parts_at("body:%s/" % friend).size() == 27, role + " knows what the other is made of")
+	var place := func(person: String) -> float: return -5.0 + 2.0 * int(person.trim_prefix("p"))
+	town.walker.global_position = Vector3(place.call(link.me), 0.2, 1.0)
+	check(await _until(func() -> bool: return town._others.size() == many - 1, 60), "%s sees all %d others (%d)" % [role, many - 1, town._others.size()])
+	await _wait(3.0)
+	var people: Array = town._others.keys()
+	for friend: String in people:
+		check(absf((town._others[friend]["rig"] as Node3D).position.x - (place.call(friend) as float)) < 0.3, "%s sees %s in the right place" % [role, friend])
+		check(world.ledger.parts_at("body:%s/" % friend).size() == 27, "%s knows what %s is made of" % [role, friend])
 	town._sit()
 	if role == "host":
 		town.table.get_node("Host").quick = true
-	check(await _until(func() -> bool: return town.table.seats.has("p1") and town.table.seats.has("p2"), 15), role + " sees both at the table")
-	await _wait(0.5)
+	check(await _until(func() -> bool: return people.all(func(f: String) -> bool: return town.table.seats.has(f)) and town.table.seats.has(link.me), 30), role + " sees everybody at the table")
+	await _wait(1.0)
 	link.to_host("ready")
-	check(await _until(func() -> bool: return town.table.hud.my_turn(), 12), role + " gets a turn")
+	check(await _until(func() -> bool: return town.table.hud.my_turn(), 40), role + " gets a turn")
 	link.to_host("poker", {"do": "bet", "sockets": [&"liver"]})
 	var done := false
-	for i in 80:
+	for i in 300:
 		if not _last("won").is_empty():
 			done = true
 			break
+		if many > 2 and role == "join1" and i == 4:                         # one person's cable falls out mid-hand
+			link.close()
+			return
 		if town.table.hud.my_turn():
 			link.to_host("poker", {"do": "fold" if town.table._view["owed"] > 0 else "check"})
 		await _wait(0.15)
 	check(done, role + " finishes a hand together")
+	if many > 2:
+		check(await _until(func() -> bool: return town._others.size() == many - 2, 10), role + " notices who left")
 	check(world.ledger.problems().is_empty(), role + ": ledger adds up")
-	await _wait(1.5 if role == "join" else 2.5)
+	await _wait(1.5 if role != "host" else 4.0)

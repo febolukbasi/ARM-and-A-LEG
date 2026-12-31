@@ -21,6 +21,10 @@ func _ready() -> void:
 		var gary := HEADS[i] == "gary"
 		var look := {"outfit": "lenny" if gary or rng.randf() < 0.55 else "tony", "head": HEADS[i], "tint": DYES[i % DYES.size()], "nerves": 0.1,
 			"gait": {"sway": rng.randf_range(0.0, 0.10), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.22), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)}}
+		if i > 0:                                                            # one a frame, so nobody's screen freezes
+			await get_tree().process_frame
+			if not is_inside_tree():
+				return
 		var rig := CharacterRig.create(look)
 		add_child(rig)
 		if not gary:                                                       # nearly everyone has sold something
@@ -41,6 +45,9 @@ func _ready() -> void:
 	for i in 9:                                                             # the square has its own regulars, walking round the Kneecap
 		var look := {"outfit": ["ferris", "rosa", "dave", "whole", "tony", "lenny", "collector", "ferris", "rosa"][i], "head": ["elder", "boss", "pirate", "dreamer", "bruiser", "punk", "scarface", "driver", "granny"][i], "tint": DYES[(i + 3) % DYES.size()], "nerves": 0.1,
 			"gait": {"sway": rng.randf_range(0.0, 0.12), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.25), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)}}
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 		var rig := CharacterRig.create(look)
 		add_child(rig)
 		if i % 3 == 0:

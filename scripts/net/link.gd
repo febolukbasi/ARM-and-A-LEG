@@ -28,6 +28,7 @@ var _peers: Dictionary = {}
 
 func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_gone)
+	multiplayer.peer_connected.connect(_be_patient)
 	multiplayer.connected_to_server.connect(func() -> void: _hello.rpc_id(1, VERSION, my_name, _token))
 	multiplayer.connection_failed.connect(func() -> void: _stop("Nobody answered. Check the address and that the host's port %d is open." % PORT))
 	multiplayer.server_disconnected.connect(func() -> void: _stop("The host has left."))
@@ -148,6 +149,13 @@ func _open_host(port: int) -> MultiplayerPeer:
 func _open_join(address: String, port: int) -> MultiplayerPeer:
 	var peer := ENetMultiplayerPeer.new()
 	return peer if address != "" and peer.create_client(address, port) == OK else null
+
+
+## Loading the city can freeze a slow computer for a while. Don't hang up on it; the default gives up after 5 seconds.
+func _be_patient(peer: int) -> void:
+	var enet := multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	if enet != null and enet.get_peer(peer) != null:
+		enet.get_peer(peer).set_timeout(64, 30000, 60000)
 
 
 func _first_person() -> void:

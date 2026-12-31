@@ -120,10 +120,11 @@ func _sit(order: Array) -> void:
 					map.erase(who)
 			worn.erase(who)
 	var mine := maxi(seats.find(Link.me), 0)
+	var wide := 0.86 if seats.size() <= 4 else (PI - TAU / seats.size()) * 0.82      # five or six need the whole table
 	for i in seats.size():
 		var who := seats[(mine + i) % seats.size()]
 		# you sit at the front; the others spread along the far side so you can see every face
-		var angle := 0.0 if i == 0 else PI + lerpf(-0.86, 0.86, 0.5 if seats.size() == 2 else float(i - 1) / (seats.size() - 2)) * (0.75 if seats.size() == 3 else 1.0)
+		var angle := 0.0 if i == 0 else PI + lerpf(-wide, wide, 0.5 if seats.size() == 2 else float(i - 1) / (seats.size() - 2)) * (0.75 if seats.size() == 3 else 1.0)
 		if not rigs.has(who):
 			_add_person(who)
 		var rig: CharacterRig = rigs[who]
