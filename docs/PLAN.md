@@ -85,8 +85,12 @@ Do not mass-produce characters before M3 is approved.
 - NEW: the menu cursor is a detached hand that points, and gets annoyed if you hover too long.
 
 ## Made early (before M0)
-- Four leg models in `assets/parts` (about 105k-130k triangles each; need LODs and a Godot import test). Scripts in `tools/`.
-- Known flaw: `leg_barefoot` toes blend together and are hard to see.
+- 33 part models in `assets/parts` (29 parts + 4 legs), overview in `assets/parts/all_parts_preview.png`. All original and procedural.
+- Rebuild: `python tools/parts/build_parts.py assets/parts [name ...]`; legs: `severed_leg.py`, `leg_variants.py`. Preview: `render_sheet.py`. New part = one function in `organs.py` or `limbs.py`.
+- Tested: all 33 import in Godot 4.8 headless with vertex colours, and Godot generates LODs automatically. NOT tested: how they look in Godot's renderer, FPS.
+- To do: 18k-200k triangles each is heavy, head and torso most. Make lighter base meshes before filling a crowd.
+- To do: no skeletons yet (fingers, jaw, eyes do not move), left/right mirrored versions, more people's variants (skin tone, age, size), sockets for attaching, pores as a normal map.
+- `head` is a test of the face style, not one of the three approved characters. `leg_barefoot` toes still blend together; `foot` has the better toes.
 
 ## Character direction
 - Changed reference man: keep the heavy brow, deadpan stare and crooked nose. Change jaw, head shape, hairline, age, build and clothes; one ear sits lower and is clearly not his.
