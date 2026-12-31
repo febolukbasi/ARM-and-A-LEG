@@ -166,5 +166,5 @@ Still open from M0: art guide and SPOILERS.md.
 - Known gaps: hats, wigs and butcher shops, station and police are fronts only; harbour is still dark; FPS and Forward+ look untested; the car cannot reach the square.
 - M5c is done (`scripts/game/night_host.gd`, `scripts/core/dentist.gd`). Fever 100 starts a 150 second Fever Night for everyone.
 - M6 Windows export works (packed game tested on Linux only). The build is 470 MB, mostly head models and textures: shrink it when adding people.
-- Next: 45+ people and outfits, then the full city.
+- **In progress: people, then special part powers. Read `docs/NEXT_PEOPLE_AND_POWERS.md` first**, then continue with the full city, gambling, quests and jobs, crime and court, ending and polish.
 - Owner decision (31 Dec): online play stays at 2-6 players.

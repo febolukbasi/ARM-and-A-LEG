@@ -160,7 +160,7 @@ def torso(o):
                 if kind == "waistcoat":
                     return smax(d, -ell(np.stack([absx(p), p[..., 1] * .5, z], -1), (.232, 0, .345), (.090, .3, .120)), .003)
                 return smax(d, -arms(p) + .001, .003)
-            L["over"] = (mesh(over, (lo[0], lo[1], -.09), hi, .0032, 70000), cotton(o["main"], .3), .8 if kind == "cardigan" else .6)
+            L["over"] = (mesh(over, (lo[0], lo[1], -.09), hi, .0032, 70000), o.get("over") or cotton(o["main"], .3), .8 if kind == "cardigan" else .6)
             y = lambda x, z: front(lambda q: body(q) - thick - .001, [(x, z)])[0]
             bs = [y(.012, z) for z in np.linspace(-.01, deep - .015, 4)]
             L["buttons"] = (mesh(lambda p: np.min([ell(p, b, (.0072, .0034, .0072)) for b in bs], axis=0), (-.01, -.2, -.05), (.04, 0, .2), .0010, 2400), flat(o.get("button", (.82, .62, .22))), .25)
@@ -365,6 +365,40 @@ def front_top(fn, x, y):
 
 LENNY, TONY = (.72, .50, .38), (.70, .48, .34)
 WOOL = tartan((.52, .08, .07), (.10, .16, .12), (.92, .84, .40))
+def pattern(fn, dirt=.2):
+    """Cloth with a print: fn(points) gives a colour per point, cotton() adds the wear."""
+    def f(v):
+        plain = np.asarray(cotton((1, 1, 1), dirt)(v))
+        return np.clip(plain * fn(v), 0, 1)
+    return f
+
+
+def stripes(a, b, n, axis=2):
+    return pattern(lambda v: np.where((np.sin(v[:, axis] * n) > 0)[:, None], A(*a), A(*b)))
+
+
+def flowers(base, petal, heart):
+    def fn(v):
+        q = v * [1, .7, 1] / .052
+        cell = np.floor(q[:, [0, 2]])
+        r = q[:, [0, 2]] - cell - .5 + .18 * np.sin(cell[:, ::-1] * 7.3)
+        d, a = np.hypot(r[:, 0], r[:, 1]), np.arctan2(r[:, 1], r[:, 0])
+        c = np.where((d < .26 + .13 * np.cos(a * 5))[:, None], A(*petal), A(*base))
+        return np.where((d < .10)[:, None], A(*heart), c)
+    return pattern(fn)
+
+
+def checks(a, b, line):
+    def fn(v):
+        x, z = np.sin(v[:, 0] * 130) > 0, np.sin(v[:, 2] * 130) > 0
+        c = np.where((x ^ z)[:, None], A(*a), A(*b))
+        thin = (np.abs(np.sin(v[:, 0] * 32)) < .07) | (np.abs(np.sin(v[:, 2] * 32)) < .07)
+        return np.where(thin[:, None], A(*line), c)
+    return pattern(fn)
+
+
+SALES, SHIRTY, NAVY, NURSE = checks((.62, .48, .22), (.50, .34, .14), (.45, .08, .06)), flowers((.06, .30, .34), (.94, .52, .34), (.96, .86, .40)), stripes((.86, .84, .78), (.10, .14, .28), 150), cotton((.86, .88, .86), .25)
+
 OUTFITS = dict(
     lenny=dict(tone=LENNY, torso="jacket", bulk=1.12, main=(.20, .115, .065), under=(.80, .74, .60), cloth=leather((.20, .115, .065)), thick=.0135, legs=(.16, .17, .20), belt=True, shoes=(.13, .075, .045)),
     tony=dict(tone=TONY, torso="waistcoat", bulk=.92, main=(.30, .035, .055), under=(.90, .88, .82), bow=(.035, .03, .035), cloth=cotton((.90, .88, .82), .2), cuff=(.93, .91, .86), legs=(.055, .052, .060), crease=1, shoes=(.03, .025, .025), fingers=(1, 0, 1, 0), ring=True),
@@ -375,6 +409,18 @@ OUTFITS = dict(
     ferris=dict(tone=(.78, .66, .54), torso="tee", bulk=.84, main=(.34, .38, .26), under=(.34, .38, .26), sleeve="short", cloth=cotton((.34, .38, .26), .9), legs=(.17, .20, .27), shoes=(.30, .27, .24)),
     rosa=dict(tone=(.60, .40, .28), torso="cardigan", bulk=1.06, main=(.42, .17, .24), under=(.70, .62, .42), cloth=cotton((.42, .17, .24), .6), legs=(.20, .16, .14), sock=cotton((.55, .50, .30), .5), shoe="slipper", slip=WOOL),
     barryskin=dict(tone=(.90, .70, .58), torso="cardigan", bulk=1.08, main=(.16, .30, .30), under=(.86, .80, .66), bow=(.50, .08, .08), cloth=cotton((.16, .30, .30), .3), legs=(.30, .24, .18), crease=1, shoes=(.12, .07, .04)),
+    salesman=dict(tone=(.86, .60, .47), torso="suit", bulk=1.10, main=(.56, .41, .18), over=SALES, under=(.92, .84, .70), tie=(.10, .36, .30), cloth=SALES, legs=(.40, .28, .13), crease=1, shoes=(.62, .60, .56), ring=True),
+    doctor=dict(tone=(.52, .33, .23), torso="suit", bulk=.98, main=(.86, .88, .86), under=(.30, .56, .52), cloth=NURSE, legs=(.30, .56, .52), shoes=(.80, .80, .78), button=(.75, .75, .72)),
+    holiday=dict(tone=(.90, .68, .58), torso="shirt", bulk=1.16, main=(.06, .30, .34), under=(.06, .30, .34), print=SHIRTY, sleeve="short", cloth=SHIRTY, legs=(.74, .66, .50), belt=True, shoes=(.36, .22, .12)),
+    sailor=dict(tone=(.32, .19, .13), torso="tee", bulk=1.08, main=(.86, .84, .78), under=(.86, .84, .78), print=NAVY, cloth=NAVY, legs=(.08, .10, .18), belt=True, shoes=(.05, .04, .04)),
+    gym=dict(tone=(.70, .43, .28), torso="tee", bulk=1.34, main=(.60, .08, .07), under=(.60, .08, .07), sleeve="short", cloth=cotton((.60, .08, .07), .5), legs=(.30, .31, .33), shoes=(.85, .84, .80)),
+    widow=dict(tone=(.90, .76, .69), torso="cardigan", bulk=.88, main=(.035, .033, .040), under=(.16, .13, .17), cloth=cotton((.035, .033, .040), .2), button=(.70, .70, .72), legs=(.05, .045, .055), shoes=(.03, .025, .03), nails=(.25, .02, .05), ring=True),
+    glamour=dict(tone=(.88, .66, .54), torso="waistcoat", bulk=.94, main=(.75, .16, .36), under=(.95, .80, .74), bow=(.92, .70, .30), cloth=cotton((.95, .80, .74), .1), cuff=(.92, .70, .30), legs=(.30, .06, .16), crease=1, shoes=(.75, .16, .36), nails=(.80, .04, .16), ring=True),
+    sunny=dict(tone=(.40, .25, .17), torso="cardigan", bulk=1.04, main=(.80, .56, .12), under=(.30, .16, .10), cloth=cotton((.80, .56, .12), .4), legs=(.26, .30, .20), shoes=(.36, .18, .08), nails=(.52, .30, .26)),
+    tuxedo=dict(tone=(.34, .20, .14), torso="suit", bulk=1.06, main=(.03, .03, .04), under=(.94, .93, .90), bow=(.60, .03, .06), cloth=cotton((.03, .03, .04), .05), legs=(.03, .03, .04), crease=1, shoes=(.02, .02, .02), nails=(.50, .30, .26)),
+    knit=dict(tone=(.74, .53, .37), torso="tee", bulk=.88, main=(.26, .42, .30), under=(.26, .42, .30), print=stripes((.26, .42, .30), (.62, .28, .10), 80), cloth=stripes((.26, .42, .30), (.62, .28, .10), 80), legs=(.24, .19, .14), shoes=(.42, .08, .08)),
+    biker=dict(tone=(.86, .66, .55), torso="jacket", bulk=.94, main=(.035, .033, .036), under=(.34, .05, .07), cloth=leather((.035, .033, .036)), thick=.0135, legs=(.10, .12, .17), belt=True, shoes=(.04, .035, .035), nails=(.05, .05, .06)),
+    workman=dict(tone=(.62, .42, .30), torso="shirt", bulk=1.18, main=(.42, .30, .16), under=(.42, .30, .16), print=tartan((.42, .10, .07), (.08, .07, .07), (.74, .60, .30)), cloth=tartan((.42, .10, .07), (.08, .07, .07), (.74, .60, .30)), legs=(.18, .22, .32), belt=True, shoes=(.30, .20, .09)),
 )
 PIECES = dict(torso=torso, pelvis=pelvis, arm_upper=lambda o: sleeve(o, 0), arm_lower=lambda o: sleeve(o, 1), hand=hand_piece, leg_upper=lambda o: leg(o, 0), leg_lower=lambda o: leg(o, 1), foot=foot)
 BODIES = {f"{who}_{part}": ((lambda f=f, o=o: f(o)), 0) for who, o in OUTFITS.items() for part, f in PIECES.items()}

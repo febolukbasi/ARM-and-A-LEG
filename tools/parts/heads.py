@@ -66,6 +66,64 @@ PEOPLE.update(
                    ears=(.62, .60), tone=(.90, .70, .58), tone2=(.52, .34, .24), blush=.8, iris=((.30, .52, .66), (.30, .52, .66)), hair="bald", brows=(.5, .6, .008), neck=.044, seed=35))
 
 
+# the citizens: one line each
+def same(c):
+    return (c, c)
+
+
+BROWN, BLUE, GREEN, GREY, HAZEL, BLACK = same((.20, .12, .06)), same((.25, .44, .66)), same((.20, .42, .22)), same((.42, .46, .48)), same((.36, .28, .12)), same((.07, .045, .03))
+SHUT = ((-.0005, -.0005), (-.0005, -.0005))
+PEOPLE.update(
+    denise=dict(width=(.90, .98, 1.06, 1.0, .97), tall=1.02, jaw=.0140, cheek=1.3, hollow=.6, brow=.4, bags=.7, lids=((.0050, .0050), (.0040, .0050)), slant=.10, nose=(.95, 1.16, .96), bend=.004, lips=1.25, curve=.006, forehead=.5, ears=(1.0, 1.05),
+                tone=(.55, .35, .25), blush=.5, lipstick=(.80, .20, .10), eyeshadow=(.15, .50, .42), iris=HAZEL, hair="afro", hair_col=(.30, .12, .04), brows=(.6, .8, .006), lashes=.8, earrings=True, neck=.040, seed=41),
+    vince=dict(width=(1.0, 1.02, .98, .98, 1.0), tall=1.03, jaw=.0175, hollow=1.3, cheek=1.0, brow=1.2, bags=.4, lids=SHUT, nose=(1.10, 1.10, 1.16), bend=-.006, lips=.8, curve=.004, forehead=1.2, wrinkle=.3, ears=(.40, .40), tone=(.76, .56, .45), shadow=.5,
+               hair="slick", hair_col=(.52, .50, .48), brows=(1.3, 1.1, .001), neck=.046, seed=42),
+    palm=dict(width=(.84, .88, .95, 1.0, 1.06), tall=1.08, jaw=.0130, hollow=1.0, cheek=.7, brow=.4, bags=.9, eye_r=.0140, lids=((.0064, .0060), (.0064, .0060)), slant=-.12, nose=(.78, 1.10, 1.20), lips=.75, curve=.007, forehead=1.0, ears=(1.12, 1.12),
+              tone=(.93, .75, .66), blush=.9, iris=BLUE, hair="ring", hair_col=(.55, .36, .16), brows=(.6, .7, .009), beard=("moustache", .008), neck=.036, seed=43),
+    phil=dict(width=(1.06, 1.08, 1.04, .98, .94), tall=.99, lean=.012, jaw=.0180, jowl=.6, hollow=.3, cheek=1.1, brow=.9, lids=((.0050, .0050), (.0022, .0040)), slant=.06, bags=1.4, nose=(1.15, 1.0, .98), bend=.010, mouth=1.12, lips=.7, curve=.010, grin=.7, forehead=.9,
+              ears=(1.0, .7), tone=(.86, .60, .47), blush=1.0, shadow=.2, iris=GREEN, hair="slick", hair_col=(.42, .20, .06), brows=(1.0, 1.0, .010), beard=("moustache", .009), neck=.049, seed=44),
+    oops=dict(width=(.88, .90, .94, .98, 1.02), tall=1.10, jaw=.0140, chin=(.014, .015, .018), hollow=1.4, brow=1.1, bags=2.2, eye_r=.0142, lids=((.0078, .0070), (.0048, .0056)), nose=(.90, 1.18, 1.22), lips=.6, curve=-.003, forehead=1.7, wrinkle=.3, ears=(1.18, 1.10),
+              tone=(.80, .61, .50), iris=GREY, hair="messy", hair_col=(.70, .69, .66), brows=(1.8, 1.8, .006), glasses=True, neck=.038, seed=45),
+    mike=dict(width=(1.10, 1.08, 1.02, .98, .97), tall=.97, jaw=.0200, chin=(.025, .018, .016), hollow=.2, cheek=.7, brow=1.25, bags=.6, lids=((.0036, .0044), (.0040, .0044)), slant=-.08, nose=(1.16, .92, .92), bend=-.005, lips=.85, curve=-.007, forehead=.9, ears=(1.0, .95),
+              tone=(.84, .58, .46), blush=.9, shadow=.6, iris=BLUE, hair="buzz", hair_col=(.40, .25, .11), brows=(1.2, 1.1, -.001), neck=.052, seed=46),
+    linda=dict(width=(.90, .95, 1.02, 1.0, .98), tall=.98, jaw=.0140, cheek=.9, hollow=.6, brow=.2, bags=.5, eye_r=.0138, lids=((.0062, .0054), (.0062, .0054)), slant=.08, nose=(.86, .96, .90), lips=1.15, curve=.005, forehead=.2, ears=(.92, .92),
+               tone=(.88, .67, .55), blush=.6, freckles=.5, lipstick=(.72, .10, .16), iris=GREEN, hair="bob", hair_col=(.76, .56, .24), brows=(.6, .8, .006), lashes=1.0, neck=.038, seed=47),
+    oliver=dict(width=(.86, .88, .97, .96, .96), tall=1.07, jaw=.0150, hollow=2.0, cheek=1.4, brow=1.0, bags=.9, lids=((.0050, .0050), (.0050, .0050)), nose=(.90, 1.04, 1.0), bend=.003, lips=.9, curve=.008, forehead=.6, ears=(1.04, 1.04), tone=(.42, .27, .19), blush=.2,
+                iris=BLACK, hair="buzz", hair_col=(.04, .03, .03), brows=(.9, 1.0, .004), beard=("goatee", .014), neck=.036, seed=48),
+    henderson=dict(width=(1.06, 1.12, 1.08, .99, .97), tall=.95, jaw=.0160, jowl=.9, double_chin=.9, hollow=0, cheek=.8, brow=.3, bags=.8, lids=((.0040, .0046), (.0040, .0046)), slant=.04, nose=(.96, .90, .94), lips=1.0, curve=-.006, forehead=.7, ears=(.90, .90),
+                   tone=(.90, .68, .58), blush=1.2, lipstick=(.84, .34, .40), eyeshadow=(.55, .42, .62), iris=BLUE, hair="perm", hair_col=(.50, .22, .10), brows=(.4, .7, .010), earrings=True, neck=.044, seed=49),
+    collective=dict(width=(1.22, 1.20, 1.08, 1.0, .92), tall=.96, jaw=.0230, chin=(.028, .019, .018), chin_out=.005, hollow=.8, cheek=1.2, brow=1.6, bags=.4, eye_r=.0118, lids=((.0034, .0040), (.0034, .0040)), nose=(1.18, .90, .90), bend=.006, lips=.9, curve=.002, forehead=1.0,
+                    ears=(.78, .92), tone=(.70, .43, .28), tone2=(.93, .74, .62), iris=((.20, .12, .06), (.25, .44, .66)), hair="mohawk", hair_col=(.10, .07, .05), brows=(1.3, 1.2, .0), neck=.070, seed=50),
+    ruth=dict(width=(.94, .98, 1.02, 1.0, 1.03), tall=.97, jowl=.6, wrinkle=.6, hollow=.5, cheek=.8, brow=.3, bags=1.2, eye_r=.0142, lids=((.0070, .0058), (.0052, .0058)), slant=-.10, nose=(1.02, .98, 1.0), lips=.9, curve=.004, forehead=1.3, ears=(1.05, 1.05),
+              tone=(.50, .33, .23), blush=.6, lipstick=(.62, .12, .22), iris=BROWN, hair="bun", hair_col=(.62, .60, .58), brows=(.7, .8, .010), glasses=True, neck=.039, seed=51),
+    pim=dict(width=(.84, .88, .92, .98, 1.02), tall=1.04, jowl=.7, wrinkle=1.0, hollow=1.6, cheek=.9, brow=.9, bags=2.4, lids=((.0032, .0050), (.0032, .0050)), slant=-.14, nose=(1.20, 1.30, 1.22), lips=.6, curve=.009, forehead=1.8, ears=(1.35, 1.30), tone=(.84, .64, .50),
+             blush=1.3, iris=HAZEL, hair="ring", hair_col=(.88, .87, .84), brows=(1.8, 1.8, .003), beard=("goatee", .030), neck=.035, seed=52),
+    clive=dict(width=(1.02, 1.06, 1.03, .98, .96), tall=1.0, jaw=.0165, hollow=.4, cheek=1.2, brow=.7, bags=1.6, eye_r=.0144, lids=((.0076, .0064), (.0076, .0064)), slant=.02, nose=(1.0, 1.08, 1.02), mouth=1.10, lips=.8, curve=.012, grin=.6, forehead=1.3, ears=(1.08, 1.0),
+               tone=(.88, .62, .50), blush=1.3, iris=BLUE, hair="parting", hair_col=(.24, .13, .06), brows=(1.0, 1.0, .013), beard=("moustache", .012), neck=.045, seed=53),
+    magician=dict(width=(.80, .86, .95, .97, .96), tall=1.12, jaw=.0130, chin=(.013, .015, .017), chin_out=.007, hollow=1.6, cheek=1.6, brow=1.1, bags=1.0, lids=((.0052, .0044), (.0034, .0044)), slant=.16, nose=(.82, 1.28, 1.14), lips=.7, curve=.005, forehead=.6, ears=(1.05, 1.05),
+                  tone=(.78, .60, .50), eyeshadow=(.10, .08, .14), iris=GREEN, hair="slick", hair_col=(.02, .02, .025), brows=(1.0, 1.1, .015), beard=("goatee", .024), neck=.037, seed=54),
+    baker=dict(width=(1.14, 1.20, 1.12, 1.02, .98), tall=.94, jaw=.0170, jowl=1.0, double_chin=1.1, hollow=0, cheek=1.2, brow=.5, bags=.4, eye_r=.0122, lids=((.0046, .0044), (.0046, .0044)), slant=-.04, nose=(1.10, .86, .88), lips=1.0, curve=.009, forehead=.4, ears=(.90, .90),
+               tone=(.40, .25, .17), blush=.5, iris=BLACK, hair="buzz", hair_col=(.03, .025, .025), brows=(.9, .9, .006), beard=("full", .016), neck=.058, seed=55),
+    widow=dict(width=(.80, .84, .95, .95, .97), tall=1.10, jaw=.0125, hollow=1.8, cheek=1.6, brow=.5, bags=1.5, lids=((.0028, .0046), (.0028, .0046)), slant=.10, nose=(.80, 1.20, 1.10), lips=.9, curve=-.007, forehead=.8, wrinkle=.35, ears=(1.0, 1.0),
+               tone=(.90, .76, .69), blush=.1, lipstick=(.28, .02, .06), eyeshadow=(.22, .16, .24), iris=GREY, hair="long", hair_col=(.10, .09, .10), streak=(.80, .78, .78), brows=(.45, .7, .011), lashes=1.0, earrings=True, neck=.033, seed=56),
+    twin=dict(width=(.88, .90, .96, .97, 1.0), tall=1.03, jaw=.0140, hollow=.9, cheek=.8, brow=.5, bags=.3, eyes=((-.0290, .0150), (.0290, .0150)), lids=((.0056, .0050), (.0056, .0050)), slant=.12, nose=(1.0, .88, .92), lips=1.05, curve=.004, forehead=.2, ears=(1.10, 1.10),
+              tone=(.74, .53, .37), iris=BROWN, hair="messy", hair_col=(.03, .025, .03), brows=(1.0, 1.0, .004), neck=.038, seed=57),
+    sailor=dict(width=(1.04, 1.02, 1.02, 1.0, .96), tall=1.0, jaw=.0190, hollow=.8, cheek=1.0, brow=1.0, bags=1.0, lids=((.0036, .0048), (.0036, .0048)), slant=-.02, nose=(1.28, 1.04, .96), bend=.007, lips=1.1, curve=.003, forehead=1.1, ears=(1.0, 1.1),
+                tone=(.32, .19, .13), blush=.1, scar=True, iris=BROWN, hair="ring", hair_col=(.60, .58, .56), brows=(1.3, 1.2, .001), beard=("full", .034), earrings=True, neck=.051, seed=58),
+    model=dict(width=(.84, .90, 1.03, 1.0, .98), tall=1.05, jaw=.0140, hollow=1.5, cheek=1.7, brow=.2, bags=.2, lids=((.0044, .0050), (.0044, .0050)), slant=.18, nose=(.78, .94, .92), lips=1.45, curve=-.002, forehead=0, ears=(.95, .95), tone=(.38, .23, .16), blush=.3,
+               lipstick=(.55, .10, .16), eyeshadow=(.72, .52, .18), iris=HAZEL, hair="buzz", hair_col=(.80, .72, .50), brow_col=(.05, .035, .03), brows=(.6, .9, .009), lashes=1.0, earrings=True, nose_ring=True, neck=.036, seed=59),
+    clerk=dict(width=(.96, 1.02, 1.04, 1.02, 1.0), tall=.96, jaw=.0150, chin=(.013, .012, .012), hollow=.1, cheek=.3, brow=.3, bags=1.7, eye_r=.0124, lids=((.0030, .0046), (.0030, .0046)), slant=-.10, nose=(.94, .84, .90), lips=.7, curve=-.008, forehead=.8, ears=(1.0, 1.0),
+               tone=(.80, .62, .45), iris=BLACK, hair="parting", hair_col=(.04, .035, .04), brows=(.7, .7, .004), glasses=True, neck=.041, seed=60),
+    singer=dict(width=(1.0, 1.08, 1.08, 1.0, .98), tall=.98, jaw=.0155, jowl=.3, double_chin=.5, hollow=.1, cheek=1.0, brow=.3, bags=.4, eye_r=.0138, lids=((.0050, .0050), (.0050, .0050)), slant=.12, nose=(1.08, .88, .90), mouth=1.15, lips=1.40, curve=.006, forehead=.2, ears=(.9, .9),
+                tone=(.34, .20, .14), blush=.3, lipstick=(.75, .04, .10), eyeshadow=(.55, .20, .55), iris=BROWN, hair="long", hair_col=(.05, .03, .03), brows=(.6, .9, .010), lashes=1.0, earrings=True, neck=.045, seed=61),
+    hippie=dict(width=(.86, .90, .97, .97, .98), tall=1.05, jaw=.0140, hollow=1.0, cheek=.9, brow=.6, bags=1.4, lids=((.0026, .0052), (.0026, .0052)), slant=-.06, nose=(.95, 1.10, 1.06), lips=.9, curve=.008, forehead=.5, ears=(1.0, 1.0), tone=(.85, .62, .48), blush=.8,
+                freckles=.6, iris=GREEN, hair="long", hair_col=(.38, .24, .12), brows=(1.0, 1.0, .006), beard=("full", .045), neck=.039, seed=62),
+    heiress=dict(width=(1.00, 1.04, 1.02, .98, .98), tall=1.0, jaw=.0150, jowl=.8, wrinkle=.25, double_chin=.6, hollow=.4, cheek=1.7, brow=.1, bags=.2, lids=((.0030, .0036), (.0030, .0036)), slant=.24, nose=(.70, .90, .84), mouth=1.10, lips=1.60, curve=.001, forehead=0, ears=(.88, .88),
+                 tone=(.90, .68, .56), blush=.7, lipstick=(.85, .10, .30), eyeshadow=(.30, .55, .72), iris=same((.30, .55, .62)), hair="bun", hair_col=(.88, .76, .50), brows=(.5, .8, .016), lashes=1.0, earrings=True, neck=.042, seed=63),
+    teen=dict(width=(.86, .90, .96, .98, 1.0), tall=1.0, jaw=.0140, hollow=.5, cheek=.6, brow=.5, bags=1.1, lids=((.0034, .0048), (.0034, .0048)), slant=0, nose=(.98, 1.02, 1.0), bend=-.003, lips=1.0, curve=-.006, forehead=.3, ears=(1.12, 1.18), tone=(.86, .66, .55), blush=1.2,
+              freckles=.8, iris=BLUE, hair="mullet", hair_col=(.10, .07, .06), brows=(.8, .9, .002), beard=("moustache", .004), nose_ring=True, neck=.035, seed=64))
+
+
 def near(fn, p, c, r):
     """Evaluates fn only close to c; elsewhere returns a safe positive distance."""
     q = np.linalg.norm(p - A(*c), axis=-1)
