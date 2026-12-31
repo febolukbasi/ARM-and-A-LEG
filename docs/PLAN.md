@@ -165,4 +165,4 @@ Still open from M0: art guide and SPOILERS.md.
 - Two-player town test: FAILS: host and join do not see each other. Look at this first.
 - Known gaps: hats, wigs and butcher shops, station and police are fronts only; harbour is still dark; FPS and Forward+ look untested; the car cannot reach the square.
 - Next: M5c, then M6 Windows export.
-- Owner decision (31 Dec): online play is for up to 4 players (replaces 2-6 in the brief). Set the limit to 4 everywhere, and make the town test run with 4 copies of the game: all see each other, share a poker hand, and survive one dropping out.
+- Owner decision (31 Dec): online play stays at 2-6 players, as in the brief. The poker table (4 seats) and car (2 seats) must fit 6, or give the extra players something to do. Run the town test with 2 and with 6 copies of the game: all see each other, play a hand, and survive one dropping out.
