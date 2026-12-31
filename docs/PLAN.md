@@ -165,5 +165,6 @@ Still open from M0: art guide and SPOILERS.md.
 - Online: `tests/run_town_net.sh GODOT 2` and `... 6` both pass (one person drops out mid-hand with 6). The earlier failure was the default 5 second network timeout while the town loads. Table seats 6, car carries 6 (two on the roof). Still not tried between real computers.
 - Known gaps: hats, wigs and butcher shops, station and police are fronts only; harbour is still dark; FPS and Forward+ look untested; the car cannot reach the square.
 - M5c is done (`scripts/game/night_host.gd`, `scripts/core/dentist.gd`). Fever 100 starts a 150 second Fever Night for everyone.
-- Next: M6 Windows export, then people and outfits.
+- M6 Windows export works (packed game tested on Linux only). The build is 470 MB, mostly head models and textures: shrink it when adding people.
+- Next: 45+ people and outfits, then the full city.
 - Owner decision (31 Dec): online play stays at 2-6 players.

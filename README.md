@@ -65,6 +65,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M5a: car, 5 small quests, conversations, police raid, undercover officer, theft, pickpocket, pawnshop
 - [x] M5b: courtroom and first trial, a shift (and smuggling) at Soup of the Day, cooking, night market, "Break a leg"
 - [x] M5c: signs, fuller rooms, Marrow Square; teeth shotgun, Skin Laundry, Fever and Fever Night, the Russian Dentist; online for 2-6
-- [ ] M6: Windows version (next)
+- [x] M6: Windows version (preset "Windows" in `export_presets.cfg`; needs the Godot 4.8 export templates; never yet started on a real Windows PC)
+- [ ] M7: 45+ people and more outfits (next)
 
 Known gaps: buildings other than the House, the flats, the diner, the court and the chapel are fronts only. Most special part powers in `data/parts.json` are descriptions; working so far: stats, accountant's eye (exact odds), luck, and hearing/seeing/moving losses. The bandits only shake hands.
