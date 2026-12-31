@@ -24,15 +24,22 @@ var _calm := 0.0
 var _chase_left := 0.0
 var _tomas_in := 100.0
 var _send := 0.0
+var trials: Dictionary = {}
+var trial: Trial
+var defendant := ""
+var _spare: Array = []
+var shifts: Dictionary = {}
+var _guests: Array[String] = ["The Critic", "Two Mikes", "A vegetarian (he makes exceptions)", "Mrs. Aldgate", "A couple who want someone local", "Sir Roland", "A man eating for one and a half"]
 
 
 func _ready() -> void:
 	talk = JSON.parse_string(FileAccess.get_file_as_string("res://data/talk.json"))
+	trials = JSON.parse_string(FileAccess.get_file_as_string("res://data/trials.json"))
 	cards = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
 	Link.from_person.connect(_on_person)
 	Link.person_joined.connect(func(_p: String, _b: bool) -> void: share.call_deferred())
 	Link.person_left.connect(_on_left)
-	for who: String in ["ferris", "rosa", "elbows", "pawl"]:
+	for who: String in ["ferris", "rosa", "elbows", "pawl", "roland", "desmond", "critic", "judge", "nigel"]:
 		World.ensure(who)
 	_stock()
 	if World.flag("seat") == 1:
@@ -84,7 +91,7 @@ func _near(person: String, who: String) -> bool:
 		return actors.has("@seat") and (actors["@seat"]["at"] as Vector3).distance_to(where(person)) < 5.0
 	if poker != null and (poker.get("npcs") as Array).has(who):
 		return Ways.room(where(person)) == "casino" and World.flag("chase") == 0
-	var spot: Array = World.people.get(who, {}).get("place", [])
+	var spot: Array = World.place(who)
 	return spot.size() == 4 and Vector3(spot[0], spot[1], spot[2]).distance_to(where(person)) < 5.0
 
 
@@ -164,6 +171,8 @@ func _is(person: String, what: String) -> bool:
 		"heat": return World.heat >= w[1].to_float()
 		"tea": return float(World.cups.get(person, 0.0)) > 0.0
 		"bag": return _cheapest(person) != 0 if w[1] == "any" else _in_bag(person, w[1]) != 0
+		"kind": return _of_kind(person, w[1]) != 0
+		"fresh": return World.flag(w[1] + "_day") != World.day
 		"wearing": return World.body(person).part_in(StringName(w[1])) != 0
 	push_error("unknown condition: " + what)
 	return false
@@ -172,6 +181,13 @@ func _is(person: String, what: String) -> bool:
 func _in_bag(person: String, slot: String) -> int:
 	for id in World.bag(person):
 		if PartCatalog.get_kind(World.ledger.kind_of(id))["slot"] == slot:
+			return id
+	return 0
+
+
+func _of_kind(person: String, kind: String) -> int:
+	for id in World.bag(person):
+		if World.ledger.kind_of(id) == kind:
 			return id
 	return 0
 
@@ -212,6 +228,25 @@ func _do(person: String, who: String, what: String) -> void:
 			_show_cards(person, w[1], {"owner": "tattoo", "owner_part": World.person_name(skin.get("owner", "house")) + "'s arm"})
 			if w[1] == "date":
 				World.touch(World.ledger.create("pianist_hand", "barry", "bag:" + person))
+		"today": World.flags[w[1] + "_day"] = World.day
+		"give_slot", "give_kind":
+			var id := _in_bag(person, w[2]) if w[0] == "give_slot" else _of_kind(person, w[1])
+			if id != 0:
+				World.ledger.move(id, "bag:" + w[1] if w[0] == "give_slot" else w[2])
+				if w[0] == "give_slot":
+					for socket: StringName in Body.SOCKETS:
+						if Body.SOCKETS[socket] == w[2] and World.body(w[1]).part_in(socket) != 0 and String(socket).ends_with("_l"):
+							_spare = [id, socket]
+		"take_from":
+			for id in World.body(w[1]).lose(StringName(w[2]), "bag:" + person):
+				tell(person, "%s goes in your bag. It takes a bow." % PartCatalog.part_name(World.ledger.kind_of(id)))
+			if not _spare.is_empty():
+				World.body(w[1]).attach(_spare[0], _spare[1])
+				World.touch(_spare[0])
+				_spare = []
+		"trial": _open_trial(person, w[1])
+		"shift": _open_shift(person)
+		"market": _market(person)
 		"trade": Link.to_person(person, "event", {"type": "trade"})
 		"evidence":
 			var id := _cheapest(person, true)
@@ -254,6 +289,10 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 			else:
 				_pick(person, int(data.get("pick", -1)))
 		"trade": _trade(person, data)
+		"court": _court(person, data)
+		"kitchen": _kitchen(person, data)
+		"cook": _cook(person, data)
+		"sell": _sell(person, data)
 		"car": _car(person, str(data.get("do", "")))
 		"grab": _grab(person, str(data.get("what", "")))
 		"crash":
@@ -282,6 +321,9 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 func _on_left(person: String) -> void:
 	_open.erase(person)
 	hidden.erase(person)
+	shifts.erase(person)
+	if person == defendant:                                                # the court waits; you can start again
+		_close_court()
 	for seat: String in ["driver", "passenger"]:
 		if car[seat] == person:
 			car[seat] = ""
@@ -334,6 +376,12 @@ func _process(delta: float) -> void:
 	_run_chase(delta)
 	_run_seat(delta)
 	_run_tomas(delta)
+	for p: String in shifts:
+		var k: Kitchen = shifts[p]
+		var was := k.order
+		k.step(delta)
+		if k.order != was:
+			_share_shift(p)
 	_send += delta
 	if _send > 0.08:
 		_send = 0.0
@@ -461,6 +509,10 @@ func end_chase(why: String) -> void:
 ## One strange thing per night at most, and never while something else is going on.
 func new_day() -> void:
 	_stock()
+	for id in World.ledger.parts_at("court:"):                             # paperweights have served their time
+		if World.day >= World.flag("court_until"):
+			World.ledger.move(id, "bag:" + World.ledger.place_of(id).trim_prefix("court:"))
+			set_flag("court", 9)
 	var who: String = players().pick_random() if not players().is_empty() else Link.me
 	var body := World.body(who)
 	if World.flag("seat") == 0 and World.day >= 2 and World.ledger.part(body.part_in(&"buttocks")).get("owner", "") == who:
@@ -476,6 +528,9 @@ func new_day() -> void:
 				set_flag("survey", 1)
 				_show_cards(who, "theft", {"part": part})
 				return
+	elif World.flag("court") == 0 and World.day >= 5:
+		set_flag("court", 1)
+		_show_cards(who, "summons")
 
 
 func _return_stolen(person: String) -> void:
@@ -671,3 +726,191 @@ func _trade(person: String, data: Dictionary) -> void:
 	World.ledger.move(want, "bag:" + person)
 	World.save_game()
 	_trade(person, {})
+
+
+# ---------------------------------------------------------------- court
+
+func _open_trial(person: String, which: String) -> void:
+	if trial != null:
+		tell(person, "The court is busy with somebody else.")
+		return
+	var found: Array[String] = []
+	for e: String in trials[which]["evidence"]:
+		if World.flag("ev_" + e) == 1:
+			found.append(e)
+	var body := World.body(person)
+	trial = Trial.new(which, trials, found, {"charm": body.stat("charm"), "nerve": body.stat("nerve"), "focus": body.stat("focus")}, body.part_in(&"tongue") == 0)
+	defendant = person
+	_open.erase(person)
+	Link.to_person(person, "talk", {})
+	_share_trial()
+
+
+func _share_trial() -> void:
+	var v := trial.view()
+	v["defendant"] = defendant
+	v["name"] = World.person_name(defendant)
+	for p in players():                                                    # friends in the room can watch
+		if p == defendant or Ways.room(where(p)) == "court":
+			Link.to_person(p, "court", v)
+	var on_stand: String = "" if trial.phase != "witness" else ["@crumb", "@dave"][mini(trial.witness, 1)]
+	for who: String in ["@crumb", "@dave"]:
+		if who == on_stand and not actors.has(who):
+			_actor(who, Vector3(25.6, 0.45, 13.4), "stand")["turn"] = 2.6
+		elif who != on_stand and actors.has(who):
+			actors.erase(who)
+			Link.to_all("event", {"type": "gone", "who": who})
+
+
+func _court(person: String, data: Dictionary) -> void:
+	if trial == null or person != defendant:
+		return
+	if data.get("do", "") == "leave":
+		if trial.phase == "done":
+			_sentence()
+		_close_court()
+		return
+	var problem := trial.act(data)
+	if problem != "":
+		Link.to_person(person, "event", {"type": "subtitle", "text": problem})
+	_share_trial()
+
+
+func _sentence() -> void:
+	if World.flag("court") == 9:
+		return
+	if trial.innocent:
+		World.touch(World.ledger.create("judge_tongue", "judge", "bag:" + defendant))
+		tell(defendant, "The judge's tongue goes in your bag. It has already corrected you twice.")
+		set_flag("court", 9)
+	elif World.body(defendant).lose(&"hand_l", "court:" + defendant).is_empty():
+		tell(defendant, "There is no left hand to punish. The court gives you a stern look instead, and a bill for the look.")
+		set_flag("court", 9)
+	else:
+		World.flags["court_until"] = World.day + 3
+		set_flag("court", 8)
+	heat(-30)
+	World.save_game()
+
+
+func _close_court() -> void:
+	trial = null
+	defendant = ""
+	for p in players():
+		Link.to_person(p, "court", {})
+	for who: String in ["@crumb", "@dave"]:
+		if actors.has(who):
+			actors.erase(who)
+			Link.to_all("event", {"type": "gone", "who": who})
+
+
+# ---------------------------------------------------------------- work, cooking and the night market
+
+func _open_shift(person: String) -> void:
+	if World.flag("shift_day") == World.day:
+		return
+	World.flags["shift_day"] = World.day
+	var kinds := PartCatalog.kinds().keys().filter(func(k: String) -> bool: return not PartCatalog.get_kind(k)["slot"] in ["heart", "head", "brain", "skin"] and k != "famous_leg")
+	kinds.shuffle()
+	var stock: Array[String] = []
+	stock.assign(kinds.slice(0, Kitchen.ORDERS))
+	_guests.shuffle()
+	shifts[person] = Kitchen.new(stock, _guests, World.body(person).stat("steady"))
+	_open.erase(person)
+	Link.to_person(person, "talk", {})
+	_share_shift(person)
+
+
+func _share_shift(person: String) -> void:
+	var k: Kitchen = shifts[person]
+	var v := k.view()
+	if k.done:
+		var caught := not k.pocket.is_empty() and randf() < k.risk()
+		v["caught"] = caught
+		if caught:
+			heat(6)
+			World.flags["desmond_caught"] = World.flag("desmond_caught") + 1
+		else:
+			for kind in k.pocket:
+				World.touch(World.ledger.create(kind, ["critic", "roland", "desmond", "pawl"].pick_random(), "bag:" + person))
+		if k.tips >= 25:
+			var tip: String = ["plain_ear", "plain_foot", "plain_kidney", "gold_teeth"][clampi((k.tips - 25) / 8, 0, 3)]
+			World.touch(World.ledger.create(tip, "critic", "bag:" + person))
+			v["tip"] = PartCatalog.part_name(tip)
+		shifts.erase(person)
+		World.save_game()
+	Link.to_person(person, "kitchen", v)
+
+
+func _kitchen(person: String, data: Dictionary) -> void:
+	if not shifts.has(person):
+		return
+	var k: Kitchen = shifts[person]
+	var ok := false
+	match str(data.get("do", "")):
+		"start": ok = k.start(str(data.get("way", "")))
+		"serve": ok = k.serve()
+		"take": ok = k.take()
+	if ok:
+		_share_shift(person)
+
+
+## At home the pan is on your own computer; the host only accepts sensible results.
+func _cook(person: String, data: Dictionary) -> void:
+	var id := int(data.get("part", 0))
+	var at := float(data.get("heat", 0.0))
+	if World.ledger.place_of(id) != "bag:" + person or World.ledger.part(id).has("cooked") or not is_finite(at) or not data.get("way", "") in Kitchen.WAYS.keys() or World.ledger.kind_of(id) in ["famous_leg", "loaner_heart", "plain_heart"]:
+		tell(person, "Not that one. You'd never forgive yourself.")
+		return
+	var part := World.ledger.part(id)
+	var q := Kitchen.quality(at, "properly done")
+	part["cooked"] = snappedf(q, 0.01)
+	World.touch(id)
+	tell(person, "%s, %s. %s" % [PartCatalog.part_name(part["kind"]), {"fry": "fried", "boil": "boiled", "reheat": "reheated"}[data["way"]], "It smells like Sunday." if q > 0.85 else ("Parts of it are food." if q > 0.35 else "The smoke alarm is a man. He's coughing.")])
+
+
+## Fair price of something at the market. Good cooking adds up to 80 per cent, bad cooking ruins it.
+func worth(id: int) -> int:
+	var part := World.ledger.part(id)
+	return maxi(1, roundi(PartCatalog.value(part["kind"]) * (0.4 + 1.4 * float(part["cooked"]) if part.has("cooked") else 1.0)))
+
+
+const CLAIMS: Array = [["No story. It is what it is.", "", 100.0, 1.0], ["\"One careful owner.\"", "charm", 60.0, 1.35], ["\"It belonged to a dancer.\"", "charm", 42.0, 1.8], ["\"This was Sir Roland's.\"", "nerve", 25.0, 2.6]]
+
+
+func _market(person: String) -> void:
+	var goods: Array = []
+	for id in World.bag(person):
+		goods.append([id, worth(id)])
+	var claims: Array = []
+	for c: Array in CLAIMS:
+		claims.append([c[0], 100 if c[1] == "" else roundi(chance(person, c[1], c[2]) * 100), c[3]])
+	Link.to_person(person, "market", {"goods": goods, "claims": claims})
+
+
+func _sell(person: String, data: Dictionary) -> void:
+	var id := int(data.get("part", 0))
+	var i := int(data.get("claim", 0))
+	if not _near(person, "nigel") or World.ledger.place_of(id) != "bag:" + person or i < 0 or i >= CLAIMS.size():
+		return
+	var c: Array = CLAIMS[i]
+	var truth: bool = i == 3 and World.ledger.part(id)["owner"] == "roland"
+	var believed: bool = c[1] == "" or truth or randf() < chance(person, c[1], c[2])
+	var pay := worth(id) * (float(c[3]) if believed else 0.6)
+	var got: Array[String] = []
+	var kinds := PartCatalog.kinds().keys().filter(func(k: String) -> bool: return not PartCatalog.get_kind(k)["slot"] in ["heart", "head", "brain"] and k != "famous_leg")
+	while got.size() < 5:                                                  # paid in parts, largest first, never more than it is worth
+		var fits := kinds.filter(func(k: String) -> bool: return PartCatalog.value(k) <= pay)
+		if fits.is_empty():
+			break
+		fits.sort_custom(func(a: String, b: String) -> bool: return PartCatalog.value(a) > PartCatalog.value(b))
+		var k: String = fits.slice(0, 6).pick_random()
+		pay -= PartCatalog.value(k)
+		got.append(k)
+	World.ledger.move(id, "eaten" if World.ledger.part(id).has("cooked") else "city")
+	for k in got:
+		World.touch(World.ledger.create(k, ["critic", "nigel", "roland", "crumb"].pick_random(), "bag:" + person))
+	if not believed:
+		heat(3)
+	tell(person, ("\"I knew it! I didn't know it. I'm so sorry I doubted you.\"" if believed and i > 0 else ("\"Thank you. Sorry. Thank you.\"" if i == 0 else "\"That's not true, is it? I'm sorry for noticing. I'll give you a bit less. Sorry.\"")) + ("\nYou get: " + ", ".join(got.map(func(k: String) -> String: return PartCatalog.part_name(k).to_lower())) + "." if not got.is_empty() else "\nHe gives you a button."))
+	_market(person)

@@ -818,6 +818,14 @@
 				],
 				"options": [
 					{
+						"say": "Did you wash a left hand last Thursday?",
+						"if": [
+							"flag court 1",
+							"!flag ev_ticket 1"
+						],
+						"to": "ticket"
+					},
+					{
 						"say": "What do people bring in?",
 						"to": "stains"
 					},
@@ -931,6 +939,18 @@
 						"to": ""
 					}
 				]
+			},
+			"ticket": {
+				"text": "I did, love. Lavender soak, six o'clock, overnight. It was no trouble. It hummed. Here's the ticket.",
+				"do": [
+					"set ev_ticket 1"
+				],
+				"options": [
+					{
+						"say": "You've saved a hand's life.",
+						"to": ""
+					}
+				]
 			}
 		}
 	},
@@ -1012,6 +1032,20 @@
 				"text": "Good evening. Returns and Complaints. Do you have a receipt? No? Then nothing has happened to you, and we're pleased for you.",
 				"options": [
 					{
+						"say": "Do you deliver spare hands? On Thursdays?  {check charm 45}",
+						"if": [
+							"flag court 1",
+							"!flag ev_survey 1"
+						],
+						"check": [
+							"charm",
+							45,
+							"slip",
+							"noslip"
+						],
+						"to": ""
+					},
+					{
 						"say": "What is it you people do?",
 						"to": "do"
 					},
@@ -1033,6 +1067,20 @@
 			"complaint": {
 				"text": "Ah, our customer! We took a part from you while you slept. How would you rate the experience, from one to five?",
 				"options": [
+					{
+						"say": "Do you deliver spare hands? On Thursdays?  {check charm 45}",
+						"if": [
+							"flag court 1",
+							"!flag ev_survey 1"
+						],
+						"check": [
+							"charm",
+							45,
+							"slip",
+							"noslip"
+						],
+						"to": ""
+					},
 					{
 						"say": "Five. Gentle, punctual, I barely woke.",
 						"to": "five"
@@ -1150,6 +1198,27 @@
 				"options": [
 					{
 						"say": "...No, thank you.",
+						"to": ""
+					}
+				]
+			},
+			"slip": {
+				"text": "We deliver everything on Thursdays, it's our thing. Here's a copy of the slip. You'd be amazed how rarely people ask nicely.",
+				"do": [
+					"set ev_survey 1"
+				],
+				"options": [
+					{
+						"say": "(Take the delivery slip)",
+						"to": ""
+					}
+				]
+			},
+			"noslip": {
+				"text": "That's confidential. As is the word \"confidential\". Ask me again when I like you more.",
+				"options": [
+					{
+						"say": "Fair enough.",
 						"to": ""
 					}
 				]
@@ -1392,6 +1461,528 @@
 							"let_go"
 						],
 						"to": "hand"
+					}
+				]
+			}
+		}
+	},
+	"desmond": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Hee hee hee. Sorry. A man asked for the soup of the day and I said \"you'll see him in a minute\".",
+					"Come in, come in! Nobody who eats here ever complains. Not afterwards. Hee."
+				],
+				"options": [
+					{
+						"say": "Got any work going?",
+						"if": [
+							"fresh shift"
+						],
+						"to": "work"
+					},
+					{
+						"say": "Teach me to cook.",
+						"to": "teach"
+					},
+					{
+						"say": "What was on the menu last Thursday? At Moi's?",
+						"if": [
+							"flag court 1",
+							"!flag ev_menu 1"
+						],
+						"to": "menu"
+					},
+					{
+						"say": "What's so funny?",
+						"to": "funny"
+					},
+					{
+						"say": "Smells great. Bye.",
+						"to": ""
+					}
+				]
+			},
+			"work": {
+				"text": "Always! Five orders, one pan. Cook them how they ask. And no pinching the stock. I count it. I count it out loud, at night, hee hee.",
+				"options": [
+					{
+						"say": "Give me the apron.",
+						"do": [
+							"shift"
+						],
+						"to": ""
+					},
+					{
+						"say": "Maybe later.",
+						"to": ""
+					}
+				]
+			},
+			"teach": {
+				"text": "Frying's fast and everyone comes to look. Boiling's slow and forgiving, like my mother. Reheating is for people with nothing left to lose. There's a ring by your kettle at home. Cook it, then sell it to Nigel. He'll cry, but he'll pay.",
+				"options": [
+					{
+						"say": "Thanks, Desmond.",
+						"to": ""
+					}
+				]
+			},
+			"menu": {
+				"text": "Moi's? I keep all his menus. I cut his face out of them. There you go: Thursday. No soup! Hee! He was using the elbow!",
+				"do": [
+					"set ev_menu 1"
+				],
+				"options": [
+					{
+						"say": "Why do you keep his menus?",
+						"to": "funny"
+					}
+				]
+			},
+			"funny": {
+				"text": "(He stops laughing at once. He thinks about it for a long time.) ...The radishes.",
+				"options": [
+					{
+						"say": "(Leave slowly)",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"critic": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"I only eat left sides. The right side of anything is commercial.",
+					"The broth had notes of cellar. The spoon had notes of someone called Pete."
+				],
+				"options": [
+					{
+						"say": "How many stars for this place?",
+						"to": "stars"
+					},
+					{
+						"say": "Enjoy your meal.",
+						"to": ""
+					}
+				]
+			},
+			"stars": {
+				"text": "Two. There were three, but one of them asked to leave.",
+				"options": [
+					{
+						"say": "Harsh.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"roland": {
+		"start": [
+			[
+				"flag leg 0",
+				"hello"
+			],
+			[
+				"flag leg 1",
+				"contract"
+			],
+			[
+				"",
+				"after"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Yes, it's me. Yes, that's the leg. You may look, but don't clap, it only encourages the other one."
+				],
+				"options": [
+					{
+						"say": "What's so special about the leg?",
+						"to": "special"
+					},
+					{
+						"say": "Never heard of you.",
+						"to": "never"
+					},
+					{
+						"say": "Good evening, Sir Roland.",
+						"to": ""
+					}
+				]
+			},
+			"special": {
+				"text": "It has played Hamlet. I was there, but it was the leg they came for. The Tribune called me \"attached\".",
+				"options": [
+					{
+						"say": "Moving.",
+						"to": ""
+					}
+				]
+			},
+			"never": {
+				"text": "(He is quiet.) The leg heard that.",
+				"options": [
+					{
+						"say": "Sorry, leg.",
+						"to": ""
+					}
+				]
+			},
+			"contract": {
+				"text": "Autograph? The leg signs from two to four. I just hold the pen.",
+				"options": [
+					{
+						"say": "I've brought you a more photogenic one. Straight swap?",
+						"if": [
+							"bag leg"
+						],
+						"do": [
+							"give_slot roland leg",
+							"take_from roland leg_l",
+							"set leg 2"
+						],
+						"to": "swap"
+					},
+					{
+						"say": "Museum of Marrow. The leg has won Leg of the Year. We'll need it for the ceremony.  {check charm 35}",
+						"if": [
+							"fresh roland"
+						],
+						"check": [
+							"charm",
+							35,
+							"museum",
+							"nomuseum"
+						],
+						"do": [
+							"today roland"
+						],
+						"to": ""
+					},
+					{
+						"say": "Your leg called. It wants to go solo.  {check nerve 30}",
+						"if": [
+							"fresh roland"
+						],
+						"check": [
+							"nerve",
+							30,
+							"solo",
+							"nosolo"
+						],
+						"do": [
+							"today roland"
+						],
+						"to": ""
+					},
+					{
+						"say": "Just looking.",
+						"to": ""
+					}
+				]
+			},
+			"swap": {
+				"text": "Oh! Look at the calf on that. And no fan mail. Do you know how tired I am? Take it. Tell it I was good in Hamlet too.",
+				"options": [
+					{
+						"say": "(Leave with a famous leg)",
+						"to": ""
+					}
+				]
+			},
+			"museum": {
+				"text": "At LAST. Take it. Mind the knee, it's had work. Will there be canapés? Don't tell me. It'll tell me.",
+				"do": [
+					"take_from roland leg_l",
+					"set leg 2"
+				],
+				"options": [
+					{
+						"say": "There will be canapés.",
+						"to": ""
+					}
+				]
+			},
+			"nomuseum": {
+				"text": "The museum closed. I closed it. I fell on it, in the interval. Try again tomorrow, with a hat.",
+				"options": [
+					{
+						"say": "Tomorrow, then.",
+						"to": ""
+					}
+				]
+			},
+			"solo": {
+				"text": "(He looks down. The leg does not look back.) ...I always knew. Go. GO! No, don't look at me. Is it looking at me?",
+				"do": [
+					"take_from roland leg_l",
+					"set leg 2"
+				],
+				"options": [
+					{
+						"say": "It waved.",
+						"to": ""
+					}
+				]
+			},
+			"nosolo": {
+				"text": "Nonsense, we had breakfast together. We had YOUR sort of breakfast together. Off you hop. Ask me tomorrow.",
+				"options": [
+					{
+						"say": "Tomorrow, then.",
+						"to": ""
+					}
+				]
+			},
+			"after": {
+				"text": [
+					"I'm resting. Half of me is touring.",
+					"It hasn't written. It can't write, but still."
+				],
+				"options": [
+					{
+						"say": "Break a leg, Sir Roland.",
+						"to": "broke"
+					}
+				]
+			},
+			"broke": {
+				"text": "That is in very poor taste. (He writes it down.)",
+				"options": [
+					{
+						"say": "Goodnight.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"judge": {
+		"start": [
+			[
+				"flag court 1",
+				"ready"
+			],
+			[
+				"flag court 8",
+				"weight"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Court is not in session. I'm just sitting high up for the view.",
+					"If you've done something, do say. If you haven't, there's always tomorrow."
+				],
+				"options": [
+					{
+						"say": "Good day, Your Honour.",
+						"to": ""
+					}
+				]
+			},
+			"ready": {
+				"text": "Ah. The hand. And you've brought its owner, how thoughtful. Are we ready? You may pick three jurors. They've all been washed.",
+				"options": [
+					{
+						"say": "Ready. (Start the trial)",
+						"do": [
+							"trial hand"
+						],
+						"to": ""
+					},
+					{
+						"say": "What do I need?",
+						"to": "need"
+					},
+					{
+						"say": "I need more time.",
+						"to": ""
+					}
+				]
+			},
+			"need": {
+				"text": "Evidence, usually. Somebody washed it. Somebody delivered something. Somebody keeps old menus. And hands can write, you know. You might simply ask it. (There's a pen on the clerk's desk.)",
+				"options": [
+					{
+						"say": "(Give your left hand the pen)",
+						"if": [
+							"wearing hand_l",
+							"!flag ev_writing 1"
+						],
+						"do": [
+							"set ev_writing 1"
+						],
+						"to": "write"
+					},
+					{
+						"say": "I'll look around.",
+						"to": ""
+					}
+				]
+			},
+			"write": {
+				"text": "(It writes for some time. It has nicer handwriting than you. It underlines the word \"right\". It adds a small drawing of the two of you, holding itself.)",
+				"options": [
+					{
+						"say": "(Fold it carefully)",
+						"to": ""
+					}
+				]
+			},
+			"weight": {
+				"text": "Your hand is doing splendidly. Not one page lost. It tapped out a whole opera yesterday; I've had it moved to the comedies.",
+				"options": [
+					{
+						"say": "Can I have it back early?",
+						"to": "early"
+					},
+					{
+						"say": "Tell it I said hello.",
+						"to": ""
+					}
+				]
+			},
+			"early": {
+				"text": "Three days is three days. It's teaching the stapler to share.",
+				"options": [
+					{
+						"say": "All right.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"nigel": {
+		"start": [
+			[
+				"flag leg 2",
+				"deliver"
+			],
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Oh no. A customer. Welcome. I hate this. Everything's for sale. Please don't tell anyone. The sign says so too.",
+					"I've already been robbed twice today. I said sorry both times. What are you selling?"
+				],
+				"options": [
+					{
+						"say": "I've got something to sell.",
+						"do": [
+							"market"
+						],
+						"to": ""
+					},
+					{
+						"say": "Any special jobs?",
+						"if": [
+							"flag leg 0"
+						],
+						"to": "job"
+					},
+					{
+						"say": "Why do you do this, Nigel?",
+						"to": "why"
+					},
+					{
+						"say": "You never saw me.",
+						"to": "saw"
+					}
+				]
+			},
+			"why": {
+				"text": "I answered an advert. It said \"no nerves required\", and I thought, well, I've got plenty, they can have some.",
+				"options": [
+					{
+						"say": "Chin up.",
+						"to": "saw"
+					}
+				]
+			},
+			"saw": {
+				"text": "I did, though! I saw all of you! I'll have to write it down so I don't forget to forget it!",
+				"options": [
+					{
+						"say": "Goodnight, Nigel.",
+						"to": ""
+					}
+				]
+			},
+			"job": {
+				"text": "There's a client. I can't say who. It's Mrs. Aldgate at number nine. She wants Sir Roland Thigh's left leg. The actor. She'll pay three legs for it. Three! She says she's got them spare, and I didn't ask, I just screamed.",
+				"do": [
+					"set leg 1"
+				],
+				"options": [
+					{
+						"say": "Consider it broken.",
+						"to": ""
+					}
+				]
+			},
+			"deliver": {
+				"text": "Is that... oh no. Oh no, it's gorgeous. Put it down! Don't put it down! Is it looking for its light?",
+				"options": [
+					{
+						"say": "One famous leg. Three legs, please.",
+						"if": [
+							"kind famous_leg"
+						],
+						"do": [
+							"give_kind famous_leg city",
+							"give dancer_leg roland",
+							"give plain_leg house",
+							"give plain_leg house",
+							"set leg 9"
+						],
+						"to": "paid"
+					},
+					{
+						"say": "I've got something to sell.",
+						"do": [
+							"market"
+						],
+						"to": ""
+					},
+					{
+						"say": "I'm still wearing it. / I'll be back.",
+						"to": ""
+					}
+				]
+			},
+			"paid": {
+				"text": "There. Three. I've done it. I've done a crime, and I've given a receipt, and it's got my name on it. Why did I put my name on it?",
+				"options": [
+					{
+						"say": "Pleasure, Nigel.",
+						"to": ""
 					}
 				]
 			}

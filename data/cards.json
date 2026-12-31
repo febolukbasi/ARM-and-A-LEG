@@ -1,5 +1,26 @@
 {
-	"date": ["Eight o'clock. The eel shop. Moira has put a cloth on the counter.", "Barry sits down. Barry stands up again, for the pleasure of it.", "She asks about the {owner} on his {owner_part}. He says it's a long story and most of it is somebody else's.", "At ten it starts to slip. She holds it up for him by the shoulders, and they dance like that until they close.", "In the morning there's a parcel at your place at the table. \"From us both.\" It's a pianist's hand. It bows."],
-	"seat": ["You wake up lower than usual.", "The bed is flat where you are, which is new.", "There's a note on the pillow. It was clearly written by sitting on a pen.", "\"We need some space. You've been taking up all of it.\""],
-	"theft": ["You sleep very well. Suspiciously well.", "There's a receipt on the pillow: \"1 x {part}. Thank you for your custom.\"", "And a survey. \"How did we do?\" There's a box to tick, and a small, clean pencil."]
+	"date": [
+		"Eight o'clock. The eel shop. Moira has put a cloth on the counter.",
+		"Barry sits down. Barry stands up again, for the pleasure of it.",
+		"She asks about the {owner} on his {owner_part}. He says it's a long story and most of it is somebody else's.",
+		"At ten it starts to slip. She holds it up for him by the shoulders, and they dance like that until they close.",
+		"In the morning there's a parcel at your place at the table. \"From us both.\" It's a pianist's hand. It bows."
+	],
+	"seat": [
+		"You wake up lower than usual.",
+		"The bed is flat where you are, which is new.",
+		"There's a note on the pillow. It was clearly written by sitting on a pen.",
+		"\"We need some space. You've been taking up all of it.\""
+	],
+	"theft": [
+		"You sleep very well. Suspiciously well.",
+		"There's a receipt on the pillow: \"1 x {part}. Thank you for your custom.\"",
+		"And a survey. \"How did we do?\" There's a box to tick, and a small, clean pencil."
+	],
+	"summons": [
+		"There's a knock. It's a police hand, alone, holding an envelope.",
+		"\"To the left hand of the household. You are charged with the murder of Mr. Crumb, baker, on Thursday.\"",
+		"\"Please bring the rest of the body as a character witness.\"",
+		"Your left hand has read it over your shoulder. It goes very quiet."
+	]
 }

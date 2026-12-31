@@ -370,5 +370,228 @@
 		"lines": [
 			"Mind the tie."
 		]
+	},
+	"desmond": {
+		"name": "Giggling Desmond",
+		"outfit": "tony",
+		"head": "giggler",
+		"tint": [
+			1.0,
+			0.95,
+			0.88
+		],
+		"nerves": 0,
+		"place": [
+			-12.6,
+			0.15,
+			14.6,
+			3.14159
+		],
+		"gait": {
+			"bounce": 1.6,
+			"sway": 0.05
+		},
+		"lines": [
+			"Hee hee. Order up."
+		]
+	},
+	"roland": {
+		"name": "Sir Roland Thigh",
+		"outfit": "tony",
+		"head": "scarface",
+		"tint": [
+			1.0,
+			0.72,
+			0.82
+		],
+		"place": [
+			-14.6,
+			0.15,
+			9.6,
+			2.2
+		],
+		"special": {
+			"leg_l": "famous_leg"
+		},
+		"gait": {
+			"stoop": -0.08,
+			"swing": 1.3
+		},
+		"lines": [
+			"No photographs. All right, one."
+		]
+	},
+	"critic": {
+		"name": "The Critic",
+		"outfit": "whole",
+		"head": "elder",
+		"tint": [
+			0.75,
+			0.55,
+			0.6
+		],
+		"place": [
+			-8.4,
+			0.15,
+			11.0,
+			4.3
+		],
+		"sit": 0.55,
+		"lines": [
+			"Two stars. One of them fell off."
+		]
+	},
+	"diner1": {
+		"name": "A regular",
+		"outfit": "rosa",
+		"head": "boss",
+		"tint": [
+			0.7,
+			0.8,
+			1.0
+		],
+		"place": [
+			-14.7,
+			0.15,
+			12.0,
+			1.9
+		],
+		"sit": 0.55,
+		"mute": true
+	},
+	"judge": {
+		"name": "Judge Mandible",
+		"outfit": "collector",
+		"head": "elder",
+		"place": [
+			28,
+			1.05,
+			15.4,
+			3.14159
+		],
+		"nerves": 0,
+		"lines": [
+			"Order. Any order."
+		]
+	},
+	"rule": {
+		"name": "Ms. Rule, prosecuting",
+		"outfit": "whole",
+		"head": "boss",
+		"tint": [
+			0.8,
+			0.6,
+			0.75
+		],
+		"place": [
+			31.6,
+			0.15,
+			11.2,
+			3.6
+		],
+		"mute": true
+	},
+	"juror1": {
+		"name": "A juror",
+		"outfit": "ferris",
+		"head": "bruiser",
+		"place": [
+			22.6,
+			0.4,
+			10.0,
+			1.5708
+		],
+		"sit": 0.5,
+		"mute": true
+	},
+	"juror2": {
+		"name": "A juror",
+		"outfit": "rosa",
+		"head": "driver",
+		"tint": [
+			0.8,
+			1.0,
+			0.7
+		],
+		"place": [
+			22.6,
+			0.4,
+			11.3,
+			1.5708
+		],
+		"sit": 0.5,
+		"mute": true
+	},
+	"juror3": {
+		"name": "A juror",
+		"outfit": "dave",
+		"head": "pirate",
+		"tint": [
+			1.0,
+			0.8,
+			0.6
+		],
+		"place": [
+			22.6,
+			0.4,
+			12.6,
+			1.5708
+		],
+		"sit": 0.5,
+		"mute": true
+	},
+	"crumb": {
+		"name": "Mr. Crumb",
+		"outfit": "dave",
+		"head": "dreamer",
+		"tint": [
+			1.0,
+			1.0,
+			0.95
+		],
+		"special": {
+			"hand_l": ""
+		},
+		"lines": [
+			"Much better now."
+		]
+	},
+	"nigel": {
+		"name": "Nervous Nigel",
+		"outfit": "ferris",
+		"head": "nervous",
+		"tint": [
+			0.85,
+			0.85,
+			1.0
+		],
+		"nerves": 1.0,
+		"gait": {
+			"shiver": 0.9,
+			"stoop": 0.12
+		},
+		"places": [
+			[
+				-24,
+				0.15,
+				-57.6,
+				0.2
+			],
+			[
+				26,
+				0.15,
+				-48.4,
+				3.0
+			],
+			[
+				-33.2,
+				0.15,
+				-57.4,
+				0.3
+			]
+		],
+		"lines": [
+			"I hate this."
+		]
 	}
 }

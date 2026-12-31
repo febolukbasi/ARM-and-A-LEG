@@ -152,7 +152,7 @@ func lose(socket: StringName, to: String) -> Array[int]:
 
 ## Puts a part in a socket. neatness is 0 to 1 and comes from the sewing game.
 func attach(id: int, socket: StringName, fix := "sewn", neatness := 1.0) -> bool:
-	if not SOCKETS.has(socket) or not ledger.move(id, place(socket)):
+	if not SOCKETS.has(socket) or ledger.part(id).has("cooked") or not ledger.move(id, place(socket)):
 		return false
 	var data := ledger.part(id)
 	data["fix"] = fix

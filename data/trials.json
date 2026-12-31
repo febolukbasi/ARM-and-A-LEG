@@ -1,0 +1,36 @@
+{
+	"hand": {
+		"title": "The City of Marrow against Your Left Hand",
+		"charge": "Judge Mandible: \"Your left hand is charged with murder, on Thursday, between the soup and the main. How does it plead? Let the record show it is making a gesture.\"",
+		"evidence": {
+			"ticket": {"name": "Laundry ticket", "about": "Grandma Elbows: \"One left hand, soaking. In Thursday at six, out Friday.\""},
+			"survey": {"name": "Collectors' delivery slip", "about": "\"Thursday, 7 pm. One left hand (spare), delivered to the baker's shop. Signed for with a thumbprint.\""},
+			"writing": {"name": "Your hand's own statement", "about": "Written by the hand itself: \"I am left-handed. The bruises are from a right hand. Also I have been a bit lonely.\""},
+			"menu": {"name": "Thursday's menu", "about": "Restaurant Moi, Thursday: \"No soup today. The chef is using his elbow.\""}
+		},
+		"jurors": [
+			{"name": "A retired hangman", "likes": "proof", "about": "Misses the paperwork."},
+			{"name": "Moira from the eels", "likes": "charm", "about": "Cries at adverts."},
+			{"name": "A man who is mostly hat", "likes": "nerve", "about": "Respects shouting."},
+			{"name": "Half-Price Phil", "likes": "proof", "about": "Only hears one side of any argument."},
+			{"name": "Two Mikes", "likes": "nerve", "about": "One seat, two votes, no conversation."},
+			{"name": "A very old baby", "likes": "charm", "about": "He's sixty. He just never grew into it."}
+		],
+		"witnesses": [
+			{"name": "The victim, Mr. Crumb", "intro": "The victim takes the stand in two trips.", "lines": [
+				{"text": "I was murdered on Thursday. I'm much better now, thank you.", "press": "\"Well, I say murdered. I was strangled, I lay down, and I had a very good sleep.\"", "swing": 4},
+				{"text": "I'd just finished my soup at Restaurant Moi when a left hand took me by the throat.", "press": "\"Lovely soup. Oxtail. Or tail, anyway.\"", "swing": 2, "beaten": "menu", "win": "\"No soup on Thursday? Then what did I... Oh. Oh, that was the finger bowl.\" The gallery gasps."},
+				{"text": "It had a cruel grip. A left grip. I'd know those fingers anywhere, they were on my neck.", "press": "\"All right, I had my eyes shut. I always shut them for soup.\"", "swing": 5, "beaten": "writing", "win": "The bruises are measured. The thumb points the wrong way. \"Now you mention it,\" says Mr. Crumb, \"it did feel right.\""}]},
+			{"name": "Constable Dave", "intro": "Constable Dave swears on a book. It's a cookbook. Nobody says anything.", "lines": [
+				{"text": "I saw the accused hand running from the shop at seven. On its fingers, sir. At speed.", "press": "\"It was dark, and I was undercover as a bin.\"", "swing": 4, "beaten": "ticket", "win": "At seven the hand was soaking in lavender. Dave writes this down, crosses out his other notes, and sighs."},
+				{"text": "There were no other left hands in the area. I counted. I ran out of my own fingers, but I counted.", "press": "\"I may have started again at one point.\"", "swing": 3, "beaten": "survey", "win": "A spare left hand, delivered to that very door, at that very hour. In the third row, a gentleman in a nice suit quietly leaves."}]}
+		],
+		"closings": [
+			{"say": "Look at the facts. They fit together better than any of us.", "style": "proof"},
+			{"say": "This hand has held mine for years. Please don't make me clap alone.", "style": "charm"},
+			{"say": "If a hand can be guilty, which of YOU will be missing one by Friday?", "style": "nerve"}
+		],
+		"innocent": "NOT GUILTY. The hand is carried out on a cushion. Judge Mandible is so moved that he leaves you his tongue. He says he'd stopped using it for anything nice.",
+		"guilty": "GUILTY. The hand is sentenced to three days as the judge's paperweight. He hears it's a windy week. You may visit."
+	}
+}

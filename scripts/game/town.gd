@@ -30,6 +30,9 @@ var actors: Actors
 var car: Car
 var _talk: TalkScreen
 var _trade: TradeScreen
+var _papers: Control                                                  # court, kitchen or market: one at a time
+var _stall: Node3D
+var _stall_day := -1
 var _journal: PanelContainer
 var _journal_text: Label
 var _todo: Label
@@ -146,6 +149,13 @@ func _make_uses() -> void:
 	Usable.make(self, flat + Vector3(-0.8, 1.05, 3.45), Vector3(0.9, 0.5, 0.7), "Make a cup of tea", func() -> void:
 		Sounds.play("kettle", 1.0, -6)
 		Link.to_host("tea"))
+	Usable.make(self, flat + Vector3(-1.7, 1.05, 3.45), Vector3(0.6, 0.5, 0.7), "Cook something from your bag", func() -> void:
+		if _papers == null:
+			var k := KitchenScreen.new()
+			k.home = true
+			_open_papers(k)
+			k.closed.connect(_close_papers)
+			_place_papers())
 	Usable.make(self, flat + Vector3(3.55, 0.6, 2.7), Vector3(1.2, 0.8, 2.1), "Sleep until tomorrow", func() -> void: Link.to_host("sleep"))
 	Usable.make(self, flat + Vector3(-4.15, 1.35, 1.0), Vector3(0.4, 1.5, 0.9), "Operate on yourself in the mirror", _open_mirror)
 	Usable.make(self, flat + Vector3(2.0, 1.2, -3.6), Vector3(1.2, 2.3, 0.4), "Use the bathroom (a stranger is in there)", func() -> void: Link.to_host("toilet"))
@@ -197,8 +207,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_journal.visible = not _journal.visible
 	elif _intro >= 0 and (event.is_action_pressed("use") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.is_pressed())):
 		next_intro()
-	elif event.is_action_pressed("ui_cancel") and _bag == null and _talk == null and _trade == null and _intro < 0:
+	elif event.is_action_pressed("ui_cancel") and _bag == null and _talk == null and _trade == null and _papers == null and _intro < 0:
 		toggle_pause()
+	elif event.is_action_pressed("ui_cancel") and _papers is CourtScreen and story == null:
+		_close_papers()
 
 
 func next_intro() -> void:
@@ -249,7 +261,7 @@ func _show_talk(data: Dictionary) -> void:
 		if _talk != null:
 			_talk.queue_free()
 			_talk = null
-			if _trade == null and _intro < 0:
+			if _trade == null and _papers == null and _intro < 0:
 				walker.frozen = _seat != ""
 				_grab_mouse()
 		return
@@ -263,6 +275,41 @@ func _show_talk(data: Dictionary) -> void:
 	_talk.show_line("Your buttocks" if who == "seat" else World.person_name(who), data["text"], data["options"])
 	_talk.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40)
 	_talk.grow_vertical = Control.GROW_DIRECTION_BEGIN
+
+
+func _open_papers(what: Control) -> void:
+	if _papers != null:
+		_papers.queue_free()
+	_papers = what
+	_screen.add_child(what)
+	walker.frozen = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _place_papers(low := false) -> void:
+	_papers.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM if low else Control.PRESET_CENTER, Control.PRESET_MODE_MINSIZE, 24)
+	_papers.grow_vertical = Control.GROW_DIRECTION_BEGIN if low else Control.GROW_DIRECTION_BOTH
+	_papers.grow_horizontal = Control.GROW_DIRECTION_BOTH
+
+
+func _close_papers() -> void:
+	if _papers != null:
+		_papers.queue_free()
+	_papers = null
+	walker.frozen = _seat != "" or _hiding or _intro >= 0
+	_grab_mouse()
+
+
+func _move_stall() -> void:
+	if _stall_day == World.day:
+		return
+	_stall_day = World.day
+	if _stall != null:
+		_stall.queue_free()
+	_stall = Node3D.new()
+	add_child(_stall)
+	var at := World.place("nigel")
+	TownBuilder.market(_stall, Vector3(at[0], at[1], at[2]), at[3])
 
 
 func _open_trade() -> void:
@@ -384,6 +431,34 @@ func _on_host(kind: String, data: Dictionary) -> void:
 		_show_day()
 	elif kind == "event":
 		_event(data)
+	elif kind == "court":
+		if data.is_empty():
+			if _papers is CourtScreen:
+				_close_papers()
+		else:
+			if not _papers is CourtScreen:
+				_open_papers(CourtScreen.new())
+				(_papers as CourtScreen).act.connect(func(what: Dictionary) -> void: Link.to_host("court", what))
+				if data["defendant"] == Link.me:
+					walker.global_position = Vector3(28.0, 0.2, 10.4)
+					walker.face_towards(Vector3(27.0, 1.35, 14.6))
+				else:                                                       # onlookers can close it with Escape
+					walker.frozen = false
+			(_papers as CourtScreen).show_trial(data)
+			_place_papers(true)
+	elif kind == "kitchen":
+		if not _papers is KitchenScreen:
+			_open_papers(KitchenScreen.new())
+			(_papers as KitchenScreen).closed.connect(_close_papers)
+		(_papers as KitchenScreen).show_shift(data)
+		_place_papers()
+	elif kind == "market":
+		if not _papers is MarketScreen:
+			_show_talk({})
+			_open_papers(MarketScreen.new())
+			(_papers as MarketScreen).closed.connect(_close_papers)
+		(_papers as MarketScreen).show_goods(data)
+		_place_papers()
 	elif kind == "talk":
 		_show_talk(data)
 	elif kind == "story":
@@ -534,13 +609,13 @@ func _ended(why: String) -> void:
 func _make_doors() -> void:
 	var red := BackRoom.mat(Color(0.35, 0.05, 0.07), 0.4, 0.4, 1.5)
 	var green := BackRoom.mat(Color(0.12, 0.20, 0.15), 0.5, 0.4, 1.5)
-	for d: Array in [[Vector3(-0.95, 0.15, 6.0), 0.94, red, 1.0], [Vector3(0.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(12.55, 0.15, 6.0), 1.08, green, 1.0]]:
+	for d: Array in [[Vector3(-0.95, 0.15, 6.0), 0.94, red, 1.0], [Vector3(0.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(12.55, 0.15, 6.0), 1.08, green, 1.0], [Vector3(-9.94, 0.15, 6.0), 1.08, green, 1.0], [Vector3(27.05, 0.15, 6.0), 0.94, red, 1.0], [Vector3(28.95, 0.15, 6.0), -0.94, red, 1.0]]:
 		var hinge := Node3D.new()
 		add_child(hinge)
 		hinge.position = d[0]
 		BackRoom.box(hinge, Vector3(absf(d[1]), 2.26, 0.055), Vector3((d[1] as float) * 0.5, 1.14, 0), d[2])
 		BackRoom.tube(hinge, 0.03, 0.03, 0.16, Vector3((d[1] as float) * 0.88, 1.02, 0), BackRoom.mat(Color(0.6, 0.45, 0.2), 0.3), 12).rotation.x = PI / 2
-		_doors.append({"hinge": hinge, "side": signf(d[1]), "open": 0.0, "middle": Vector3(0, 0.15, 6.0) if d[2] == red else Vector3(13.1, 0.15, 6.0), "was": false})
+		_doors.append({"hinge": hinge, "side": signf(d[1]), "open": 0.0, "middle": Vector3(snappedf((d[0] as Vector3).x + (d[1] as float) * 0.5, 0.01) + (signf(d[1]) * 0.48 if absf(d[1]) < 1.0 else 0.0), 0.15, 6.0), "was": false})
 
 
 ## Doors swing open for anybody close enough, away from the street.
@@ -641,12 +716,13 @@ func _process(delta: float) -> void:
 		rig.position = rig.position.lerp(o["to"], 1.0 - exp(-12.0 * delta))
 		rig.rotation.y = lerp_angle(rig.rotation.y, o["turn"], 1.0 - exp(-12.0 * delta))
 	_move_doors(delta)
+	_move_stall()
 	_ride(delta)
 	if _beacon.visible:                                                    # a slow sweep, not a strobe
 		_beacon.light_color = Color(1, 0.1, 0.1).lerp(Color(0.15, 0.25, 1.0), 0.5 + 0.5 * sin(_time * 5.0))
 		_beacon.light_energy = 4.0
 	var p := walker.global_position
-	var now := "casino" if absf(p.x) < 5.8 and p.z > 6.0 else ("flat" if absf(p.x - 15.5) < 4.3 and p.z > 6.0 else "")
+	var now := Ways.room(p)
 	if now != _inside:
 		_inside = now
 		if now == "casino":

@@ -2,7 +2,7 @@ extends SceneTree
 ## Runs every check without a screen. Prints failures only, then a summary.
 ## godot --headless --path . -s tests/run_tests.gd
 
-const PEOPLE := 15
+const PEOPLE := 20
 var _checks := 0
 var _failures := 0
 

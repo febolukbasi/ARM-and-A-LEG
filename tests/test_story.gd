@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car"]:
+	for part: String in ["talk", "quests", "police", "car", "work"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -93,7 +93,7 @@ func _talk() -> void:
 			if who == "dave":
 				town.table.get_node("Host").npcs.assign(["tony", "barry", "dave"])
 		elif who != "whole":
-			var at: Array = world.people[who]["place"]
+			var at: Array = world.place(who)
 			_go(Vector3(at[0], at[1], at[2] + 1.2))
 		for node: String in story.talk[who]["nodes"]:
 			var n: Dictionary = story.talk[who]["nodes"][node]
@@ -109,6 +109,9 @@ func _talk() -> void:
 				check(not (last_talk.get("options", []) as Array).is_empty(), "%s/%s has an answer" % [who, node])
 				story._pick("p1", i)
 				world.flags.erase("chase")
+				story._close_court()
+				story.shifts.clear()
+				town._close_papers()
 		story._go("p1", who, "")
 		check(story._open.is_empty() and town._talk == null, who + ": conversations close")
 	check(not town.walker.frozen or town._trade != null or town._intro >= 0, "you can walk after talking")
@@ -340,3 +343,153 @@ func _car() -> void:
 	link.to_host("bump", {"what": "ped1"})
 	link.to_host("bump", {"what": "ped999"})
 	link.to_host("bump", {"what": "nonsense"})
+
+
+func _at(who: String) -> void:
+	var at: Array = world.place(who)
+	_go(Vector3(at[0], at[1], at[2] + (1.2 if who != "judge" else -1.6)))
+	link.to_host("talk", {"who": who})
+
+
+func _wins_trial(fight: bool) -> void:
+	var guard := 0
+	while story.trial != null and story.trial.phase != "done" and guard < 60:
+		guard += 1
+		var t: Object = story.trial
+		match t.phase:
+			"jury": link.to_host("court", {"do": "juror", "i": [0, 3, 1][t.jurors.size()]})
+			"witness":
+				var b: String = t.current().get("beaten", "")
+				if fight and t.evidence.has(b):
+					link.to_host("court", {"do": "object", "with": b})
+				else:
+					link.to_host("court", {"do": "next"})
+			"closing": link.to_host("court", {"do": "close", "i": 0})
+
+
+## Court, the diner, the pan at home, the night market and the famous leg.
+func _work() -> void:
+	# the summons
+	world.day = 5
+	world.flags["court"] = 0
+	story.new_day()
+	await _wait(0.1)
+	while world.flag("court") == 0 and world.day < 8:                       # the other two events come first
+		world.day += 1
+		story.new_day()
+	check(world.flag("court") == 1, "the summons arrives by day 8")
+	# evidence
+	_at("elbows")
+	check(_say("Did you wash") and world.flag("ev_ticket") == 1, "Grandma Elbows has the ticket")
+	_at("desmond")
+	check(_say("What was on the menu") and world.flag("ev_menu") == 1, "Desmond has the menu")
+	_at("judge")
+	check(_say("What do I need") and _say("(Give your left hand") and world.flag("ev_writing") == 1, "the hand writes a statement")
+	_at("judge")
+	check(_say("Ready"), "the trial starts")
+	check(story.trial != null and _showing("court"), "the court is on the screen")
+	link.to_host("court", {"do": "juror", "i": 99})
+	check(story.trial.jurors.is_empty(), "nonsense jurors are refused")
+	_wins_trial(true)
+	check(story.trial.innocent, "three pieces of evidence win the case")
+	link.to_host("court", {"do": "leave"})
+	check(story.trial == null and town._papers == null and world.flag("court") == 9, "not guilty, and free to go")
+	check(world.bag("p1").any(func(id: int) -> bool: return world.ledger.kind_of(id) == "judge_tongue"), "the judge leaves you his tongue")
+	check(not story.actors.has("@crumb") and not story.actors.has("@dave"), "the witnesses go home")
+	# guilty, and the hand comes back
+	world.flags["court"] = 1
+	for e: String in ["ticket", "menu", "writing", "survey"]:
+		world.flags.erase("ev_" + e)
+	_at("judge")
+	_say("Ready")
+	_wins_trial(false)
+	check(not story.trial.innocent, "saying nothing loses the case")
+	link.to_host("court", {"do": "leave"})
+	check(world.flag("court") == 8 and world.body("p1").part_in(&"hand_l") == 0 and world.ledger.parts_at("court:").size() == 1, "the hand becomes a paperweight")
+	world.day += 3
+	story.new_day()
+	check(world.flag("court") == 9 and world.ledger.parts_at("court:").is_empty(), "three days later it comes home")
+	# a player who leaves in the middle of a trial
+	world.flags["court"] = 1
+	_at("judge")
+	_say("Ready")
+	link.to_host("court", {"do": "leave"})
+	check(story.trial == null and world.flag("court") == 1, "leaving early means you can start again")
+	# a shift, honestly
+	_at("desmond")
+	check(_say("Got any work") and _say("Give me the apron") and _showing("kitchen"), "a shift starts")
+	var before: int = world.bag("p1").size()
+	for i in 5:
+		var k: Object = story.shifts["p1"]
+		link.to_host("kitchen", {"do": "start", "way": "boil"})
+		var band: Array = Kitchen.WISHES[k.wishes[k.order]]
+		await _until(func() -> bool: return k.heat > float(band[0]) + 0.05, 8.0)
+		link.to_host("kitchen", {"do": "serve"})
+	check(story.shifts.is_empty() and world.bag("p1").size() == before + 1, "good cooking earns a tip")
+	town._close_papers()
+	_at("desmond")
+	check(not _say_quiet("Got any work"), "one shift a day")
+	# a shift, dishonestly, many times
+	var caught := 0
+	var shown := 0.0
+	for n in 200:
+		world.day += 1
+		story._open_shift("p1")
+		var k: Object = story.shifts["p1"]
+		var had: int = world.bag("p1").size()
+		link.to_host("kitchen", {"do": "take"})
+		link.to_host("kitchen", {"do": "take"})
+		for i in 3:
+			shown = shown + k.risk() / 3.0
+			k.way = "boil"
+			k.heat = 1.0
+			k.serve()
+		story._share_shift("p1")
+		caught += int(world.bag("p1").size() == had)
+	check(absf(caught - shown) < 28.0, "the shown risk is true (caught %d, shown %.0f of 200)" % [caught, shown])
+	town._close_papers()
+	# the pan at home
+	var foot := _bag("plain_foot")
+	var plain: int = story.worth(foot)
+	link.to_host("cook", {"part": foot, "way": "fry", "heat": 0.75})
+	check(story.worth(foot) > plain, "good cooking raises the price")
+	check(not world.body("p1").attach(foot, &"foot_l") and world.ledger.place_of(foot) == "bag:p1", "cooked feet can't be sewn on")
+	var burnt := _bag("plain_foot")
+	link.to_host("cook", {"part": burnt, "way": "fry", "heat": 1.1})
+	check(story.worth(burnt) < plain, "burnt ones are nearly worthless")
+	link.to_host("cook", {"part": burnt, "way": "fry", "heat": NAN})
+	# the market moves, and pays
+	var spots: Dictionary = {}
+	for i in 3:
+		world.day += 1
+		spots[world.place("nigel")] = true
+	check(spots.size() == 3, "the stall moves every night")
+	_at("nigel")
+	check(_say("I've got something to sell") and _showing("market"), "Nigel opens the stall")
+	link.to_host("sell", {"part": foot, "claim": 0})
+	check(world.ledger.place_of(foot) == "eaten", "somebody eats well tonight")
+	link.to_host("sell", {"part": foot, "claim": 0})
+	link.to_host("sell", {"part": burnt, "claim": 77})
+	check(world.ledger.place_of(burnt) == "bag:p1", "nonsense is refused")
+	town._close_papers()
+	# the famous leg
+	_at("nigel")
+	check(_say("Any special jobs") and _say("Consider it") and world.flag("leg") == 1, "the contract")
+	_bag("plain_leg")
+	_at("roland")
+	check(_say("I've brought you") and world.flag("leg") == 2, "Sir Roland swaps")
+	check(world.body("roland").part_in(&"leg_l") != 0, "and still has two legs")
+	var legs: int = world.bag("p1").filter(func(id: int) -> bool: return PartCatalog.get_kind(world.ledger.kind_of(id))["slot"] == "leg").size()
+	_at("nigel")
+	check(_say("One famous leg") and world.flag("leg") == 9, "delivered")
+	var after: int = world.bag("p1").filter(func(id: int) -> bool: return PartCatalog.get_kind(world.ledger.kind_of(id))["slot"] == "leg").size()
+	check(after == legs + 2, "three legs for one (%d, then %d)" % [legs, after])
+
+
+func _say_quiet(start: String) -> bool:
+	return (last_talk.get("options", []) as Array).any(func(o: Array) -> bool: return (o[1] as String).begins_with(start))
+
+
+## By file name: naming the screens here would load them before the autoloads exist.
+func _showing(what: String) -> bool:
+	return town._papers != null and (town._papers.get_script() as Script).resource_path.ends_with(what + "_screen.gd")

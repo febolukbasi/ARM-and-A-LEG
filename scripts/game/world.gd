@@ -58,6 +58,14 @@ func ensure(person: String) -> Body:
 	return b
 
 
+## Where somebody stands today. Some move every night.
+func place(person: String) -> Array:
+	var p: Dictionary = people.get(person, {})
+	if p.has("places"):
+		return (p["places"] as Array)[day % (p["places"] as Array).size()]
+	return p.get("place", [])
+
+
 func flag(what: String) -> int:
 	return int(flags.get(what, 0))
 

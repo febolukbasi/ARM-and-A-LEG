@@ -96,4 +96,41 @@ func _run() -> void:
 			await _shot("trade")
 			await _look(Vector3(-39.9, 0.0, -44.0), Vector3(-30, 1.5, -58))
 			await _shot("back")
+		"d":
+			await _look(Vector3(-10.4, 0.15, 1.5), Vector3(-11.6, 2.0, 6.0))
+			await _shot("dinerout")
+			await _look(Vector3(-9.6, 0.15, 7.0), Vector3(-12.6, 1.2, 14.0), 0.8)
+			await _shot("diner")
+			await _look(Vector3(-13.2, 0.15, 8.6), Vector3(-14.6, 1.3, 9.7), 0.8)
+			await _shot("roland")
+			world.touch(world.ledger.create("plain_foot", "p1", "bag:p1"))
+			story._open_shift("p1")
+			link.to_host("kitchen", {"do": "start", "way": "fry"})
+			await _wait(1.4)
+			await _shot("shift")
+		"e":
+			await _look(Vector3(26.0, 0.0, -1.0), Vector3(28.4, 2.6, 6.0))
+			await _shot("courtout")
+			await _look(Vector3(28.0, 0.15, 7.6), Vector3(28.0, 1.7, 15.0), 0.8)
+			await _shot("courtroom")
+			for e: String in ["ticket", "menu", "writing", "survey"]:
+				world.flags["ev_" + e] = 1
+			story._open_trial("p1", "hand")
+			for i in 3:
+				link.to_host("court", {"do": "juror", "i": i})
+			await _wait(0.8)
+			await _shot("trial")
+			story._close_court()
+			await _wait(0.2)
+			var at: Array = world.place("nigel")
+			var turn := Basis(Vector3.UP, at[3])
+			var spot := Vector3(at[0], at[1], at[2])
+			await _look(spot + turn * Vector3(0.5, 0, 2.9), spot + Vector3(0, 1.2, 0), 0.6)
+			await _shot("nigel")
+			world.touch(world.ledger.create("gold_teeth", "p1", "bag:p1"))
+			var got: int = world.bag("p1")[0]
+			story._market("p1")
+			town._papers._pick = got
+			story._market("p1")
+			await _shot("market")
 	quit()

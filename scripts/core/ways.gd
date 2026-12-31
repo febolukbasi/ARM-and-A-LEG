@@ -9,7 +9,7 @@ const BACK := -53.0
 const CORNERS: Array[Vector2] = [Vector2(WEST, FRONT), Vector2(EAST, FRONT), Vector2(EAST, BACK), Vector2(WEST, BACK)]
 ## The solid middle of the block, a little larger than the buildings.
 const BLOCK := Rect2(-34.6, -47.7, 71.2, 42.3)
-const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0)}
+const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0), "diner": Vector3(-9.4, 0.15, 6.0), "court": Vector3(28.0, 0.15, 6.0)}
 
 
 static func length() -> float:
@@ -21,6 +21,10 @@ static func room(p: Vector3) -> String:
 		return "casino"
 	if p.z > 6.0 and absf(p.x - 15.5) < 4.5:
 		return "flat"
+	if p.z > 6.0 and absf(p.x + 11.5) < 5.3:
+		return "diner"
+	if p.z > 6.0 and absf(p.x - 28.0) < 7.1:
+		return "court"
 	return ""
 
 

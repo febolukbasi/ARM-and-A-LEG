@@ -543,5 +543,16 @@
 		"flaw": "Leaves the room slightly before you.",
 		"memory": "Has its own following.",
 		"visual": "buttocks_leopard"
+	},
+	"famous_leg": {
+		"slot": "leg",
+		"name": "Sir Roland's leg",
+		"value": 55,
+		"stats": {
+			"charm": 3
+		},
+		"power": "Strangers ask it for autographs.",
+		"flaw": "Only enters from stage left.",
+		"memory": "Eleven curtain calls. It kicked the critic on the twelfth."
 	}
 }

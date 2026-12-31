@@ -359,7 +359,7 @@ func _fill_between(body: Body) -> void:
 
 
 ## One menu per part in the bag, listing the empty places it could go. Right places first.
-static func bag_menus(into: Node, body: Body, chosen_one: Callable, namer: Callable) -> void:
+static func bag_menus(into: Node, body: Body, chosen_one: Callable, namer: Callable) -> void:      # cooked things stay in the bag
 	var gone := body.missing()
 	for id in World.bag(Link.me).slice(0, 24):
 		var part: Dictionary = World.ledger.part(id)
