@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0kw2kbq0ho0p"
-path="res://.godot/imported/ferris_torso_ferris_torso_rough.jpg-6a0457c00f818887506da205c1eed2bd.ctex"
+path.s3tc="res://.godot/imported/ferris_torso_ferris_torso_rough.jpg-6a0457c00f818887506da205c1eed2bd.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a9f55aafea9708806d623ccf59a7dc7d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/ferris_torso_ferris_torso_rough.jpg"
-dest_files=["res://.godot/imported/ferris_torso_ferris_torso_rough.jpg-6a0457c00f818887506da205c1eed2bd.ctex"]
+dest_files=["res://.godot/imported/ferris_torso_ferris_torso_rough.jpg-6a0457c00f818887506da205c1eed2bd.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

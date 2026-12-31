@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c13u6h4oowoju"
-path="res://.godot/imported/head_nervous_nervous_head_color.jpg-ce686302e25adc7de7245ad801e5f5fa.ctex"
+path.s3tc="res://.godot/imported/head_nervous_nervous_head_color.jpg-ce686302e25adc7de7245ad801e5f5fa.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f676fce63cf1c35bc87320305729e41e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_nervous_nervous_head_color.jpg"
-dest_files=["res://.godot/imported/head_nervous_nervous_head_color.jpg-ce686302e25adc7de7245ad801e5f5fa.ctex"]
+dest_files=["res://.godot/imported/head_nervous_nervous_head_color.jpg-ce686302e25adc7de7245ad801e5f5fa.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bvtlvxhcxyu1d"
-path="res://.godot/imported/dave_arm_upper_dave_arm_upper_color.jpg-15fd60557ec4118e4d249f752b73177c.ctex"
+path.s3tc="res://.godot/imported/dave_arm_upper_dave_arm_upper_color.jpg-15fd60557ec4118e4d249f752b73177c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "5292d0b97f8ef3992970e29f2a7aac1e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/dave_arm_upper_dave_arm_upper_color.jpg"
-dest_files=["res://.godot/imported/dave_arm_upper_dave_arm_upper_color.jpg-15fd60557ec4118e4d249f752b73177c.ctex"]
+dest_files=["res://.godot/imported/dave_arm_upper_dave_arm_upper_color.jpg-15fd60557ec4118e4d249f752b73177c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

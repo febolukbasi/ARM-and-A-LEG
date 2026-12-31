@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cly0jafpm36we"
-path="res://.godot/imported/head_gary_gary_head_color.jpg-7f535401be93195de87cccdfbb90f188.ctex"
+path.s3tc="res://.godot/imported/head_gary_gary_head_color.jpg-7f535401be93195de87cccdfbb90f188.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f77bc9211a8f4e70b6b66ab313aef167"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_gary_gary_head_color.jpg"
-dest_files=["res://.godot/imported/head_gary_gary_head_color.jpg-7f535401be93195de87cccdfbb90f188.ctex"]
+dest_files=["res://.godot/imported/head_gary_gary_head_color.jpg-7f535401be93195de87cccdfbb90f188.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

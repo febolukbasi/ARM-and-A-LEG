@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bwidtoafwtpay"
-path="res://.godot/imported/tuxedo_arm_lower_tuxedo_arm_lower_color.jpg-3809d24a61a6b02051f52b5803d63f1c.ctex"
+path.s3tc="res://.godot/imported/tuxedo_arm_lower_tuxedo_arm_lower_color.jpg-3809d24a61a6b02051f52b5803d63f1c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "50e07f21fa2ad8769e4a0b2a14845cbd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/tuxedo_arm_lower_tuxedo_arm_lower_color.jpg"
-dest_files=["res://.godot/imported/tuxedo_arm_lower_tuxedo_arm_lower_color.jpg-3809d24a61a6b02051f52b5803d63f1c.ctex"]
+dest_files=["res://.godot/imported/tuxedo_arm_lower_tuxedo_arm_lower_color.jpg-3809d24a61a6b02051f52b5803d63f1c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

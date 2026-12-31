@@ -18,6 +18,9 @@ var _ray := RayCast3D.new()
 var _target: Usable
 var _sent := 0.0
 var _step_side := false
+var _push := Vector3.ZERO
+var _stun := 0.0
+var _kick := 0.0
 
 
 func _ready() -> void:
@@ -59,10 +62,42 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var move := event as InputEventMouseMotion
 	if move != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotation.y -= move.relative.x * 0.0024
+		rotation.y -= move.relative.x * 0.0024 * (0.55 if body_has("huge_foot") else 1.0)
 		_pitch = clampf(_pitch - move.relative.y * 0.0024, -1.35, 1.35)
 	elif event.is_action_pressed("use") and _target != null:
 		_target.used.emit()
+	elif event.is_action_pressed("jump"):
+		jump()
+
+
+static func body_has(kind: String) -> bool:
+	return World.body(Link.me).has_kind(kind)
+
+
+func push(by: Vector3) -> void:
+	_push = by
+
+
+func stun(seconds: float) -> void:
+	_stun = seconds
+
+
+func kick() -> void:
+	_kick = 1.0
+
+
+## Most people manage a small one. Divorced kneecaps manage an enormous one, when they agree on a direction.
+func jump(roll := randf()) -> void:
+	if not is_on_floor() or not World.body(Link.me).movement() in ["walk", "hop"]:
+		return
+	velocity.y = 3.3
+	if body_has("divorced_kneecaps"):
+		if roll < 0.35:
+			velocity.y = 7.2
+		else:
+			velocity.y = 2.6
+			_push = global_basis.x * (6.5 if roll < 0.68 else -6.5)
+	floor_snap_length = 0.0
 
 
 func _physics_process(delta: float) -> void:
@@ -71,7 +106,9 @@ func _physics_process(delta: float) -> void:
 	var body := World.body(Link.me)
 	var way := body.movement()
 	var wish := Vector2.ZERO
-	if not frozen:
+	_stun = maxf(0.0, _stun - delta)
+	_kick = maxf(0.0, _kick - delta * 3.0)
+	if not frozen and _stun <= 0.0:
 		wish = Input.get_vector("left", "right", "forward", "back")
 		var turn := Input.get_vector("look_left", "look_right", "look_up", "look_down")
 		rotation.y -= turn.x * delta * 2.6
@@ -80,8 +117,18 @@ func _physics_process(delta: float) -> void:
 	var goal := basis * Vector3(wish.x, 0, wish.y) * top
 	velocity.x = move_toward(velocity.x, goal.x, delta * 14.0)
 	velocity.z = move_toward(velocity.z, goal.z, delta * 14.0)
-	velocity.y = -1.0 if is_on_floor() else velocity.y - 12.0 * delta
+	if body_has("dancer_leg") and wish.length() > 0.1:                      # it refuses to simply walk
+		var beat := sin(_phase * 0.5)
+		velocity += basis.x * beat * delta * 16.0
+	if _push.length() > 0.1:
+		velocity.x += _push.x
+		velocity.z += _push.z
+		_push = Vector3.ZERO
+	velocity.y = -1.0 if is_on_floor() and velocity.y <= 0.0 else velocity.y - 12.0 * delta
 	move_and_slide()
+	if is_on_floor():
+		floor_snap_length = 0.3
+	_ray.target_position.z = -4.8 if body_has("grandma_arm") else -2.4
 	var speed := Vector2(velocity.x, velocity.z).length()
 	_bob(way, speed, delta)
 	rig.speed = speed
@@ -112,9 +159,14 @@ func _bob(way: String, speed: float, delta: float) -> void:
 			tilt = fmod(_phase * 0.7, TAU)
 	var calm := clampf(speed, 0.0, 1.0)
 	camera.position = Vector3(0, _eye + up * calm, -0.06)
-	camera.rotation = Vector3(_pitch, 0, tilt * (calm if way != "roll" else 1.0))
+	var bent := body_has("crooked_spine") and way == "walk"                 # you stand like a question
+	if bent:
+		camera.position.y -= 0.16
+	camera.rotation = Vector3(_pitch - _kick * _kick * 0.18, 0, (0.075 if bent else 0.0) + tilt * (calm if way != "roll" else 1.0))
 	if way != "roll" and int(was / PI) != int(_phase / PI) and speed > 0.4:
 		_step_side = not _step_side
+		if body_has("burglar_foot"):                                           # not a sound
+			return
 		Sounds.play("step_%d" % randi_range(1, 3), randf_range(0.85, 1.1) * (1.1 if _step_side else 1.0), -14)
 
 

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bxywpq7hi66dq"
-path="res://.godot/imported/lenny_hand_lenny_hand_color.jpg-ee3bb9a1d2917b027782b2bfc5749fc9.ctex"
+path.s3tc="res://.godot/imported/lenny_hand_lenny_hand_color.jpg-ee3bb9a1d2917b027782b2bfc5749fc9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6a7c3b9c3a96b0ce7d7ce151de48ebc3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/lenny_hand_lenny_hand_color.jpg"
-dest_files=["res://.godot/imported/lenny_hand_lenny_hand_color.jpg-ee3bb9a1d2917b027782b2bfc5749fc9.ctex"]
+dest_files=["res://.godot/imported/lenny_hand_lenny_hand_color.jpg-ee3bb9a1d2917b027782b2bfc5749fc9.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

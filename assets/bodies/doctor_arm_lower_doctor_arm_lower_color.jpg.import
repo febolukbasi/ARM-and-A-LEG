@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dwxb6b4s6oerx"
-path="res://.godot/imported/doctor_arm_lower_doctor_arm_lower_color.jpg-89eab961ce745a36d14d5a5c56971ed6.ctex"
+path.s3tc="res://.godot/imported/doctor_arm_lower_doctor_arm_lower_color.jpg-89eab961ce745a36d14d5a5c56971ed6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "779dfb56a940ca6a527ed4875bc5f501"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/doctor_arm_lower_doctor_arm_lower_color.jpg"
-dest_files=["res://.godot/imported/doctor_arm_lower_doctor_arm_lower_color.jpg-89eab961ce745a36d14d5a5c56971ed6.ctex"]
+dest_files=["res://.godot/imported/doctor_arm_lower_doctor_arm_lower_color.jpg-89eab961ce745a36d14d5a5c56971ed6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://btw0x2og8qsuj"
-path="res://.godot/imported/lenny_leg_lower_lenny_leg_lower_color.jpg-71d092ef9d30ae881346332619a056f2.ctex"
+path.s3tc="res://.godot/imported/lenny_leg_lower_lenny_leg_lower_color.jpg-71d092ef9d30ae881346332619a056f2.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "02ce1c23c42f7e541725562374064ed7"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/lenny_leg_lower_lenny_leg_lower_color.jpg"
-dest_files=["res://.godot/imported/lenny_leg_lower_lenny_leg_lower_color.jpg-71d092ef9d30ae881346332619a056f2.ctex"]
+dest_files=["res://.godot/imported/lenny_leg_lower_lenny_leg_lower_color.jpg-71d092ef9d30ae881346332619a056f2.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

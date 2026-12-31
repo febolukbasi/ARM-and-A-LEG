@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cdyewq41r7oib"
-path="res://.godot/imported/sunny_torso_sunny_torso_color.jpg-e5ca11c2cd8b995a2ec9087d94f20440.ctex"
+path.s3tc="res://.godot/imported/sunny_torso_sunny_torso_color.jpg-e5ca11c2cd8b995a2ec9087d94f20440.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4783727a9a836544fd3a03aea2fc0ffd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/sunny_torso_sunny_torso_color.jpg"
-dest_files=["res://.godot/imported/sunny_torso_sunny_torso_color.jpg-e5ca11c2cd8b995a2ec9087d94f20440.ctex"]
+dest_files=["res://.godot/imported/sunny_torso_sunny_torso_color.jpg-e5ca11c2cd8b995a2ec9087d94f20440.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

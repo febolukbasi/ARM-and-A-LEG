@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0u8v7iywvt60"
-path="res://.godot/imported/widow_arm_upper_widow_arm_upper_color.jpg-048743827bc68bcf2ac77273923d92f6.ctex"
+path.s3tc="res://.godot/imported/widow_arm_upper_widow_arm_upper_color.jpg-048743827bc68bcf2ac77273923d92f6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c29258135944dd7798d495c352229311"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/widow_arm_upper_widow_arm_upper_color.jpg"
-dest_files=["res://.godot/imported/widow_arm_upper_widow_arm_upper_color.jpg-048743827bc68bcf2ac77273923d92f6.ctex"]
+dest_files=["res://.godot/imported/widow_arm_upper_widow_arm_upper_color.jpg-048743827bc68bcf2ac77273923d92f6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

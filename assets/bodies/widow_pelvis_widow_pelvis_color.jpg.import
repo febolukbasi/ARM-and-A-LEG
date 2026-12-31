@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpj65q8jdbd6e"
-path="res://.godot/imported/widow_pelvis_widow_pelvis_color.jpg-35ab0abead5b1edcec6f99808f1336b6.ctex"
+path.s3tc="res://.godot/imported/widow_pelvis_widow_pelvis_color.jpg-35ab0abead5b1edcec6f99808f1336b6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6e86afc0ed2910bc6b1adb35c579cb5e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/widow_pelvis_widow_pelvis_color.jpg"
-dest_files=["res://.godot/imported/widow_pelvis_widow_pelvis_color.jpg-35ab0abead5b1edcec6f99808f1336b6.ctex"]
+dest_files=["res://.godot/imported/widow_pelvis_widow_pelvis_color.jpg-35ab0abead5b1edcec6f99808f1336b6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

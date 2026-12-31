@@ -2,7 +2,7 @@ extends SceneTree
 ## Runs every check without a screen. Prints failures only, then a summary.
 ## godot --headless --path . -s tests/run_tests.gd
 
-const PEOPLE := 20
+const PEOPLE := 44
 var _checks := 0
 var _failures := 0
 
@@ -140,6 +140,9 @@ func _test_bodies() -> void:
 		for piece: MeshInstance3D in rig.find_children("*", "MeshInstance3D", true, false):
 			check(piece.get_aabb().get_volume() > 0.0, "%s has a real %s" % [who, piece.name])
 		for side: String in ["l", "r"]:
+			var gone: Array = person.get("without", [])
+			if person.get("only_foot", false) or person.get("voice", false) or gone.has("hand_" + side) or gone.has("arm_" + side):
+				continue                                                          # they are meant to be like this
 			var hand := rig.joint(StringName("wrist_" + side)).find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
 			var meat := _surface_area(hand)
 			check(meat > 0.03, "%s has a whole hand_%s, not just nails (%.3f m2)" % [who, side, meat])

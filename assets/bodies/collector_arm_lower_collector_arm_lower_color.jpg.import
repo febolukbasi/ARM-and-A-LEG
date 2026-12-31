@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c40ljtarjahan"
-path="res://.godot/imported/collector_arm_lower_collector_arm_lower_color.jpg-0dfce2f2030a3942fcc9639a8d5b777d.ctex"
+path.s3tc="res://.godot/imported/collector_arm_lower_collector_arm_lower_color.jpg-0dfce2f2030a3942fcc9639a8d5b777d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "99cb663724462e8beb94a2cd287be8b3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/collector_arm_lower_collector_arm_lower_color.jpg"
-dest_files=["res://.godot/imported/collector_arm_lower_collector_arm_lower_color.jpg-0dfce2f2030a3942fcc9639a8d5b777d.ctex"]
+dest_files=["res://.godot/imported/collector_arm_lower_collector_arm_lower_color.jpg-0dfce2f2030a3942fcc9639a8d5b777d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

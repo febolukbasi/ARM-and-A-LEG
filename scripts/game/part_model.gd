@@ -60,6 +60,10 @@ static func dress(rig: CharacterRig, body: Body, worn: Dictionary) -> void:
 			rig.attach(socket, outfit, slot)
 		else:
 			rig.attach_prop(socket, loose(id, 0.5 if wants in ["arm", "leg"] else 0.24))
+	var borrowed := World.flag("face_" + body.person) if body.has_kind("understudy_face") else 0
+	if int(worn.get("mask", 0)) != borrowed and body.part_in(&"head") != 0:      # the understudy is on tonight
+		worn["mask"] = borrowed
+		rig.attach(&"head", World.people.values()[borrowed - 1]["head"] if borrowed > 0 else World.look(body.person)["head"])
 	_face(rig, body)
 
 

@@ -12,6 +12,8 @@ var stitches: Array[Vector2] = []
 var shake := 0.0
 ## In a mirror your hand goes the other way.
 var mirrored := false
+## A surgeon's hand has its own ideas about where this should go.
+var drifts := false
 var _cloth: Control
 var _info: Label
 var _time := 0.0
@@ -21,6 +23,7 @@ var _colour := Color(0.80, 0.56, 0.45)
 func open(id: int, where: StringName, steadiness: float, two_hands: bool) -> void:
 	part = id
 	socket = where
+	drifts = World.body(Link.me).has_kind("surgeon_hand")
 	shake = clampf((9.0 - 2.2 * steadiness) + (0.0 if two_hands else 12.0), 1.0, 26.0)
 	custom_minimum_size = Vector2(900, 560)
 	var box := VBoxContainer.new()
@@ -64,6 +67,8 @@ func _hand() -> Vector2:
 	var at := _cloth.get_local_mouse_position()
 	if mirrored:
 		at.x = _cloth.size.x - at.x
+	if drifts:
+		at.y += maxf(0.0, sin(_time * 0.9)) ** 6.0 * 34.0
 	return at + Vector2(sin(_time * 7.3) + sin(_time * 3.1), cos(_time * 6.1) + sin(_time * 4.7)) * shake * 0.5
 
 

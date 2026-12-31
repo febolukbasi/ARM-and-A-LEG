@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://47ctu4qglhyx"
-path="res://.godot/imported/head_dave_dave_eyes_color.jpg-c90b94c47be2c4d92c22140b18616839.ctex"
+path.s3tc="res://.godot/imported/head_dave_dave_eyes_color.jpg-c90b94c47be2c4d92c22140b18616839.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c4d235ead842cdcf9f7a985287ff7a98"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_dave_dave_eyes_color.jpg"
-dest_files=["res://.godot/imported/head_dave_dave_eyes_color.jpg-c90b94c47be2c4d92c22140b18616839.ctex"]
+dest_files=["res://.godot/imported/head_dave_dave_eyes_color.jpg-c90b94c47be2c4d92c22140b18616839.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

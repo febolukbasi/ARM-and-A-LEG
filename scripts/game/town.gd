@@ -40,6 +40,7 @@ var _rooms: Array[Node3D] = []
 var _tag: TextureRect
 var night: NightHost
 var _fever: FeverView
+var powers: Powers
 var _gun: ToothGun
 var _gun_on_wall: Node3D
 var _mouth: Node3D
@@ -74,7 +75,10 @@ func _ready() -> void:
 	_make_doors()
 	_make_screen()
 	people = Pedestrians.new()
-	people.spoke.connect(func(who: String, line: String) -> void: subtitle("%s: \"%s\"" % [who, line]))
+	people.spoke.connect(func(who: String, line: String) -> void:
+		subtitle("%s: \"%s\"" % [who, line])
+		if Powers.mine("famous_leg"):
+			Link.to_host("power", {"do": "autograph"}))
 	add_child(people)
 	Link.from_host.connect(_on_host)
 	Link.streamed.connect(_on_stream)
@@ -115,6 +119,12 @@ func _ready() -> void:
 		night.story = story
 		story.night = night
 		add_child(night)
+		var hidden_hand := PowersHost.new()
+		hidden_hand.town = host
+		hidden_hand.story = story
+		hidden_hand.streets = self
+		story.powers = hidden_hand
+		add_child(hidden_hand)
 	Link.to_host("look")
 	World.changed.connect(_show_story)
 	_beacon.position = Vector3(0, 3.2, 3.6)
@@ -124,6 +134,10 @@ func _ready() -> void:
 	table.connect("stood_up", _stood_up)
 	_make_uses()
 	_make_night_things()
+	powers = Powers.new()
+	powers.town = self
+	powers.walker = walker
+	add_child(powers)
 	_make_rain()
 	_make_band()
 	if AudioServer.get_bus_effect_count(0) == 0:
@@ -181,6 +195,8 @@ func _make_uses() -> void:
 	Usable.make(self, flat + Vector3(3.55, 0.6, 2.7), Vector3(1.2, 0.8, 2.1), "Sleep until tomorrow", func() -> void: Link.to_host("sleep"))
 	Usable.make(self, flat + Vector3(-4.15, 1.35, 1.0), Vector3(0.4, 1.5, 0.9), "Operate on yourself in the mirror", _open_mirror)
 	Usable.make(self, flat + Vector3(2.0, 1.2, -3.6), Vector3(1.2, 2.3, 0.4), "Use the bathroom (a stranger is in there)", func() -> void: Link.to_host("toilet"))
+	Usable.make(self, flat + Vector3(2.85, 1.35, -3.62), Vector3(0.4, 0.5, 0.4), "Talk through the bathroom wall", func() -> void: Link.to_host("talk", {"who": "pim"}))
+	_barrow(Vector3(-8.7, 0.15, -57.7))
 	Usable.make(self, flat + Vector3(-2.2, 0.9, 3.4), Vector3(0.8, 1.8, 0.9), "Look in the fridge", func() -> void:
 		subtitle(["Milk. A foot. The milk has gone off.", "Half a lemon. Raw Barry has asked you to throw it out.", "A light comes on. Somebody in here says \"door\"."].pick_random()))
 	Usable.make(self, flat + Vector3(-0.4, 1.9, 3.75), Vector3(2.3, 0.45, 0.5), "Listen to the jars", func() -> void:
@@ -216,6 +232,32 @@ func _make_night_things() -> void:
 			_open_papers(d)
 			d.closed.connect(_close_papers)
 			_place_papers())
+
+
+## Clive's wheelbarrow. There is a blanket over it, and it stays there.
+func _barrow(at: Vector3) -> void:
+	var n := Node3D.new()
+	add_child(n)
+	n.position = at
+	n.rotation.y = 0.25
+	BackRoom.box(n, Vector3(0.62, 0.05, 0.95), Vector3(0, 0.42, 0), Dressing.mat("green"))
+	for x: float in [-0.31, 0.31]:
+		BackRoom.box(n, Vector3(0.04, 0.24, 0.95), Vector3(x, 0.53, 0), Dressing.mat("green"))
+		BackRoom.box(n, Vector3(0.04, 0.04, 0.75), Vector3(x * 0.9, 0.45, 0.72), Dressing.mat("wood"))
+		BackRoom.box(n, Vector3(0.04, 0.42, 0.04), Vector3(x * 0.9, 0.21, 0.40), Dressing.mat("dark"))
+	var wheel := BackRoom.tube(n, 0.20, 0.20, 0.07, Vector3(0, 0.20, -0.55), Dressing.mat("dark"), 20)
+	wheel.rotation.z = PI / 2
+	var blanket := MeshInstance3D.new()
+	var dome := SphereMesh.new()
+	dome.radius = 0.5
+	dome.height = 1.0
+	dome.material = Dressing.mat("red")
+	blanket.mesh = dome
+	blanket.scale = Vector3(0.74, 0.52, 1.06)
+	blanket.position = Vector3(0, 0.58, 0)
+	n.add_child(blanket)
+	Usable.make(n, Vector3(0, 0.7, 0), Vector3(0.9, 0.9, 1.2), "Look under the blanket", func() -> void:
+		subtitle(["Clive: \"Ah-ah. It's resting.\"", "Clive slaps your hand away. Something under the blanket sighs.", "Clive: \"You'd need a permit. I need a permit.\""].pick_random()))
 
 
 func _sit() -> void:
@@ -258,6 +300,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		Link.to_host("car", {"do": "out"})
 	elif event.is_action_pressed("fire") and _armed():
 		shoot()
+	elif event.is_action_pressed("fire") and not walker.frozen and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		powers.strike(_gun.target())
+	elif event.is_action_pressed("power") and not walker.frozen:
+		if Powers.mine("baritone_lung"):
+			Link.to_host("power", {"do": "sing"})
 	elif event.is_action_pressed("load") and _armed():
 		Link.to_host("load")
 	elif event.is_action_pressed("journal") and _intro < 0:
@@ -345,6 +392,7 @@ func _show_talk(data: Dictionary) -> void:
 				_grab_mouse()
 		return
 	if _talk == null:
+		powers.talking_to(data["who"])
 		_talk = TalkScreen.new()
 		_screen.add_child(_talk)
 		_talk.picked.connect(func(i: int) -> void: Link.to_host("talk", {"pick": i}))
@@ -559,11 +607,19 @@ func _on_host(kind: String, data: Dictionary) -> void:
 	elif kind == "talk":
 		_show_talk(data)
 	elif kind == "story":
+		_wear_faces()
 		_take_seat(data["car"])
 		_show_story()
 
 
+func _wear_faces() -> void:
+	walker.dress()
+	for person: String in _others:
+		PartModel.dress(_others[person]["rig"], World.body(person), _others[person]["worn"])
+
+
 func _event(e: Dictionary) -> void:
+	powers.struck_by(e)
 	match e["type"]:
 		"tea":
 			var how := "The tongue is soothed." if e["tongue"] else "Without a tongue, most of it goes down your shirt. It still counts."
@@ -986,7 +1042,7 @@ func _make_screen() -> void:
 	_pause.add_child(box)
 	GameHud.button(box, "Carry on", toggle_pause)
 	var l := Label.new()
-	l.text = "WASD or arrows: move\nShift: hurry    E: use    J: journal    Esc: this\nMouse or right stick: look\n\nVolume"
+	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only)\nMouse or right stick: look\n\nVolume"
 	box.add_child(l)
 	var volume := HSlider.new()
 	volume.max_value = 1.0

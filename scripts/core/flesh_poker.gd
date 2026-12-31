@@ -103,6 +103,7 @@ func act(who: String, action: Dictionary) -> String:
 	match action.get("do", ""):
 		"accuse": return _accuse(who, str(action.get("who", "")))
 		"swap": return _swap(who, int(action.get("card", -1)))
+		"peek": return _peek(who)
 	if who != whose_turn():
 		return "It is not your turn."
 	match action.get("do", ""):
@@ -113,6 +114,7 @@ func act(who: String, action: Dictionary) -> String:
 		"check":
 			if phase == Phase.ANTE or to_call(who) > 0 and not me["all_in"]:
 				return "You need to put something in."
+			_leak(who, false)
 			_say({"type": "check", "who": who})
 		"bet":
 			var problem := _bet(who, action.get("sockets", []) as Array)
@@ -153,6 +155,55 @@ func view_for(who: String) -> Dictionary:
 		"winner": winner, "pot": pot_value(), "raises_left": MAX_RAISES - raises}
 
 
+## What the others can read in somebody who acts: -1 a weak hand, 1 a strong one, 0 nothing.
+var reads: Dictionary = {}
+
+
+## Honest leaks. Some parts give their owner away; smoke and simplicity hide it.
+func _leak(who: String, betting: bool) -> void:
+	reads.erase(who)
+	var body: Body = players[who]["body"]
+	if phase == Phase.ANTE or body.has_kind("tiny_brain"):
+		return
+	var tap := body.has_kind("dealer_hand")
+	var glow := body.has_kind("drinker_nose") and betting
+	var smoke := body.has_kind("smoker_lungs")
+	if not (tap or glow or smoke):
+		return
+	var p := Cards.odds(players[who]["cards"], slab, maxi(active().size() - 1, 1), rng, 160)
+	var fair := 1.0 / maxf(active().size(), 2.0)
+	if p < fair * 0.8 and (tap or glow) and not smoke:
+		reads[who] = -1
+		_say({"type": "leak", "who": who, "how": "taps" if tap else "glows"})
+	elif p > minf(fair * 1.4, 0.7) and smoke and rng.randf() < 0.6:
+		reads[who] = 1
+		_say({"type": "leak", "who": who, "how": "coughs"})
+
+
+## Cards with a corner bent by somebody long ago. A gambler's eye knows them on sight.
+static func marked(card: int) -> bool:
+	return card % 4 == 1
+
+
+func glimpses(who: String) -> Dictionary:
+	var out: Dictionary = {}
+	if (players[who]["body"] as Body).has_kind("gambler_eye") and phase != Phase.DONE:
+		for other in order:
+			if other != who and not players[other]["folded"]:
+				var seen := (players[other]["cards"] as Array).filter(func(c: int) -> bool: return marked(c))
+				if not seen.is_empty():
+					out[other] = seen
+	return out
+
+
+func _peek(who: String) -> String:
+	if not (players[who]["body"] as Body).has_kind("dealer_hand") or players[who].has("peeked") or phase == Phase.SECOND:
+		return "Not with that hand."
+	players[who]["peeked"] = true
+	_say({"type": "peek", "who": who, "secret": true, "card": _deck.back()})
+	return ""
+
+
 ## The chance shown to the player. Exact with an accountant's eye, otherwise rounded to 5%.
 func shown_odds(who: String) -> float:
 	var me: Dictionary = players[who]
@@ -172,7 +223,7 @@ func shown_odds(who: String) -> float:
 
 func swap_risk(who: String) -> float:
 	var body: Body = players[who]["body"]
-	var risk := 0.45 - 0.07 * body.stat("steady") + (0.0 if body.can("two_hands") else 0.20) + (0.12 if players[who].get("bursting", false) else 0.0)
+	var risk := 0.45 - 0.07 * body.stat("steady") + (0.0 if body.can("two_hands") else 0.20) + (0.12 if players[who].get("bursting", false) else 0.0) - (0.12 if body.has_kind("pianist_hand") else 0.0)
 	return clampf(risk, 0.05, 0.85)
 
 
@@ -227,6 +278,7 @@ func _bet(who: String, sockets: Array) -> String:
 	me["all_in"] = everything
 	bet = maxi(bet, total)
 	_update_shown(who)
+	_leak(who, true)
 	_say({"type": "bet", "who": who, "sockets": chosen, "parts": ids, "worth": sum, "raise": raised, "ante": phase == Phase.ANTE, "all_in": everything})
 	return ""
 
@@ -251,6 +303,8 @@ func _update_shown(who: String) -> void:
 
 func _fold(who: String, how: String) -> void:
 	players[who]["folded"] = true
+	if (players[who]["body"] as Body).has_kind("gambler_eye"):
+		_say({"type": "leak", "who": who, "how": "weeps"})
 	_say({"type": "fold", "who": who, "how": how})
 
 

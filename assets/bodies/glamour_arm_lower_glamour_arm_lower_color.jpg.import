@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d33br4y78mjn5"
-path="res://.godot/imported/glamour_arm_lower_glamour_arm_lower_color.jpg-83ecda942654a08e69f441a3d66cf0d4.ctex"
+path.s3tc="res://.godot/imported/glamour_arm_lower_glamour_arm_lower_color.jpg-83ecda942654a08e69f441a3d66cf0d4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "eb5300e6826c5c5d1d2fe336718b007d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/glamour_arm_lower_glamour_arm_lower_color.jpg"
-dest_files=["res://.godot/imported/glamour_arm_lower_glamour_arm_lower_color.jpg-83ecda942654a08e69f441a3d66cf0d4.ctex"]
+dest_files=["res://.godot/imported/glamour_arm_lower_glamour_arm_lower_color.jpg-83ecda942654a08e69f441a3d66cf0d4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

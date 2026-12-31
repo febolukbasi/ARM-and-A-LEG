@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://da0gqjc5rvhtc"
-path="res://.godot/imported/holiday_leg_lower_holiday_leg_lower_color.jpg-f38dc9944ccc2edaa947a0c284a5913d.ctex"
+path.s3tc="res://.godot/imported/holiday_leg_lower_holiday_leg_lower_color.jpg-f38dc9944ccc2edaa947a0c284a5913d.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ef744ee9a92c52da8a1743113357541c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/holiday_leg_lower_holiday_leg_lower_color.jpg"
-dest_files=["res://.godot/imported/holiday_leg_lower_holiday_leg_lower_color.jpg-f38dc9944ccc2edaa947a0c284a5913d.ctex"]
+dest_files=["res://.godot/imported/holiday_leg_lower_holiday_leg_lower_color.jpg-f38dc9944ccc2edaa947a0c284a5913d.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -73,7 +73,7 @@ func can(what: String) -> bool:
 		"hold_cards": return hands() > 0.2 or quality(&"teeth") > 0.4 or quality(&"foot_l") + quality(&"foot_r") > 0.5
 		"two_hands": return quality(&"hand_l") > 0.25 and quality(&"hand_r") > 0.25
 		"speak": return quality(&"tongue") > 0.1 and quality(&"head") > 0.1 and quality(&"lungs") > 0.05
-		"see": return quality(&"eye_l") + quality(&"eye_r") > 0.1
+		"see": return (quality(&"eye_l") if sees(&"eye_l") else 0.0) + (quality(&"eye_r") if sees(&"eye_r") else 0.0) > 0.1
 		"judge_depth": return quality(&"eye_l") > 0.5 and quality(&"eye_r") > 0.5
 		"hear": return quality(&"ear_l") + quality(&"ear_r") > 0.1
 		"hear_direction": return quality(&"ear_l") > 0.5 and quality(&"ear_r") > 0.5
@@ -95,6 +95,8 @@ func movement() -> String:
 ## 1 is normal walking speed.
 func pace() -> float:
 	var knees := lerpf(0.75, 1.0, minf(quality(&"kneecaps"), 1.0))
+	if has_kind("dancer_leg"):
+		knees *= 1.35
 	match movement():
 		"walk": return lerpf(0.45, 1.0, (quality(&"leg_l") + quality(&"leg_r") + quality(&"foot_l") + quality(&"foot_r")) * 0.25) * knees
 		"hop": return 0.6 * knees
@@ -112,6 +114,11 @@ func stat(what: String) -> float:
 			if what == "charm" and ledger.part(id).get("clean", false):     # freshly laundered
 				sum += 1.0
 	return sum
+
+
+## A glass eye is very good company, but it does not see.
+func sees(socket: StringName) -> bool:
+	return part_in(socket) != 0 and kind_in(socket) != "glass_eye"
 
 
 func has_kind(kind: String) -> bool:
@@ -167,6 +174,8 @@ func attach(id: int, socket: StringName, fix := "sewn", neatness := 1.0) -> bool
 ## What a sneeze of the given force shakes loose. chance_roll returns 0 to 1.
 func sneeze(force: float, chance_roll: Callable, to: String) -> Array[StringName]:
 	var gone: Array[StringName] = []
+	if has_kind("crooked_spine"):                                          # it holds everything up, whatever the weather
+		return gone
 	for socket: StringName in SOCKETS:
 		var id := part_in(socket)
 		if id == 0 or socket == &"head" or socket == &"heart":

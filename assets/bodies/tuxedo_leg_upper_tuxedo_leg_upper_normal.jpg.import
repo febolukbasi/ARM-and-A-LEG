@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c7x3fdxkaq20v"
-path="res://.godot/imported/tuxedo_leg_upper_tuxedo_leg_upper_normal.jpg-a2ea991f21c365cd20a617d1dc7c0b6a.ctex"
+path.s3tc="res://.godot/imported/tuxedo_leg_upper_tuxedo_leg_upper_normal.jpg-a2ea991f21c365cd20a617d1dc7c0b6a.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7659dd9b49d2d8bd742e69fa9a6bee90"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/tuxedo_leg_upper_tuxedo_leg_upper_normal.jpg"
-dest_files=["res://.godot/imported/tuxedo_leg_upper_tuxedo_leg_upper_normal.jpg-a2ea991f21c365cd20a617d1dc7c0b6a.ctex"]
+dest_files=["res://.godot/imported/tuxedo_leg_upper_tuxedo_leg_upper_normal.jpg-a2ea991f21c365cd20a617d1dc7c0b6a.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

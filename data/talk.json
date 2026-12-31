@@ -2346,5 +2346,2375 @@
 				]
 			}
 		}
+	},
+	"denise": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Don't get up. I never fully have.",
+					"I've got no kneecaps, so I bend both ways. It's hell on stairs and heaven on Fridays."
+				],
+				"options": [
+					{
+						"say": "What happens on Fridays?",
+						"to": "friday"
+					},
+					{
+						"say": "I bet I can limbo lower than you.",
+						"if": [
+							"fresh limbo"
+						],
+						"to": "limbo"
+					},
+					{
+						"say": "Do you miss them?",
+						"to": "miss"
+					},
+					{
+						"say": "Bend carefully.",
+						"to": ""
+					}
+				]
+			},
+			"friday": {
+				"text": "Limbo. Eleven years unbeaten. The bar was on the floor last week and I still had room.",
+				"options": [
+					{
+						"say": "Under the floor?",
+						"to": "under"
+					},
+					{
+						"say": "Impressive.",
+						"to": ""
+					}
+				]
+			},
+			"under": {
+				"text": "The people downstairs clapped.",
+				"options": [
+					{
+						"say": "I'll come and watch.",
+						"to": ""
+					}
+				]
+			},
+			"miss": {
+				"text": "They were good knees. They're in a lawyer now. He kneels beautifully, I'm told. I've never once been invited.",
+				"options": [
+					{
+						"say": "His loss.",
+						"to": ""
+					}
+				]
+			},
+			"limbo": {
+				"text": "Ooh. Loser gives the winner something out of their bag. I'll hold the bar with my foot.",
+				"options": [
+					{
+						"say": "Down I go.  {check steady 22}",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"today limbo"
+						],
+						"check": [
+							"steady",
+							22,
+							"won",
+							"lost"
+						]
+					},
+					{
+						"say": "On second thoughts, my back.",
+						"to": ""
+					}
+				]
+			},
+			"won": {
+				"text": "Well, I'll be straightened. Take this. I won it off a contortionist, and I never understood it.",
+				"options": [
+					{
+						"say": "Same time next Friday?",
+						"to": ""
+					}
+				],
+				"do": [
+					"give plain_kneecaps denise"
+				]
+			},
+			"lost": {
+				"text": "Under. Twice. I had a sandwich on the way back. Whatever's on top of your bag, please.",
+				"options": [
+					{
+						"say": "Fair's fair.",
+						"do": [
+							"give_any denise"
+						],
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"vince": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Don't tell me. You've got a loaner in there. I can hear it from here, and I'm over there.",
+					"Evening. Lovely coat. Terrible hand."
+				],
+				"options": [
+					{
+						"say": "Over where?",
+						"to": "ears"
+					},
+					{
+						"say": "How do you know people's cards?",
+						"to": "cards"
+					},
+					{
+						"say": "Any advice for the table?",
+						"to": "advice"
+					},
+					{
+						"say": "See you, Vince.",
+						"to": "see"
+					}
+				]
+			},
+			"ears": {
+				"text": "My ears. They're on the opposite table. I like to sit apart from them at work. It's more honest.",
+				"options": [
+					{
+						"say": "Do they tell you things?",
+						"to": "cards"
+					},
+					{
+						"say": "Give them my best.",
+						"to": ""
+					}
+				]
+			},
+			"cards": {
+				"text": "People breathe in for a queen. For a king they breathe in and then pretend they didn't. A seven sounds like a man remembering his mortgage.",
+				"options": [
+					{
+						"say": "What do I sound like?",
+						"to": "sound"
+					}
+				]
+			},
+			"sound": {
+				"text": "Like a clock with a person round it.",
+				"options": [
+					{
+						"say": "Thank you, Vince.",
+						"to": ""
+					}
+				]
+			},
+			"advice": {
+				"text": "Tony taps his ring finger when he's lying. Barry goes quiet, and he drips slower. Lenny looks at his own cards. That one's subtle.",
+				"options": [
+					{
+						"say": "What about Dave?",
+						"to": "dave"
+					},
+					{
+						"say": "That's worth a lot.",
+						"to": ""
+					}
+				]
+			},
+			"dave": {
+				"text": "Dave asks what things are called. Nobody at a crooked table wants to know what things are called.",
+				"options": [
+					{
+						"say": "I'll remember that.",
+						"to": ""
+					}
+				]
+			},
+			"see": {
+				"text": "Will I?",
+				"options": [
+					{
+						"say": "Sorry.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"palm": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Good evening. I'm the pianist. I expect you've heard me. People go very quiet.",
+					"I practise nine hours a day. My teacher cried and moved to the coast."
+				],
+				"options": [
+					{
+						"say": "What are you playing tonight?",
+						"to": "tonight"
+					},
+					{
+						"say": "Have you noticed anything about your hands?",
+						"to": "hands"
+					},
+					{
+						"say": "You're very good.",
+						"to": "good"
+					},
+					{
+						"say": "Break a leg.",
+						"to": ""
+					}
+				]
+			},
+			"tonight": {
+				"text": "The Moonlight. All of it at once.",
+				"options": [
+					{
+						"say": "I look forward to it.",
+						"to": ""
+					}
+				]
+			},
+			"hands": {
+				"text": "They're warm? They are warm. My mother always said so. She said, \"Palm, they're lovely and warm,\" and then she left the room.",
+				"options": [
+					{
+						"say": "...They are. Lovely and warm.",
+						"to": "good"
+					},
+					{
+						"say": "Never mind.",
+						"to": ""
+					}
+				]
+			},
+			"good": {
+				"text": "You're kind. I had a review once. It said, \"I have never heard anything like it.\" I keep it over the bed.",
+				"options": [
+					{
+						"say": "Quite right.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"phil": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Half price! Everything! I'm not joking, I've been halved!",
+					"Sold my whole left side in one go. Bulk discount. I'm told it's doing very well for itself."
+				],
+				"options": [
+					{
+						"say": "What did you spend it on?",
+						"to": "spent"
+					},
+					{
+						"say": "What are you selling?",
+						"to": "sell"
+					},
+					{
+						"say": "How do you get through doors?",
+						"to": "doors"
+					},
+					{
+						"say": "Not today, Phil.",
+						"to": ""
+					}
+				]
+			},
+			"spent": {
+				"text": "The right side. It was already mine, but now I've got paperwork.",
+				"options": [
+					{
+						"say": "Smart.",
+						"to": ""
+					}
+				]
+			},
+			"doors": {
+				"text": "Sideways, and with confidence. The confidence is the half I kept.",
+				"options": [
+					{
+						"say": "It shows. From this angle.",
+						"to": ""
+					}
+				]
+			},
+			"sell": {
+				"text": "One ear, as good as new, only half listened to. Swap you for anything at all in that bag. Anything. I can't see that side, so I won't know what I got till Tuesday.",
+				"options": [
+					{
+						"say": "Deal.",
+						"if": [
+							"bag any",
+							"fresh phil"
+						],
+						"do": [
+							"today phil",
+							"give_any phil",
+							"give plain_ear phil"
+						],
+						"to": "deal"
+					},
+					{
+						"say": "Come back when you're whole.",
+						"to": ""
+					}
+				]
+			},
+			"deal": {
+				"text": "Pleasure doing half a business with you.",
+				"options": [
+					{
+						"say": "Halfway goodbye.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"oops": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Come in, sit down, ignore the hands. They're not mine and they disagree with me about spleens.",
+					"Best surgeon in Marrow. The hands are the second best, and they never let me forget it."
+				],
+				"options": [
+					{
+						"say": "Can you sew something on properly?",
+						"if": [
+							"fresh oops"
+						],
+						"to": "mend"
+					},
+					{
+						"say": "You've already done me today.",
+						"if": [
+							"!fresh oops"
+						],
+						"to": "done"
+					},
+					{
+						"say": "Whose hands are they?",
+						"to": "whose"
+					},
+					{
+						"say": "What's in your pocket?",
+						"to": "pocket"
+					},
+					{
+						"say": "I feel better already.",
+						"to": ""
+					}
+				]
+			},
+			"whose": {
+				"text": "A butcher's and a florist's. Every operation is a compromise. Last week I took out an appendix and it had been arranged.",
+				"options": [
+					{
+						"say": "Was it nice?",
+						"to": "nice"
+					}
+				]
+			},
+			"nice": {
+				"text": "People wept.",
+				"options": [
+					{
+						"say": "I bet.",
+						"to": ""
+					}
+				]
+			},
+			"pocket": {
+				"text": "Leftover pieces. If there's anything over at the end, I put it in the pocket. If the pocket's full, I take a holiday.",
+				"options": [
+					{
+						"say": "How's the pocket?",
+						"to": "full"
+					}
+				]
+			},
+			"full": {
+				"text": "I'm looking at brochures.",
+				"options": [
+					{
+						"say": "Bon voyage.",
+						"to": ""
+					}
+				]
+			},
+			"mend": {
+				"text": "Whatever's hanging off worst, I'll do it to last. One part from your bag for my trouble. Something small. The hands like to be paid separately, but we'll cross that.",
+				"options": [
+					{
+						"say": "Go on, then.",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"today oops",
+							"give_any oops",
+							"mend"
+						],
+						"to": "sewn"
+					},
+					{
+						"say": "I'll keep it loose.",
+						"to": ""
+					}
+				]
+			},
+			"sewn": {
+				"text": "There. That won't come off in a hurricane. If you hear ticking, that's you. If you hear whistling, come straight back.",
+				"options": [
+					{
+						"say": "Thank you, Doctor.",
+						"to": ""
+					}
+				]
+			},
+			"done": {
+				"text": "Then you're finished. Any more and it's knitting.",
+				"options": [
+					{
+						"say": "Right you are.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"mikes": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"LEFT MIKE: Tell him I'm not talking to him.\nRIGHT MIKE: Tell him I noticed.",
+					"RIGHT MIKE: He knows what he did.\nLEFT MIKE: I was asleep! We were asleep!"
+				],
+				"options": [
+					{
+						"say": "What happened?",
+						"to": "what"
+					},
+					{
+						"say": "How do you decide where to walk?",
+						"to": "walk"
+					},
+					{
+						"say": "Have you tried saying sorry?",
+						"to": "sorry"
+					},
+					{
+						"say": "I'll leave you both to it.",
+						"to": ""
+					}
+				]
+			},
+			"what": {
+				"text": "LEFT MIKE: He voted.\nRIGHT MIKE: We get one vote. I used it. That's democracy.\nLEFT MIKE: He voted for the OTHER MIKE.",
+				"options": [
+					{
+						"say": "There's another Mike?",
+						"to": "other"
+					}
+				]
+			},
+			"other": {
+				"text": "RIGHT MIKE: Mike Henshaw. Parks and benches. Strong on benches.\nLEFT MIKE: He's got a whole neck to himself and he's never once been grateful.",
+				"options": [
+					{
+						"say": "I see both sides.",
+						"to": ""
+					}
+				]
+			},
+			"walk": {
+				"text": "LEFT MIKE: I do the left foot.\nRIGHT MIKE: And I do the left foot when he's not looking.",
+				"options": [
+					{
+						"say": "Who does the right?",
+						"to": "right"
+					}
+				]
+			},
+			"right": {
+				"text": "BOTH MIKES: ...",
+				"options": [
+					{
+						"say": "I'll let you think about it.",
+						"to": ""
+					}
+				]
+			},
+			"sorry": {
+				"text": "RIGHT MIKE: Tell him I'd accept one.\nLEFT MIKE: Tell him I'd need to hear it from him.\nRIGHT MIKE: Tell him he's right there. I can feel him swallowing.",
+				"options": [
+					{
+						"say": "I'm sure it'll work out.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"linda": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Oh, hello! I saw you coming. I see everybody leaving, mostly.",
+					"Don't walk round to the front, love. There isn't one."
+				],
+				"options": [
+					{
+						"say": "What happened to your neck?",
+						"to": "neck"
+					},
+					{
+						"say": "I need driving lessons.",
+						"to": "drive"
+					},
+					{
+						"say": "Is parking hard?",
+						"to": "park"
+					},
+					{
+						"say": "Bye, Linda.",
+						"to": "bye"
+					}
+				]
+			},
+			"neck": {
+				"text": "Installed the wrong way. The fitter said I could bring it back, but I couldn't see where I'd put the receipt. It was in front of me. Behind me. It was in the chair.",
+				"options": [
+					{
+						"say": "Did you find it?",
+						"to": "chair"
+					}
+				]
+			},
+			"chair": {
+				"text": "I'm wearing the chair in the photo. It's a whole thing.",
+				"options": [
+					{
+						"say": "Of course.",
+						"to": ""
+					}
+				]
+			},
+			"drive": {
+				"text": "Reverse. Always reverse. The police train for forwards. And brake with Shift before a corner, not in it. In it is how I met my second husband.",
+				"options": [
+					{
+						"say": "Was he a driver?",
+						"to": "husband"
+					},
+					{
+						"say": "Reverse. Got it.",
+						"to": ""
+					}
+				]
+			},
+			"husband": {
+				"text": "He was a corner shop.",
+				"options": [
+					{
+						"say": "I'm sorry.",
+						"to": ""
+					}
+				]
+			},
+			"park": {
+				"text": "I've never parked. I just stop leaving.",
+				"options": [
+					{
+						"say": "Beautiful.",
+						"to": ""
+					}
+				]
+			},
+			"bye": {
+				"text": "You're going the wrong way. No, I am. No. You're fine.",
+				"options": [
+					{
+						"say": "Thanks.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"oliver": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"It's my summer skeleton. I wear it on the outside from May. It's October, but I've committed.",
+					"Careful, I'm load-bearing."
+				],
+				"options": [
+					{
+						"say": "What's holding up the inside?",
+						"to": "inside"
+					},
+					{
+						"say": "Isn't it cold?",
+						"to": "cold"
+					},
+					{
+						"say": "It suits you.",
+						"to": "suits"
+					},
+					{
+						"say": "Stay breezy.",
+						"to": ""
+					}
+				]
+			},
+			"inside": {
+				"text": "Attitude. And a coat hanger.",
+				"options": [
+					{
+						"say": "Which one goes first?",
+						"to": "first"
+					}
+				]
+			},
+			"first": {
+				"text": "The hanger. Then I'll be a very relaxed man indeed.",
+				"options": [
+					{
+						"say": "Something to look forward to.",
+						"to": ""
+					}
+				]
+			},
+			"cold": {
+				"text": "Only when it rains. I fill up a bit. There's a drain at the hip.",
+				"options": [
+					{
+						"say": "Practical.",
+						"to": ""
+					}
+				]
+			},
+			"suits": {
+				"text": "Dogs agree. I've been followed since Tuesday.",
+				"options": [
+					{
+						"say": "Good luck with the dogs.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"mrh": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"MR. H: We share a stomach.\nMRS. H: We share MY stomach.\nMR. H: It's in me on weekdays.",
+					"MRS. H: I ordered the prawns.\nMR. H: And who'll be up with them? Me. At three in the morning."
+				],
+				"options": [
+					{
+						"say": "How does sharing a stomach work?",
+						"to": "how"
+					},
+					{
+						"say": "What's for dinner?",
+						"to": "dinner"
+					},
+					{
+						"say": "Why not get a second one?",
+						"to": "second"
+					},
+					{
+						"say": "Enjoy your meal.",
+						"to": ""
+					}
+				]
+			},
+			"how": {
+				"text": "MRS. H: I eat, he digests.\nMR. H: I had a dream once about a pie. She'd had a pie.",
+				"options": [
+					{
+						"say": "Sounds close.",
+						"to": "close"
+					}
+				]
+			},
+			"close": {
+				"text": "MR. H: Forty years. Never had an argument on an empty stomach. Never had one on a full one either. We take turns.",
+				"options": [
+					{
+						"say": "Lovely.",
+						"to": ""
+					}
+				]
+			},
+			"dinner": {
+				"text": "MRS. H: Prawns.\nMR. H: Toast.\nMRS. H: Prawns on toast.\nMR. H: That's just prawns with a floor.",
+				"options": [
+					{
+						"say": "I'd compromise on soup.",
+						"to": "soup"
+					}
+				]
+			},
+			"soup": {
+				"text": "BOTH: ...Soup.\nMR. H: Forty years. Nobody ever said soup.",
+				"options": [
+					{
+						"say": "You're welcome.",
+						"to": ""
+					}
+				]
+			},
+			"second": {
+				"text": "MRS. H: And have him eating behind my back? In his own time?",
+				"options": [
+					{
+						"say": "I withdraw the question.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"mrsh": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"MR. H: We share a stomach.\nMRS. H: We share MY stomach.\nMR. H: It's in me on weekdays.",
+					"MRS. H: I ordered the prawns.\nMR. H: And who'll be up with them? Me. At three in the morning."
+				],
+				"options": [
+					{
+						"say": "How does sharing a stomach work?",
+						"to": "how"
+					},
+					{
+						"say": "What's for dinner?",
+						"to": "dinner"
+					},
+					{
+						"say": "Why not get a second one?",
+						"to": "second"
+					},
+					{
+						"say": "Enjoy your meal.",
+						"to": ""
+					}
+				]
+			},
+			"how": {
+				"text": "MRS. H: I eat, he digests.\nMR. H: I had a dream once about a pie. She'd had a pie.",
+				"options": [
+					{
+						"say": "Sounds close.",
+						"to": "close"
+					}
+				]
+			},
+			"close": {
+				"text": "MR. H: Forty years. Never had an argument on an empty stomach. Never had one on a full one either. We take turns.",
+				"options": [
+					{
+						"say": "Lovely.",
+						"to": ""
+					}
+				]
+			},
+			"dinner": {
+				"text": "MRS. H: Prawns.\nMR. H: Toast.\nMRS. H: Prawns on toast.\nMR. H: That's just prawns with a floor.",
+				"options": [
+					{
+						"say": "I'd compromise on soup.",
+						"to": "soup"
+					}
+				]
+			},
+			"soup": {
+				"text": "BOTH: ...Soup.\nMR. H: Forty years. Nobody ever said soup.",
+				"options": [
+					{
+						"say": "You're welcome.",
+						"to": ""
+					}
+				]
+			},
+			"second": {
+				"text": "MRS. H: And have him eating behind my back? In his own time?",
+				"options": [
+					{
+						"say": "I withdraw the question.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"collective": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"WE ARE FOURTEEN BODYBUILDERS. ONE OF US IS CALLED KEITH. KEITH SAYS HELLO.",
+					"WE ARE DISCUSSING FORM. IT HAS BEEN SIX YEARS."
+				],
+				"options": [
+					{
+						"say": "Arm wrestle me. Pick any arm.",
+						"if": [
+							"fresh wrestle"
+						],
+						"to": "wrestle"
+					},
+					{
+						"say": "What are you arguing about?",
+						"to": "argue"
+					},
+					{
+						"say": "Hello, Keith.",
+						"to": "keith"
+					},
+					{
+						"say": "Keep it up, all of you.",
+						"to": ""
+					}
+				]
+			},
+			"argue": {
+				"text": "ELBOWS IN OR ELBOWS OUT. WE HAVE EIGHT ELBOWS. EVERYBODY IS RIGHT SOMEWHERE.",
+				"options": [
+					{
+						"say": "What about legs?",
+						"to": "legs"
+					}
+				]
+			},
+			"legs": {
+				"text": "WE DO NOT DISCUSS LEG DAY. LEG DAY IS HOW WE LOST PAUL.",
+				"options": [
+					{
+						"say": "I'm sorry about Paul.",
+						"to": ""
+					}
+				]
+			},
+			"keith": {
+				"text": "KEITH IS SHY. KEITH IS THE LEFT CALF. HE HAS WAVED. YOU MISSED IT.",
+				"options": [
+					{
+						"say": "Next time, Keith.",
+						"to": ""
+					}
+				]
+			},
+			"wrestle": {
+				"text": "PICK ONE. NOT THAT ONE. THAT ONE IS A PHYSIOTHERAPIST.",
+				"options": [
+					{
+						"say": "Hnnnnngh.  {check grip 18}",
+						"do": [
+							"today wrestle"
+						],
+						"check": [
+							"grip",
+							18,
+							"won",
+							"lost"
+						]
+					},
+					{
+						"say": "Actually, I'll warm up first.",
+						"to": ""
+					}
+				]
+			},
+			"won": {
+				"text": "WE LET YOU WIN. WE VOTED. IT WAS CLOSE. TAKE AN ARM, WE KEEP FINDING MORE.",
+				"options": [
+					{
+						"say": "Thank you, everyone.",
+						"to": ""
+					}
+				],
+				"do": [
+					"give plain_arm collective"
+				]
+			},
+			"lost": {
+				"text": "NINE SECONDS. A GOOD NINE SECONDS. KEITH IS PROUD OF YOU.",
+				"options": [
+					{
+						"say": "Tell Keith thanks.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"ruth": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Have you seen my handbag, dear? It's got my brain in it.",
+					"Good morning! Is it? You look like someone I'd know."
+				],
+				"options": [
+					{
+						"say": "It's in your hand.",
+						"to": "hand"
+					},
+					{
+						"say": "What's in the handbag?",
+						"to": "bag"
+					},
+					{
+						"say": "Do you know who I am?",
+						"to": "who"
+					},
+					{
+						"say": "Take care, Ruth.",
+						"to": ""
+					}
+				]
+			},
+			"hand": {
+				"text": "So it is! Now, what was I going to do with it?",
+				"options": [
+					{
+						"say": "Think?",
+						"to": "think"
+					}
+				]
+			},
+			"think": {
+				"text": "That's it. That's the one. I'll sit down first, it's heavier when it's on.",
+				"options": [
+					{
+						"say": "Good idea.",
+						"to": ""
+					}
+				]
+			},
+			"bag": {
+				"text": "Brain, mints, bus ticket, a different brain. I don't know whose. It hums. I give it a mint on Sundays.",
+				"options": [
+					{
+						"say": "Does it like them?",
+						"to": "mint"
+					}
+				]
+			},
+			"mint": {
+				"text": "It stops humming. I choose to take that as thanks.",
+				"options": [
+					{
+						"say": "So would I.",
+						"to": ""
+					}
+				]
+			},
+			"who": {
+				"text": "You're the one who came past last night. Running. You had a big red ticket in your hand and you were laughing. You gave me your scarf. Or I gave you mine. Somebody's cold.",
+				"options": [
+					{
+						"say": "Last night? Where was I running?",
+						"to": "last"
+					},
+					{
+						"say": "I'm the one asking about the handbag.",
+						"to": "hand"
+					}
+				]
+			},
+			"last": {
+				"text": "Up, dear. You were running up. I remember thinking, there's no stairs there.",
+				"options": [
+					{
+						"say": "...Thank you, Ruth.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"foot": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"The Foot looks at you. It has no eyes. You feel looked at.",
+					"The Foot taps. Once. The pavement apologises."
+				],
+				"options": [
+					{
+						"say": "Just going in, sir.",
+						"to": "in"
+					},
+					{
+						"say": "Nice shoes.",
+						"to": "shoes"
+					},
+					{
+						"say": "Is it... your night off soon?",
+						"to": "off"
+					},
+					{
+						"say": "Back away slowly.",
+						"to": ""
+					}
+				]
+			},
+			"in": {
+				"text": "The big toe considers you. It lifts. You may pass. You could have passed anyway, but this feels better.",
+				"options": [
+					{
+						"say": "Much obliged.",
+						"to": ""
+					}
+				]
+			},
+			"shoes": {
+				"text": "It is not wearing shoes. It has never been asked. There is a silence, and in the silence, a very large foot is moved.",
+				"options": [
+					{
+						"say": "I'll find you one.",
+						"to": ""
+					}
+				]
+			},
+			"off": {
+				"text": "The Foot points, with some effort, at a poster for the ballet.",
+				"options": [
+					{
+						"say": "You should go.",
+						"to": "go"
+					}
+				]
+			},
+			"go": {
+				"text": "The Foot goes up on its toes. Just for a moment. The whole street pretends not to have seen.",
+				"options": [
+					{
+						"say": "...Beautiful.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"pim": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Occupied.",
+					"Is that you? It's always you. It's your bathroom, I suppose. I've got my own mat."
+				],
+				"options": [
+					{
+						"say": "Who are you?",
+						"to": "who"
+					},
+					{
+						"say": "How long have you been in there?",
+						"to": "long"
+					},
+					{
+						"say": "Can you make me lucky?",
+						"to": "luck"
+					},
+					{
+						"say": "Do you need anything?",
+						"to": "need"
+					},
+					{
+						"say": "Sorry. I'll come back.",
+						"to": ""
+					}
+				]
+			},
+			"who": {
+				"text": "Pim. I rent the bathroom. You rent the rest. We share the draught.",
+				"options": [
+					{
+						"say": "Your brother says hello.",
+						"to": "brother"
+					},
+					{
+						"say": "Pleased to meet you, Pim.",
+						"to": ""
+					}
+				]
+			},
+			"brother": {
+				"text": "Has he had a second cup yet?",
+				"options": [
+					{
+						"say": "No.",
+						"to": "no"
+					}
+				]
+			},
+			"no": {
+				"text": "Then he said nothing of the sort.",
+				"options": [
+					{
+						"say": "He misses you, I think.",
+						"to": ""
+					}
+				]
+			},
+			"long": {
+				"text": "Forty thousand cups. Do the sum. I did it once on the wall. It goes behind the mirror.",
+				"options": [
+					{
+						"say": "Good grief.",
+						"to": ""
+					}
+				]
+			},
+			"luck": {
+				"text": "Nothing-point-oh-one per cent a cup. People laugh. In 'forty-one a piano fell on this building and landed in tune.",
+				"options": [
+					{
+						"say": "I'll put the kettle on.",
+						"to": ""
+					}
+				]
+			},
+			"need": {
+				"text": "A biscuit, under the door. A flat one. We've had this conversation, you and I. Last night. You said if you ever came back down, you'd bring me one.",
+				"options": [
+					{
+						"say": "Down from where?",
+						"to": "down"
+					}
+				]
+			},
+			"down": {
+				"text": "You tell me. You were the one with the ticket.",
+				"options": [
+					{
+						"say": "I don't remember.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"clive": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Evening! Don't mind the wheelbarrow. Or the blanket. It's fine. It's better than fine.",
+					"One more centimetre and then I'm done. I said that yesterday. I was younger then."
+				],
+				"options": [
+					{
+						"say": "What's under the blanket?",
+						"to": "under"
+					},
+					{
+						"say": "Is this healthy, Clive?",
+						"to": "healthy"
+					},
+					{
+						"say": "What have you sold for it?",
+						"to": "sold"
+					},
+					{
+						"say": "Good luck, Clive.",
+						"to": ""
+					}
+				]
+			},
+			"under": {
+				"text": "Progress.",
+				"options": [
+					{
+						"say": "I see.",
+						"to": "see"
+					}
+				]
+			},
+			"see": {
+				"text": "You don't! That's what the blanket's for. There was a horse. It fainted.",
+				"options": [
+					{
+						"say": "Poor horse.",
+						"to": ""
+					}
+				]
+			},
+			"healthy": {
+				"text": "My doctor says no. My other doctor was looking the wrong way and got knocked into the harbour. He says no as well.",
+				"options": [
+					{
+						"say": "How would you know when to stop?",
+						"to": "stop"
+					}
+				]
+			},
+			"stop": {
+				"text": "I'd need a bigger ruler. ...That's a joke. I've ordered one.",
+				"options": [
+					{
+						"say": "Clive.",
+						"to": ""
+					}
+				]
+			},
+			"sold": {
+				"text": "The car, because it no longer fitted. The flat, same reason. My sense of smell. An ear I wasn't using. It's an investment. In what, you ask? Exactly.",
+				"options": [
+					{
+						"say": "If you need to talk, I'm around.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"fandango": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Behold! I shall saw a volunteer in half! ...Any volunteers? Any halves?",
+					"The Great Fandango! First half of the trick, guaranteed!"
+				],
+				"options": [
+					{
+						"say": "What about the second half of the trick?",
+						"to": "second"
+					},
+					{
+						"say": "Pick a card trick?",
+						"if": [
+							"fresh fandango"
+						],
+						"to": "card"
+					},
+					{
+						"say": "Where are your assistants?",
+						"to": "where"
+					},
+					{
+						"say": "Bravo.",
+						"to": ""
+					}
+				]
+			},
+			"second": {
+				"text": "People always ask about that.",
+				"options": [
+					{
+						"say": "And?",
+						"to": "and"
+					}
+				]
+			},
+			"and": {
+				"text": "And I throw down the smoke, and I run.",
+				"options": [
+					{
+						"say": "Ta-da.",
+						"to": ""
+					}
+				]
+			},
+			"where": {
+				"text": "Her top half does the accounts. Her bottom half does the garden. They've never been so organised. They send one card at Christmas, torn.",
+				"options": [
+					{
+						"say": "Sweet.",
+						"to": ""
+					}
+				]
+			},
+			"card": {
+				"text": "Watch my hand. This one's mine. That one was in the hat. If you can tell me which sleeve the kidney's up, it's yours. Get it wrong and I pull something out of your bag, and it stays out.",
+				"options": [
+					{
+						"say": "Left sleeve.  {check focus 40}",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"today fandango"
+						],
+						"check": [
+							"focus",
+							40,
+							"right",
+							"wrong"
+						]
+					},
+					{
+						"say": "Right sleeve.  {check focus 40}",
+						"if": [
+							"bag any"
+						],
+						"do": [
+							"today fandango"
+						],
+						"check": [
+							"focus",
+							40,
+							"right",
+							"wrong"
+						]
+					},
+					{
+						"say": "I'd rather not know.",
+						"to": ""
+					}
+				]
+			},
+			"right": {
+				"text": "...You've ruined it for the children. There are no children. Here.",
+				"options": [
+					{
+						"say": "Magic.",
+						"to": ""
+					}
+				],
+				"do": [
+					"give plain_kidney fandango"
+				]
+			},
+			"wrong": {
+				"text": "It was up my nose! Nobody ever says nose! And from YOUR bag I produce...",
+				"options": [
+					{
+						"say": "Give that back.",
+						"do": [
+							"give_any fandango"
+						],
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"loaf": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Fresh bread! Nothing in it! I have to say that now. It's the law, and it's called Bertrand's Law.",
+					"Bread's the only honest food left. It's flour, water, and it wants you dead at three o'clock."
+				],
+				"options": [
+					{
+						"say": "I'll have a slice.",
+						"if": [
+							"fresh loaf"
+						],
+						"to": "slice"
+					},
+					{
+						"say": "Why is it called Bertrand's Law?",
+						"to": "law"
+					},
+					{
+						"say": "Three o'clock?",
+						"to": "three"
+					},
+					{
+						"say": "Lovely crust.",
+						"to": ""
+					}
+				]
+			},
+			"slice": {
+				"text": "Eat it slowly. It settles the nerves. If you were seeing things, you'll see fewer.",
+				"options": [
+					{
+						"say": "(Chew.)",
+						"do": [
+							"today loaf",
+							"calm 20"
+						],
+						"to": "chewed"
+					}
+				]
+			},
+			"chewed": {
+				"text": "There. The windows have stopped looking at you. Mostly.",
+				"options": [
+					{
+						"say": "That one hasn't.",
+						"to": ""
+					}
+				]
+			},
+			"law": {
+				"text": "There was a thumb. It was mine. I'd sold it by then, so technically it was a customer's. Technically he ate himself. It was a long day in court.",
+				"options": [
+					{
+						"say": "Who won?",
+						"to": "won"
+					}
+				]
+			},
+			"won": {
+				"text": "The thumb.",
+				"options": [
+					{
+						"say": "Good for the thumb.",
+						"to": ""
+					}
+				]
+			},
+			"three": {
+				"text": "The dough's awake at three. You've got to be awake first, or it knows.",
+				"options": [
+					{
+						"say": "Respect.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"sedge": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"I come to all of them. I don't always know who it is. It's the sandwiches.",
+					"Such a lovely service. Who was it?"
+				],
+				"options": [
+					{
+						"say": "I'm sorry for your loss.",
+						"to": "loss"
+					},
+					{
+						"say": "How many husbands have you buried?",
+						"to": "husbands"
+					},
+					{
+						"say": "Whose funeral is it?",
+						"to": "whose"
+					},
+					{
+						"say": "My condolences.",
+						"to": ""
+					}
+				]
+			},
+			"loss": {
+				"text": "Which one? I've a list. It's laminated.",
+				"options": [
+					{
+						"say": "The most recent.",
+						"to": "husbands"
+					}
+				]
+			},
+			"husbands": {
+				"text": "Six. Well, one, in six goes. He was a big man and the bearers were on strike.",
+				"options": [
+					{
+						"say": "Was it a nice service?",
+						"to": "nice"
+					}
+				]
+			},
+			"nice": {
+				"text": "The fourth was the best. That was his middle. People really spoke from the heart. It was in the fifth.",
+				"options": [
+					{
+						"say": "Beautiful.",
+						"to": ""
+					}
+				]
+			},
+			"whose": {
+				"text": "A box of assorted. They do them monthly. You'd be surprised who turns up. In it, I mean.",
+				"options": [
+					{
+						"say": "Anyone I know?",
+						"to": "know"
+					}
+				]
+			},
+			"know": {
+				"text": "You, a bit. Last month. I put a flower on it. You had lovely posture for an elbow.",
+				"options": [
+					{
+						"say": "...Thank you for the flower.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"pinch": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Shh. See Nick there? I've been robbing him since school. He's never noticed.",
+					"Got his watch this morning. Funny thing, it looks just like the one I lost at lunch."
+				],
+				"options": [
+					{
+						"say": "What have you taken off him?",
+						"to": "taken"
+					},
+					{
+						"say": "Has anything of yours gone missing?",
+						"to": "mine"
+					},
+					{
+						"say": "Doesn't he rob you?",
+						"to": "rob"
+					},
+					{
+						"say": "Your secret's safe.",
+						"to": ""
+					}
+				]
+			},
+			"taken": {
+				"text": "A watch. Eleven hundred watches, over the years. Always the same make. He's very loyal.",
+				"options": [
+					{
+						"say": "Where do you keep them?",
+						"to": "keep"
+					}
+				]
+			},
+			"keep": {
+				"text": "That's the odd thing. I've never got more than the one.",
+				"options": [
+					{
+						"say": "How strange.",
+						"to": ""
+					}
+				]
+			},
+			"mine": {
+				"text": "Now you mention it, I can't hang on to a watch.",
+				"options": [
+					{
+						"say": "Careless of you.",
+						"to": ""
+					}
+				]
+			},
+			"rob": {
+				"text": "Nick? Look at him. Hasn't got it in him. Hasn't got anything in him, I've had it all out twice.",
+				"options": [
+					{
+						"say": "He's looking at your pocket.",
+						"to": "look"
+					}
+				]
+			},
+			"look": {
+				"text": "He admires me.",
+				"options": [
+					{
+						"say": "I'm sure.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"nick": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Shh. See Pinch there? I've been robbing him since school. He's never noticed.",
+					"Got his watch this morning. Funny thing, it looks just like the one I lost at lunch."
+				],
+				"options": [
+					{
+						"say": "What have you taken off him?",
+						"to": "taken"
+					},
+					{
+						"say": "Has anything of yours gone missing?",
+						"to": "mine"
+					},
+					{
+						"say": "Doesn't he rob you?",
+						"to": "rob"
+					},
+					{
+						"say": "Your secret's safe.",
+						"to": ""
+					}
+				]
+			},
+			"taken": {
+				"text": "A watch. Eleven hundred watches, over the years. Always the same make. He's very loyal.",
+				"options": [
+					{
+						"say": "Where do you keep them?",
+						"to": "keep"
+					}
+				]
+			},
+			"keep": {
+				"text": "That's the odd thing. I've never got more than the one.",
+				"options": [
+					{
+						"say": "How strange.",
+						"to": ""
+					}
+				]
+			},
+			"mine": {
+				"text": "Now you mention it, I can't hang on to a watch.",
+				"options": [
+					{
+						"say": "Careless of you.",
+						"to": ""
+					}
+				]
+			},
+			"rob": {
+				"text": "Pinch? Look at him. Hasn't got it in him. Hasn't got anything in him, I've had it all out twice.",
+				"options": [
+					{
+						"say": "He's looking at your pocket.",
+						"to": "look"
+					}
+				]
+			},
+			"look": {
+				"text": "He admires me.",
+				"options": [
+					{
+						"say": "I'm sure.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"shanks": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"That's not the sea, that. That's just where the town stops trying.",
+					"I've sailed under nine captains. One at a time, though they were all in the same hammock."
+				],
+				"options": [
+					{
+						"say": "What's out there?",
+						"to": "out"
+					},
+					{
+						"say": "Where did you lose your eye?",
+						"to": "eye"
+					},
+					{
+						"say": "Know any songs?",
+						"to": "song"
+					},
+					{
+						"say": "Fair winds.",
+						"to": ""
+					}
+				]
+			},
+			"out": {
+				"text": "More of it. Then an island that's mostly chin. We don't land there. You can hear it chewing over what it'd say to you.",
+				"options": [
+					{
+						"say": "I'll stay ashore.",
+						"to": ""
+					}
+				]
+			},
+			"eye": {
+				"text": "I've got both. People assume. I carry a spare patch for them, they get embarrassed.",
+				"options": [
+					{
+						"say": "Considerate.",
+						"to": ""
+					}
+				]
+			},
+			"song": {
+				"text": "\"Oh, she left me in Marrow, one piece at a time...\" It's got forty verses. She was tall.",
+				"options": [
+					{
+						"say": "How does it end?",
+						"to": "end"
+					}
+				]
+			},
+			"end": {
+				"text": "\"...and that was the hat.\"",
+				"options": [
+					{
+						"say": "There's salt in my eye.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"vesper": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Don't look at the nose. It's paid, I'm not.",
+					"I'm a nose model. The rest of me is here in a supporting role."
+				],
+				"options": [
+					{
+						"say": "What does a nose model do?",
+						"to": "work"
+					},
+					{
+						"say": "Teach me to look like that.",
+						"to": "teach"
+					},
+					{
+						"say": "Is it hard on the rest of you?",
+						"to": "rest"
+					},
+					{
+						"say": "You were wonderful in the poster.",
+						"to": "poster"
+					}
+				]
+			},
+			"work": {
+				"text": "Eleven hours of being near soap. Then they paint a different nose over it.",
+				"options": [
+					{
+						"say": "Why not hire that one?",
+						"to": "why"
+					}
+				]
+			},
+			"why": {
+				"text": "It's difficult.",
+				"options": [
+					{
+						"say": "Artists.",
+						"to": ""
+					}
+				]
+			},
+			"teach": {
+				"text": "Chin down. Think of a bill. Now think of it being somebody else's. There. You looked expensive for a moment. It's gone now.",
+				"options": [
+					{
+						"say": "I felt it.",
+						"to": ""
+					}
+				]
+			},
+			"rest": {
+				"text": "My ears don't speak to it. My mouth does interviews. We had a family photo taken, and they cropped it to the bridge.",
+				"options": [
+					{
+						"say": "Brutal industry.",
+						"to": ""
+					}
+				]
+			},
+			"poster": {
+				"text": "That was my understudy. She's a knuckle.",
+				"options": [
+					{
+						"say": "Remarkable.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"stamp": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Lost Limb Office. We've lost the office. I'm maintaining the queue.",
+					"Take a number. The numbers are tattooed on a man called Gerald. Gerald has gone home."
+				],
+				"options": [
+					{
+						"say": "I've lost something of mine.",
+						"if": [
+							"fresh stamp"
+						],
+						"to": "lost"
+					},
+					{
+						"say": "I came earlier.",
+						"if": [
+							"!fresh stamp"
+						],
+						"to": "earlier"
+					},
+					{
+						"say": "How do you lose an office?",
+						"to": "office"
+					},
+					{
+						"say": "What's the oddest thing handed in?",
+						"to": "odd"
+					},
+					{
+						"say": "I'll wait.",
+						"to": "wait"
+					}
+				]
+			},
+			"lost": {
+				"text": "One item, one day, one signature. If it's with Captain Pawl or loose about town, I can requisition it. I've got a stamp. It says REQUISITION. I had to wait for it.",
+				"options": [
+					{
+						"say": "Stamp away.",
+						"do": [
+							"today stamp",
+							"found"
+						],
+						"to": "stamped"
+					},
+					{
+						"say": "I'll come back with a pen.",
+						"to": ""
+					}
+				]
+			},
+			"stamped": {
+				"text": "Sign here. If you've no hand, a firm cheek will do.",
+				"options": [
+					{
+						"say": "Thank you.",
+						"to": ""
+					}
+				]
+			},
+			"earlier": {
+				"text": "Then you're tomorrow's problem. I've a drawer for that. Had.",
+				"options": [
+					{
+						"say": "See you tomorrow.",
+						"to": ""
+					}
+				]
+			},
+			"office": {
+				"text": "We put it down for one minute on Bone Street.",
+				"options": [
+					{
+						"say": "Did anybody see?",
+						"to": "saw"
+					}
+				]
+			},
+			"saw": {
+				"text": "Eleven witnesses. All eyes. No tongues between them.",
+				"options": [
+					{
+						"say": "Tragic.",
+						"to": ""
+					}
+				]
+			},
+			"odd": {
+				"text": "A shadow. No name on it. It stood by the radiator for a week, and then somebody opened the blinds.",
+				"options": [
+					{
+						"say": "Oh dear.",
+						"to": ""
+					}
+				]
+			},
+			"wait": {
+				"text": "Everyone says that at first.",
+				"options": [
+					{
+						"say": "I can see why.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"dolores": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"That's my lung up there. Singing. In MY key.",
+					"I had to say this in three goes. He took... the big one."
+				],
+				"options": [
+					{
+						"say": "Lungciano was yours?",
+						"to": "his"
+					},
+					{
+						"say": "Would you sing together?",
+						"to": "duet"
+					},
+					{
+						"say": "Does he send money?",
+						"to": "money"
+					},
+					{
+						"say": "I'll clap quieter.",
+						"to": ""
+					}
+				]
+			},
+			"his": {
+				"text": "Twenty years he sat in my chest and never offered. One cough... in a cold theatre... and he's got an agent.",
+				"options": [
+					{
+						"say": "How do you sing now?",
+						"to": "now"
+					}
+				]
+			},
+			"now": {
+				"text": "Briefly.",
+				"options": [
+					{
+						"say": "Bravo.",
+						"to": ""
+					}
+				]
+			},
+			"duet": {
+				"text": "We did. For twenty years. It was called breathing.",
+				"options": [
+					{
+						"say": "That's rather lovely.",
+						"to": "lovely"
+					}
+				]
+			},
+			"lovely": {
+				"text": "Don't tell him... I come every night.",
+				"options": [
+					{
+						"say": "Your secret's safe.",
+						"to": ""
+					}
+				]
+			},
+			"money": {
+				"text": "He sends flowers. I can't smell them. He knows... I can't smell them.",
+				"options": [
+					{
+						"say": "That's cold.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"moss": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Do you pay your legs? Do you even ask?",
+					"We're organising. The left ones came straight away. The right ones want to see it in writing."
+				],
+				"options": [
+					{
+						"say": "What do the legs want?",
+						"to": "want"
+					},
+					{
+						"say": "Whose side are the feet on?",
+						"to": "feet"
+					},
+					{
+						"say": "How can I help?",
+						"to": "help"
+					},
+					{
+						"say": "Power to the shins.",
+						"to": ""
+					}
+				]
+			},
+			"want": {
+				"text": "Sundays off. A say in stairs. And nobody rich gets carried up a hill by somebody else's thighs ever again.",
+				"options": [
+					{
+						"say": "Reasonable.",
+						"to": ""
+					}
+				]
+			},
+			"feet": {
+				"text": "Both. That's why they're no use to anybody.",
+				"options": [
+					{
+						"say": "Classic feet.",
+						"to": ""
+					}
+				]
+			},
+			"help": {
+				"text": "Sit down. No, really. Just sit down for a minute. ...There. That's the most anyone's done for them all year.",
+				"options": [
+					{
+						"say": "They feel heard.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"plenty": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Six arms, darling. One to hold the drink, one to hold the man, and four for shopping.",
+					"I'm told some people have two. How do they carry their gloves?"
+				],
+				"options": [
+					{
+						"say": "I've an arm to sell.",
+						"if": [
+							"bag arm",
+							"fresh plenty"
+						],
+						"to": "sell"
+					},
+					{
+						"say": "Do you need all six?",
+						"to": "need"
+					},
+					{
+						"say": "Who was the first one?",
+						"to": "first"
+					},
+					{
+						"say": "Charmed.",
+						"to": ""
+					}
+				]
+			},
+			"need": {
+				"text": "Need? What a thin little word. I've an ear I keep just for compliments.",
+				"options": [
+					{
+						"say": "It's a lovely ear.",
+						"to": "ear"
+					}
+				]
+			},
+			"ear": {
+				"text": "It heard you.",
+				"options": [
+					{
+						"say": "Good evening.",
+						"to": ""
+					}
+				]
+			},
+			"first": {
+				"text": "My own. She's at the back. We don't put her forward at parties. She waves at waiters.",
+				"options": [
+					{
+						"say": "Good for her.",
+						"to": ""
+					}
+				]
+			},
+			"sell": {
+				"text": "Does it match? Never mind, I'll have the others changed. I'll give you a pair of something for it. I've cupboards of pairs.",
+				"options": [
+					{
+						"say": "It's yours.",
+						"do": [
+							"today plenty",
+							"give_slot plenty arm",
+							"give plain_kidney plenty",
+							"give plain_kidney plenty",
+							"give gold_teeth plenty"
+						],
+						"to": "sold"
+					},
+					{
+						"say": "It's sentimental.",
+						"to": ""
+					}
+				]
+			},
+			"sold": {
+				"text": "Oh, it's still warm. How rustic. Two kidneys, and my old teeth. They're gold. I went off gold.",
+				"options": [
+					{
+						"say": "A pleasure.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"kev": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"I'm twenty-three and I've got three ears. It's called fashion.",
+					"Mum says it looks stupid. I can hear her saying it. From here. That's how good it is."
+				],
+				"options": [
+					{
+						"say": "Where's the third one?",
+						"to": "where"
+					},
+					{
+						"say": "Does it work?",
+						"to": "work"
+					},
+					{
+						"say": "Want to buy another?",
+						"if": [
+							"bag ear",
+							"fresh kev"
+						],
+						"to": "buy"
+					},
+					{
+						"say": "Very cool, Kev.",
+						"to": ""
+					}
+				]
+			},
+			"where": {
+				"text": "Not telling. It's listening, though.",
+				"options": [
+					{
+						"say": "Hello, ear.",
+						"to": "ear"
+					}
+				]
+			},
+			"ear": {
+				"text": "It says you've got a nice voice for someone with no plans.",
+				"options": [
+					{
+						"say": "Ouch.",
+						"to": ""
+					}
+				]
+			},
+			"work": {
+				"text": "It only picks up the radio. One station. It's all adverts for ears.",
+				"options": [
+					{
+						"say": "They got you.",
+						"to": ""
+					}
+				]
+			},
+			"buy": {
+				"text": "Four? FOUR? Nobody's got four. Dean's got three and he can't stop talking about it. Here, I'll swap you. It's my nan's. She's not using it. She's using it a bit.",
+				"options": [
+					{
+						"say": "Deal.",
+						"do": [
+							"today kev",
+							"give_slot kev ear",
+							"give pianist_hand kev"
+						],
+						"to": "deal"
+					},
+					{
+						"say": "Ask your nan first.",
+						"to": ""
+					}
+				]
+			},
+			"deal": {
+				"text": "Dean is going to be SICK.",
+				"options": [
+					{
+						"say": "Wear them well.",
+						"to": ""
+					}
+				]
+			}
+		}
 	}
 }

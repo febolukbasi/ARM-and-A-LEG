@@ -254,9 +254,9 @@ func my_turn() -> bool:
 func refresh() -> void:
 	var body := World.body(Link.me)
 	var mat := _dark.material as ShaderMaterial
-	mat.set_shader_parameter("left_eye", 1.0 if body.part_in(&"eye_l") else 0.0)
-	mat.set_shader_parameter("right_eye", 1.0 if body.part_in(&"eye_r") else 0.0)
-	_dark.visible = body.part_in(&"eye_l") == 0 or body.part_in(&"eye_r") == 0
+	mat.set_shader_parameter("left_eye", 1.0 if body.sees(&"eye_l") else 0.0)
+	mat.set_shader_parameter("right_eye", 1.0 if body.sees(&"eye_r") else 0.0)
+	_dark.visible = not body.sees(&"eye_l") or not body.sees(&"eye_r")
 	_fill_cards()
 	_fill_parts(body)
 	_fill_actions()
@@ -349,6 +349,10 @@ func _fill_actions() -> void:
 	for who: String in view["people"]:
 		rivals += int(not view["people"][who]["folded"])
 	_odds.text = "Chance to win against random cards: %s%d%%, with %d against you" % ["" if World.body(Link.me).has_kind("accountant_eye") else "about ", roundi(float(view.get("odds", 0)) * 100), rivals]
+	if float(view.get("odds", 0)) < 0.0:
+		_odds.text = "You look at the odds. They're numbers. You liked them better when they were shapes."
+	if view.has("glimpse"):
+		_odds.text += "\nMarked cards you can see: " + view["glimpse"]
 	var ante: bool = view["phase"] == FleshPoker.Phase.ANTE
 	var owed: int = view.get("owed", 0)
 	var sum := chosen_value()
@@ -368,6 +372,8 @@ func _fill_actions() -> void:
 		cheat.disabled = card_pick < 0
 		cheat.tooltip_text = "Click one of your cards first."
 		cheat.add_theme_font_size_override("font_size", 17)
+	if view.get("can_peek", false):
+		button(_actions, "Peek at the next card (once a game)", func() -> void: action.emit({"do": "peek"})).add_theme_font_size_override("font_size", 17)
 	if int(view.get("accusations", 0)) > 0:
 		for who: String in view["order"]:
 			if who != Link.me and not view["people"][who]["folded"]:

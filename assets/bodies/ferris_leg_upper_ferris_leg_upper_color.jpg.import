@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxh60wuk3u5fm"
-path="res://.godot/imported/ferris_leg_upper_ferris_leg_upper_color.jpg-190ef467fe9f99927a78a398b064aa27.ctex"
+path.s3tc="res://.godot/imported/ferris_leg_upper_ferris_leg_upper_color.jpg-190ef467fe9f99927a78a398b064aa27.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6f2769e772a8d507e11c6034d8b29a11"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/ferris_leg_upper_ferris_leg_upper_color.jpg"
-dest_files=["res://.godot/imported/ferris_leg_upper_ferris_leg_upper_color.jpg-190ef467fe9f99927a78a398b064aa27.ctex"]
+dest_files=["res://.godot/imported/ferris_leg_upper_ferris_leg_upper_color.jpg-190ef467fe9f99927a78a398b064aa27.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

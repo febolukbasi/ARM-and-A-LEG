@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cgjds6enev8xd"
-path="res://.godot/imported/sailor_leg_upper_sailor_leg_upper_color.jpg-eedfff0181be06dc505a3973f49565a7.ctex"
+path.s3tc="res://.godot/imported/sailor_leg_upper_sailor_leg_upper_color.jpg-eedfff0181be06dc505a3973f49565a7.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b75defd8b073ce6f836d38684301e702"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/sailor_leg_upper_sailor_leg_upper_color.jpg"
-dest_files=["res://.godot/imported/sailor_leg_upper_sailor_leg_upper_color.jpg-eedfff0181be06dc505a3973f49565a7.ctex"]
+dest_files=["res://.godot/imported/sailor_leg_upper_sailor_leg_upper_color.jpg-eedfff0181be06dc505a3973f49565a7.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

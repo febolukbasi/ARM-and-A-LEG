@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bspjqsteyogo1"
-path="res://.godot/imported/head_barryskin_barryskin_head_color.jpg-70df1504be1d0d9512af1050026d295e.ctex"
+path.s3tc="res://.godot/imported/head_barryskin_barryskin_head_color.jpg-70df1504be1d0d9512af1050026d295e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b003d7405e137a37d98b8fbe9c5d49a8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_barryskin_barryskin_head_color.jpg"
-dest_files=["res://.godot/imported/head_barryskin_barryskin_head_color.jpg-70df1504be1d0d9512af1050026d295e.ctex"]
+dest_files=["res://.godot/imported/head_barryskin_barryskin_head_color.jpg-70df1504be1d0d9512af1050026d295e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

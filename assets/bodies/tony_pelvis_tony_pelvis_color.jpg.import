@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c215jea7i78ot"
-path="res://.godot/imported/tony_pelvis_tony_pelvis_color.jpg-82b44a1ef814b986c92f357f389fd3c3.ctex"
+path.s3tc="res://.godot/imported/tony_pelvis_tony_pelvis_color.jpg-82b44a1ef814b986c92f357f389fd3c3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "237b11b00dc3739a89edf21e715783c9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/tony_pelvis_tony_pelvis_color.jpg"
-dest_files=["res://.godot/imported/tony_pelvis_tony_pelvis_color.jpg-82b44a1ef814b986c92f357f389fd3c3.ctex"]
+dest_files=["res://.godot/imported/tony_pelvis_tony_pelvis_color.jpg-82b44a1ef814b986c92f357f389fd3c3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

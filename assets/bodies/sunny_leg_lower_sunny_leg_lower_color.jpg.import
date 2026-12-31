@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gb4m40mljans"
-path="res://.godot/imported/sunny_leg_lower_sunny_leg_lower_color.jpg-9e255a569cd5c36eb058dc01a64c409b.ctex"
+path.s3tc="res://.godot/imported/sunny_leg_lower_sunny_leg_lower_color.jpg-9e255a569cd5c36eb058dc01a64c409b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "60f4cc5da8f63e26414fcc35769220ef"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/sunny_leg_lower_sunny_leg_lower_color.jpg"
-dest_files=["res://.godot/imported/sunny_leg_lower_sunny_leg_lower_color.jpg-9e255a569cd5c36eb058dc01a64c409b.ctex"]
+dest_files=["res://.godot/imported/sunny_leg_lower_sunny_leg_lower_color.jpg-9e255a569cd5c36eb058dc01a64c409b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

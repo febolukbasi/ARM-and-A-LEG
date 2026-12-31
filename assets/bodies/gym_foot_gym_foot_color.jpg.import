@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cnudfao6h2bl2"
-path="res://.godot/imported/gym_foot_gym_foot_color.jpg-33f67666d941b44a2ffdba68a2f105ed.ctex"
+path.s3tc="res://.godot/imported/gym_foot_gym_foot_color.jpg-33f67666d941b44a2ffdba68a2f105ed.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "12809704c97a4b56842d675eb29384b8"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/gym_foot_gym_foot_color.jpg"
-dest_files=["res://.godot/imported/gym_foot_gym_foot_color.jpg-33f67666d941b44a2ffdba68a2f105ed.ctex"]
+dest_files=["res://.godot/imported/gym_foot_gym_foot_color.jpg-33f67666d941b44a2ffdba68a2f105ed.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

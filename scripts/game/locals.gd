@@ -12,7 +12,7 @@ var _day := -1
 func _ready() -> void:
 	for who: String in World.people:
 		var p: Dictionary = World.people[who]
-		if World.place(who).is_empty():
+		if World.place(who).is_empty() or p.get("voice", false):
 			continue
 		var rig := CharacterRig.create(p)
 		add_child(rig)

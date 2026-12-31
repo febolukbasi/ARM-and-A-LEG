@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cah0vwmm1up34"
-path="res://.godot/imported/doctor_leg_lower_doctor_leg_lower_color.jpg-788c573387b930f1f41e902cca1b071c.ctex"
+path.s3tc="res://.godot/imported/doctor_leg_lower_doctor_leg_lower_color.jpg-788c573387b930f1f41e902cca1b071c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c05109b13a79391b7ba2a6673009dbb9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/doctor_leg_lower_doctor_leg_lower_color.jpg"
-dest_files=["res://.godot/imported/doctor_leg_lower_doctor_leg_lower_color.jpg-788c573387b930f1f41e902cca1b071c.ctex"]
+dest_files=["res://.godot/imported/doctor_leg_lower_doctor_leg_lower_color.jpg-788c573387b930f1f41e902cca1b071c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

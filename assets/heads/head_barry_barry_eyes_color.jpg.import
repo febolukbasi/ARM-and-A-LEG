@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4fmqa463uw14"
-path="res://.godot/imported/head_barry_barry_eyes_color.jpg-af2a338e16298e6b723828910b4703b4.ctex"
+path.s3tc="res://.godot/imported/head_barry_barry_eyes_color.jpg-af2a338e16298e6b723828910b4703b4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "77aeb2b8f8fa8c4a60ffacaaf8972034"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_barry_barry_eyes_color.jpg"
-dest_files=["res://.godot/imported/head_barry_barry_eyes_color.jpg-af2a338e16298e6b723828910b4703b4.ctex"]
+dest_files=["res://.godot/imported/head_barry_barry_eyes_color.jpg-af2a338e16298e6b723828910b4703b4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

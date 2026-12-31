@@ -185,4 +185,19 @@ func _run() -> void:
 			await _shot("fever")
 			await _look(Vector3(60.0, 0.0, -20.0), Vector3(82, 8.6, -44), 1.0)
 			await _shot("moon")
+		"k", "l", "m":
+			var who: Array = {"k": ["denise", "vince", "palm", "phil", "oops", "mikes", "linda", "oliver", "mrh", "collective"], "l": ["ruth", "foot", "fandango", "loaf", "sedge", "pinch", "nick", "shanks", "vesper", "stamp"], "m": ["dolores", "moss", "plenty", "kev", "mrsh"]}[args[1]]
+			for w: String in who:
+				var p: Array = world.people[w]["places"][0] if world.people[w].has("places") else world.people[w]["place"]
+				var at := Vector3(p[0], p[1], p[2])
+				var ahead := Vector3(sin(p[3]), 0, cos(p[3]))
+				await _look(at + ahead * 1.75, at + Vector3(0, 0.95, 0), 0.5)
+				await _shot("p_" + w)
+			if args[1] == "m":
+				await _look(Vector3(-6.0, 0.15, -56.0), Vector3(-8.7, 0.6, -57.7), 0.5)
+				await _shot("p_clive")
+				for i in 3:
+					var f: Vector3 = town.people.place([13, 0, 18][i])
+					await _look(f + Vector3(2.4, 0, 1.6), f + Vector3(0, 0.9, 0), 0.2)
+					await _shot("p_street%d" % i)
 	quit()

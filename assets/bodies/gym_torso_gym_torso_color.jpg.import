@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://jxjmqi226dlr"
-path="res://.godot/imported/gym_torso_gym_torso_color.jpg-fd005d5264a5c025dc89b000817a844e.ctex"
+path.s3tc="res://.godot/imported/gym_torso_gym_torso_color.jpg-fd005d5264a5c025dc89b000817a844e.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "69ae2f127e2ee4217c4e3cb0e196075d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/gym_torso_gym_torso_color.jpg"
-dest_files=["res://.godot/imported/gym_torso_gym_torso_color.jpg-fd005d5264a5c025dc89b000817a844e.ctex"]
+dest_files=["res://.godot/imported/gym_torso_gym_torso_color.jpg-fd005d5264a5c025dc89b000817a844e.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

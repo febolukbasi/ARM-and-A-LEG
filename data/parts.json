@@ -186,7 +186,7 @@
 		"stats": {
 			"luck": 0.02
 		},
-		"power": "Sees the marks on marked cards.",
+		"power": "Sees the bent corners: every marked card in anyone's hand.",
 		"flaw": "Weeps at every fold.",
 		"memory": "Lost a house, a boat and the other eye."
 	},
@@ -210,7 +210,7 @@
 			"nerve": 2
 		},
 		"power": "Never blinks. Unbeatable at staring.",
-		"flaw": "Sees nothing whatsoever.",
+		"flaw": "Sees nothing whatsoever. That side is dark.",
 		"memory": "Has never seen a thing and is at peace with it.",
 		"visual": "eye_glass"
 	},
@@ -232,8 +232,8 @@
 		"stats": {
 			"charm": 2
 		},
-		"power": "People obey its orders.",
-		"flaw": "It cannot tell a lie, so you cannot bluff out loud.",
+		"power": "People obey it: +25% to charm anybody.",
+		"flaw": "It cannot tell a lie, so no tall stories at the market.",
 		"memory": "Sentenced a man to be somebody else."
 	},
 	"auctioneer_jaw": {
@@ -243,7 +243,7 @@
 		"stats": {
 			"charm": 1
 		},
-		"power": "Speaks so fast that opponents misread the bet.",
+		"power": "Speaks so fast that opponents misjudge the bet.",
 		"flaw": "A nod from anyone nearby counts as a sale.",
 		"memory": "Sold its own ears for a good price."
 	},
@@ -254,8 +254,8 @@
 		"stats": {
 			"charm": 1
 		},
-		"power": "Worth a fortune. Smile to raise.",
-		"flaw": "Pickpockets work harder on you.",
+		"power": "Smile when you bet. Opponents fold more.",
+		"flaw": "Pickpockets visit twice as often.",
 		"memory": "Previously three different smiles.",
 		"visual": "teeth_gold"
 	},
@@ -278,7 +278,7 @@
 			"steady": 2
 		},
 		"power": "Peek at the next card once per game.",
-		"flaw": "Taps when nervous.",
+		"flaw": "Taps when your cards are bad. Everyone can see.",
 		"memory": "Dealt for eleven years without a break.",
 		"outfit": "tony"
 	},
@@ -291,7 +291,7 @@
 			"stitch": 2
 		},
 		"power": "Sews very neatly.",
-		"flaw": "Disagrees with the rest of you.",
+		"flaw": "Disagrees with you. The needle wanders off now and then.",
 		"memory": "Forty thousand stitches. Two regrets."
 	},
 	"wanted_hand": {
@@ -302,7 +302,7 @@
 			"grip": 2
 		},
 		"power": "Extremely strong grip.",
-		"flaw": "The police know its face, so to speak.",
+		"flaw": "The police know its face, so to speak. They never quite stop looking.",
 		"memory": "Says it was someone else's hand at the time."
 	},
 	"pianist_hand": {
@@ -312,8 +312,8 @@
 		"stats": {
 			"steady": 2
 		},
-		"power": "Shuffles beautifully. Opponents watch it, not you.",
-		"flaw": "Bows after every hand.",
+		"power": "Opponents watch it, not you: cheating is safer.",
+		"flaw": "Bows after every hand. The police enjoy that.",
 		"memory": "Third row, second Tuesday, one rose."
 	},
 	"boxer_arm": {
@@ -323,8 +323,8 @@
 		"stats": {
 			"grip": 3
 		},
-		"power": "Hits hard. Doors open politely.",
-		"flaw": "Flinches at bells.",
+		"power": "Hits hard. Left mouse, with empty hands.",
+		"flaw": "Flinches at whistles.",
 		"memory": "Won every fight but the one with the doorframe."
 	},
 	"grandma_arm": {
@@ -334,7 +334,7 @@
 		"stats": {
 			"charm": 1
 		},
-		"power": "Has several elbows. Reaches round corners.",
+		"power": "Has several elbows. Reaches twice as far.",
 		"flaw": "Pinches cheeks without asking.",
 		"memory": "Knitted a car once."
 	},
@@ -345,7 +345,7 @@
 		"stats": {
 			"nerve": 1
 		},
-		"power": "Sailors trust it.",
+		"power": "Sailors trust it: +15% with anybody from the harbour.",
 		"flaw": "Tattoo of a name you now have to explain.",
 		"memory": "It says Gerald. Nobody knows Gerald."
 	},
@@ -367,8 +367,8 @@
 		"stats": {
 			"steady": 1
 		},
-		"power": "Makes no sound.",
-		"flaw": "Climbs out of windows by itself.",
+		"power": "Makes no sound. The police lose you quickly.",
+		"flaw": "Climbs out of the window at night, with you.",
 		"memory": "Knows where everything is in your flat."
 	},
 	"huge_foot": {
@@ -378,8 +378,8 @@
 		"stats": {
 			"grip": 1
 		},
-		"power": "Kicks locked doors open.",
-		"flaw": "Fits nothing. Turns people away.",
+		"power": "Kicks people out of the way. Left mouse, with empty hands.",
+		"flaw": "Fits nothing. You turn like a wardrobe.",
 		"memory": "You are not on the list.",
 		"visual": "foot_huge"
 	},
@@ -401,7 +401,7 @@
 		"stats": {
 			"nerve": 2
 		},
-		"power": "Feels no pain at all.",
+		"power": "Feels no pain: half as much fever.",
 		"flaw": "Hears mostly bells.",
 		"memory": "Round nine. Or six.",
 		"visual": "ear_boxer"
@@ -413,8 +413,8 @@
 		"stats": {
 			"focus": 1
 		},
-		"power": "Smells who a part really belongs to.",
-		"flaw": "Announces it out loud.",
+		"power": "Smells what a part is worth: +25% for an honest sale.",
+		"flaw": "Announces the owner out loud.",
 		"memory": "Knows Tuesday's delivery was not beef."
 	},
 	"drinker_nose": {
@@ -424,7 +424,7 @@
 		"stats": {
 			"luck": 0.01
 		},
-		"power": "Finds the nearest open bar.",
+		"power": "Always knows the way to the nearest open bar.",
 		"flaw": "Glows when you are bluffing.",
 		"memory": "Remembers the evening, not which one.",
 		"visual": "nose_drinker"
@@ -436,7 +436,7 @@
 		"stats": {
 			"charm": 1
 		},
-		"power": "Food boosts last twice as long.",
+		"power": "Makes a meal last: half your tea luck is left in the morning.",
 		"flaw": "Complains loudly in good company.",
 		"memory": "Two stars. The bread was honest."
 	},
@@ -447,8 +447,8 @@
 		"stats": {
 			"nerve": 1
 		},
-		"power": "A huge jump when they agree.",
-		"flaw": "They rarely agree.",
+		"power": "A huge jump (Space) when they agree.",
+		"flaw": "They rarely agree. You go sideways.",
 		"memory": "She kept the shins."
 	},
 	"smoker_lungs": {
@@ -458,7 +458,7 @@
 		"stats": {
 			"nerve": 2
 		},
-		"power": "Blow smoke to hide a tell.",
+		"power": "Blow smoke: nobody can read your bad hands.",
 		"flaw": "You cough when you hold good cards.",
 		"memory": "Gave up on a Thursday. Started on a Thursday.",
 		"visual": "lungs_smoker"
@@ -470,7 +470,7 @@
 		"stats": {
 			"charm": 3
 		},
-		"power": "Your voice stops traffic.",
+		"power": "Your voice stops traffic, and policemen. Q to sing.",
 		"flaw": "Sings when you are asleep.",
 		"memory": "A standing ovation. Some of them had legs."
 	},
@@ -492,7 +492,7 @@
 		"stats": {
 			"steady": 1
 		},
-		"power": "Drinks never affect you.",
+		"power": "Drinks never affect you, or your bladder.",
 		"flaw": "Leaves for the pub without you.",
 		"memory": "Outlived four owners.",
 		"visual": "liver_fatty"
@@ -505,7 +505,7 @@
 			"nerve": 3
 		},
 		"power": "Too simple to be scared or read.",
-		"flaw": "Forgets the rules sometimes.",
+		"flaw": "Forgets what the odds mean sometimes.",
 		"memory": "Ball.",
 		"visual": "brain_tiny"
 	},
@@ -516,7 +516,7 @@
 		"stats": {
 			"charm": 1
 		},
-		"power": "Looks like the last person you spoke to.",
+		"power": "Looks like the last person you spoke to. Police walk straight past, at first.",
 		"flaw": "So do its debts.",
 		"memory": "Was nearly famous in the matinee."
 	},
@@ -527,7 +527,7 @@
 		"stats": {
 			"grip": 2
 		},
-		"power": "Carries anything.",
+		"power": "Holds everything up: nothing ever sneezes off.",
 		"flaw": "You stand like a question.",
 		"memory": "Nine floors. One piano.",
 		"visual": "spine_crooked"
@@ -539,7 +539,7 @@
 		"stats": {
 			"charm": 2
 		},
-		"power": "Nobody dares to look away first.",
+		"power": "Nobody nearby can look away.",
 		"flaw": "Leaves the room slightly before you.",
 		"memory": "Has its own following.",
 		"visual": "buttocks_leopard"

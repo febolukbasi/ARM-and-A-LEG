@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://clwbterx4cg3y"
-path="res://.godot/imported/dave_hand_dave_hand_color.jpg-31cb7a275043d144a4556fb70433f9bb.ctex"
+path.s3tc="res://.godot/imported/dave_hand_dave_hand_color.jpg-31cb7a275043d144a4556fb70433f9bb.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "510ae9db7dadc4e7911a733d27a843da"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/dave_hand_dave_hand_color.jpg"
-dest_files=["res://.godot/imported/dave_hand_dave_hand_color.jpg-31cb7a275043d144a4556fb70433f9bb.ctex"]
+dest_files=["res://.godot/imported/dave_hand_dave_hand_color.jpg-31cb7a275043d144a4556fb70433f9bb.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

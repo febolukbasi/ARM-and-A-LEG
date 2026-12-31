@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://by75yu1g8ofd6"
-path="res://.godot/imported/workman_foot_workman_foot_color.jpg-90d13ff886fd32efb70229d5e88820fe.ctex"
+path.s3tc="res://.godot/imported/workman_foot_workman_foot_color.jpg-90d13ff886fd32efb70229d5e88820fe.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fd89e0b3fe6d7a39e2112eb773801298"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/workman_foot_workman_foot_color.jpg"
-dest_files=["res://.godot/imported/workman_foot_workman_foot_color.jpg-90d13ff886fd32efb70229d5e88820fe.ctex"]
+dest_files=["res://.godot/imported/workman_foot_workman_foot_color.jpg-90d13ff886fd32efb70229d5e88820fe.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

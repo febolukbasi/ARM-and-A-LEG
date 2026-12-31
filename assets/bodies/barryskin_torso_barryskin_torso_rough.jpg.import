@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://88jqfyvdo2xs"
-path="res://.godot/imported/barryskin_torso_barryskin_torso_rough.jpg-0fd85f2084d25e2d55ee9e1c59e1ce2c.ctex"
+path.s3tc="res://.godot/imported/barryskin_torso_barryskin_torso_rough.jpg-0fd85f2084d25e2d55ee9e1c59e1ce2c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "35a882502974bcc307814ac97667e76e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/barryskin_torso_barryskin_torso_rough.jpg"
-dest_files=["res://.godot/imported/barryskin_torso_barryskin_torso_rough.jpg-0fd85f2084d25e2d55ee9e1c59e1ce2c.ctex"]
+dest_files=["res://.godot/imported/barryskin_torso_barryskin_torso_rough.jpg-0fd85f2084d25e2d55ee9e1c59e1ce2c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b8jlibv67o6gf"
-path="res://.godot/imported/workman_leg_lower_workman_leg_lower_color.jpg-63270e7db652ba02abdf9bd348851280.ctex"
+path.s3tc="res://.godot/imported/workman_leg_lower_workman_leg_lower_color.jpg-63270e7db652ba02abdf9bd348851280.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "501a1f6556dff00436c6cc7df3b6b1de"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/workman_leg_lower_workman_leg_lower_color.jpg"
-dest_files=["res://.godot/imported/workman_leg_lower_workman_leg_lower_color.jpg-63270e7db652ba02abdf9bd348851280.ctex"]
+dest_files=["res://.godot/imported/workman_leg_lower_workman_leg_lower_color.jpg-63270e7db652ba02abdf9bd348851280.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

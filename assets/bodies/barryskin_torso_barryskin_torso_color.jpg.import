@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr05ab3fbieyk"
-path="res://.godot/imported/barryskin_torso_barryskin_torso_color.jpg-d208c2c0b24b7ac391febf2ca2675595.ctex"
+path.s3tc="res://.godot/imported/barryskin_torso_barryskin_torso_color.jpg-d208c2c0b24b7ac391febf2ca2675595.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "99950dbfc1adde4e60694a452e4c7f26"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/barryskin_torso_barryskin_torso_color.jpg"
-dest_files=["res://.godot/imported/barryskin_torso_barryskin_torso_color.jpg-d208c2c0b24b7ac391febf2ca2675595.ctex"]
+dest_files=["res://.godot/imported/barryskin_torso_barryskin_torso_color.jpg-d208c2c0b24b7ac391febf2ca2675595.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

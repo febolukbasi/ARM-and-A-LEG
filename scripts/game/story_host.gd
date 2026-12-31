@@ -5,6 +5,7 @@ extends Node
 ##
 ## Conversation effects ("do"): set/add FLAG N, heat N, give KIND [OWNER], give_any PERSON (your least valuable bag part),
 ## wear_from_bag / wear_from_me PERSON SLOT, cards NAME, trade PERSON, evidence, let_go, expose, return_stolen, seat_back, free_seat.
+## mend (your loosest part), found (one of your own lost parts), calm N (fever).
 ## Conditions ("if"): flag F N, bag SLOT|any, wearing SLOT, heat N, tea. A leading ! means not.
 
 const RAID_AT := 60.0
@@ -30,6 +31,7 @@ var defendant := ""
 var _spare: Array = []
 var shifts: Dictionary = {}
 var night: NightHost
+var powers: PowersHost
 var _guests: Array[String] = ["The Critic", "Two Mikes", "A vegetarian (he makes exceptions)", "Mrs. Aldgate", "A couple who want someone local", "Sir Roland", "A man eating for one and a half"]
 
 
@@ -99,6 +101,7 @@ func _near(person: String, who: String) -> bool:
 func start_talk(person: String, who: String) -> void:
 	if not talk.has(who) or not _near(person, who):
 		return
+	powers.met(person, who)
 	for entry: Array in talk[who]["start"]:
 		if _is(person, entry[0]):
 			_go(person, who, entry[1])
@@ -137,7 +140,7 @@ func _filled(person: String, say: String) -> String:
 
 
 func chance(person: String, stat: String, base: float) -> float:
-	return clampf(base / 100.0 + World.body(person).stat(stat) * 0.07 + World.body(person).stat("luck") + World.luck_from_tea(person), 0.05, 0.95)
+	return clampf(base / 100.0 + World.body(person).stat(stat) * 0.07 + World.body(person).stat("luck") + World.luck_from_tea(person) + PowersHost.persuasion(person, stat, _open[person][0] if _open.has(person) else ""), 0.05, 0.95)
 
 
 func _pick(person: String, i: int) -> void:
@@ -231,6 +234,29 @@ func _do(person: String, who: String, what: String) -> void:
 			_show_cards(person, w[1], {"owner": "tattoo", "owner_part": World.person_name(skin.get("owner", "house")) + "'s arm"})
 			if w[1] == "date":
 				World.touch(World.ledger.create("pianist_hand", "barry", "bag:" + person))
+		"mend":                                                              # sews your loosest part on for good
+			var body := World.body(person)
+			var worst := 0
+			for socket: StringName in Body.SOCKETS:
+				var id := body.part_in(socket)
+				if id != 0 and float(World.ledger.part(id)["hold"]) < 0.999 and (worst == 0 or float(World.ledger.part(id)["hold"]) < float(World.ledger.part(worst)["hold"])):
+					worst = id
+			if worst == 0:
+				tell(person, "Nothing is loose. He tightens your ear out of professional pride.")
+			else:
+				World.ledger.part(worst)["hold"] = 1.0
+				World.touch(worst)
+				tell(person, "Your %s is on properly now. The hands shake hands." % PartCatalog.part_name(World.ledger.kind_of(worst)).to_lower())
+		"found":                                                             # one part you were born with, from the shop or the street
+			for from: String in [SHOP, "city", "sea", "police", "ground:", "bag:pawl"]:
+				for id in World.ledger.parts_at(from):
+					if World.ledger.part(id)["owner"] == person and not World.ledger.part(id).has("cooked"):
+						World.ledger.move(id, "bag:" + person)
+						World.touch(id)
+						tell(person, "Your own %s, in a brown envelope. It's pleased to see you, and trying not to show it." % PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
+						return
+			tell(person, "Nothing of yours has been handed in. She stamps your sleeve anyway.")
+		"calm": night.add(person, -w[1].to_float())
 		"today": World.flags[w[1] + "_day"] = World.day
 		"give_slot", "give_kind":
 			var id := _in_bag(person, w[2]) if w[0] == "give_slot" else _of_kind(person, w[1])
@@ -309,7 +335,9 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 			if car["driver"] == person:
 				_bump(str(data.get("what", "")))
 		"hide":
-			if data.get("on", false):
+			if data.get("on", false) and World.body(person).has_kind("lighthouse_eye"):
+				tell(person, "You get in the wardrobe. The wardrobe lights up like a chapel. A ship turns towards it. You get out.")
+			elif data.get("on", false):
 				var seen := false
 				for a: String in actors:
 					seen = seen or (actors[a].get("mode", "") == "chase" and (actors[a]["at"] as Vector3).distance_to(where(person)) < 5.0)
@@ -417,6 +445,9 @@ func _step(a: Dictionary, goal: Vector3, speed: float, delta: float) -> void:
 
 ## Called by the table after each hand. It is an illegal game, after all.
 func after_hand(npcs: Array) -> void:
+	for p in players():
+		if npcs.has(p):
+			powers.after_hand(p)
 	heat(12.0 if npcs.has("dave") else 5.0)
 	if World.heat >= RAID_AT and World.flag("chase") == 0 and _calm <= 0.0:
 		raid()
@@ -459,7 +490,11 @@ func _run_chase(delta: float) -> void:
 	var free: Array[String] = []
 	for p in players():
 		if not hidden.has(p) and not _open.has(p):
-			free.append(p)
+			var lost := true
+			for a: String in actors:
+				lost = lost and (actors[a]["mode"] != "chase" or powers.slips_away(p, actors[a]["at"], 75.0 - _chase_left))
+			if not lost:
+				free.append(p)
 	var nearest := INF
 	for who: String in actors:
 		var a: Dictionary = actors[who]
@@ -518,6 +553,7 @@ func end_chase(why: String) -> void:
 
 ## One strange thing per night at most, and never while something else is going on.
 func new_day() -> void:
+	powers.new_day()
 	_stock()
 	for id in World.ledger.parts_at("court:"):                             # paperweights have served their time
 		if World.day >= World.flag("court_until"):
@@ -631,7 +667,7 @@ func _seat_caught(person: String) -> void:
 
 func _run_tomas(delta: float) -> void:
 	if not actors.has("@tomas"):
-		_tomas_in -= delta
+		_tomas_in -= delta * (2.0 if players().any(func(p: String) -> bool: return World.body(p).has_kind("gold_teeth")) else 1.0)
 		if _tomas_in > 0.0 or World.flag("chase") == 1:
 			return
 		_tomas_in = randf_range(140, 260)
@@ -894,7 +930,7 @@ func _market(person: String) -> void:
 		goods.append([id, worth(id)])
 	var claims: Array = []
 	for c: Array in CLAIMS:
-		claims.append([c[0], 100 if c[1] == "" else roundi(chance(person, c[1], c[2]) * 100), c[3]])
+		claims.append([c[0], 100 if c[1] == "" else (0 if World.body(person).has_kind("judge_tongue") else roundi(chance(person, c[1], c[2]) * 100)), c[3]])
 	Link.to_person(person, "market", {"goods": goods, "claims": claims})
 
 
@@ -921,11 +957,19 @@ func _sell(person: String, data: Dictionary) -> void:
 		return
 	var c: Array = CLAIMS[i]
 	var truth: bool = i == 3 and World.ledger.part(id)["owner"] == "roland"
+	if i > 0 and not truth and World.body(person).has_kind("judge_tongue"):
+		tell(person, "You open your mouth to lie. \"This is a perfectly ordinary %s,\" says the judge's tongue, \"and this person knows it.\"" % PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
+		return
+	var nosy := World.body(person).has_kind("butcher_nose")
+	if nosy:
+		heat(2)
 	var believed: bool = c[1] == "" or truth or randf() < chance(person, c[1], c[2])
-	var pay := worth(id) * (float(c[3]) if believed else 0.6)
+	var pay := worth(id) * (float(c[3]) if believed else 0.6) * (1.25 if nosy and i == 0 else 1.0)
 	var got := pay_out(person, pay, ["critic", "nigel", "roland", "crumb"])
 	World.ledger.move(id, "eaten" if World.ledger.part(id).has("cooked") else "city")
 	if not believed:
 		heat(3)
+	if nosy:
+		Link.to_person(person, "event", {"type": "subtitle", "text": "Your nose, to the whole street: \"THIS WAS %s'S!\"" % World.person_name(World.ledger.part(id)["owner"]).to_upper()})
 	tell(person, ("\"I knew it! I didn't know it. I'm so sorry I doubted you.\"" if believed and i > 0 else ("\"Thank you. Sorry. Thank you.\"" if i == 0 else "\"That's not true, is it? I'm sorry for noticing. I'll give you a bit less. Sorry.\"")) + ("\nYou get: " + ", ".join(got) + "." if not got.is_empty() else "\nHe gives you a button."))
 	_market(person)

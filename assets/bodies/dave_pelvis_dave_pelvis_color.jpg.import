@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xqgxo85itrol"
-path="res://.godot/imported/dave_pelvis_dave_pelvis_color.jpg-6424205a1211d14b440bafa144281503.ctex"
+path.s3tc="res://.godot/imported/dave_pelvis_dave_pelvis_color.jpg-6424205a1211d14b440bafa144281503.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "d19b4078c340129e7b21a8da2c9e6ebd"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/dave_pelvis_dave_pelvis_color.jpg"
-dest_files=["res://.godot/imported/dave_pelvis_dave_pelvis_color.jpg-6424205a1211d14b440bafa144281503.ctex"]
+dest_files=["res://.godot/imported/dave_pelvis_dave_pelvis_color.jpg-6424205a1211d14b440bafa144281503.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://sw54e7kekxnc"
-path="res://.godot/imported/knit_foot_knit_foot_color.jpg-58c2045c7159aad9e26571a6a24c29c6.ctex"
+path.s3tc="res://.godot/imported/knit_foot_knit_foot_color.jpg-58c2045c7159aad9e26571a6a24c29c6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e94d1311e0bceae892aa96e164d80ae9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/knit_foot_knit_foot_color.jpg"
-dest_files=["res://.godot/imported/knit_foot_knit_foot_color.jpg-58c2045c7159aad9e26571a6a24c29c6.ctex"]
+dest_files=["res://.godot/imported/knit_foot_knit_foot_color.jpg-58c2045c7159aad9e26571a6a24c29c6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://g6pph31lsvj0"
-path="res://.godot/imported/widow_leg_lower_widow_leg_lower_color.jpg-dd33e8fcd7f7beef83f4a6d98ced5a25.ctex"
+path.s3tc="res://.godot/imported/widow_leg_lower_widow_leg_lower_color.jpg-dd33e8fcd7f7beef83f4a6d98ced5a25.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "aa0330257ee1a4559786f431a3c8c265"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/widow_leg_lower_widow_leg_lower_color.jpg"
-dest_files=["res://.godot/imported/widow_leg_lower_widow_leg_lower_color.jpg-dd33e8fcd7f7beef83f4a6d98ced5a25.ctex"]
+dest_files=["res://.godot/imported/widow_leg_lower_widow_leg_lower_color.jpg-dd33e8fcd7f7beef83f4a6d98ced5a25.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

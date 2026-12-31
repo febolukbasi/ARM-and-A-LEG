@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d3yf0a4c56s2"
-path="res://.godot/imported/head_bruiser_bruiser_head_color.jpg-0a8e6624ad56ca625cec517f52031f88.ctex"
+path.s3tc="res://.godot/imported/head_bruiser_bruiser_head_color.jpg-0a8e6624ad56ca625cec517f52031f88.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "26279d6c640a7fff7c85c542990c6a59"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_bruiser_bruiser_head_color.jpg"
-dest_files=["res://.godot/imported/head_bruiser_bruiser_head_color.jpg-0a8e6624ad56ca625cec517f52031f88.ctex"]
+dest_files=["res://.godot/imported/head_bruiser_bruiser_head_color.jpg-0a8e6624ad56ca625cec517f52031f88.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

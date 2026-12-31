@@ -42,6 +42,8 @@ var _drop := 0.0
 var _gesture := 0.0
 var _look: Node3D
 var _tint := Color.WHITE
+var second: FaceRig                                                     # for people with two heads
+var _extra: Array = []
 static var _tinted: Dictionary = {}
 
 
@@ -77,6 +79,107 @@ func dress(person: Dictionary) -> void:
 	for socket in SOCKETS:
 		attach(socket, person["head"] if socket == &"head" else outfit)
 	face.nerves = person.get("nerves", 0.15)
+	_quirks(person)
+
+
+## What makes this body unlike the others. All of it comes from data/people.json.
+func _quirks(person: Dictionary) -> void:
+	if person.get("only_foot", false):                                       # he is a foot. That is all he is
+		for socket in SOCKETS:
+			detach(socket)
+		hips.visible = false
+		_bone("foot", self, Vector3(0, 0.62, 0.10), 1.55, 0.0)
+		return
+	for socket: String in person.get("wear", {}):
+		attach(StringName(socket), person["wear"][socket])
+	for socket: String in person.get("without", []):
+		detach(StringName(socket))
+	if person.has("heads"):                                                  # the second one has opinions of its own
+		var twin := FaceRig.new()
+		twin.add_child((load(HEADS % str(person["heads"])) as PackedScene).instantiate())
+		twin.scale = Vector3.ONE * HEAD_SCALE
+		twin.position = face.position + Vector3(0.105, -0.005, 0)
+		twin.rotation.z = -0.26
+		neck.add_child(twin)
+		face.position.x -= 0.105
+		face.rotation.z = 0.26
+		second = twin
+	if person.has("head_turn"):
+		face.rotation.y = person["head_turn"]
+		face.position.z = -0.026
+	for pair in int(person.get("arms", 0)):
+		for side: String in ["l", "r"]:
+			var half: Node3D = _joints[StringName("upper_" + side)]
+			var shoulder := Node3D.new()
+			half.add_child(shoulder)
+			shoulder.position = Vector3(0.165, 0.315 - pair * 0.095, 0.004 - pair * 0.012)
+			shoulder.rotation = Vector3(-0.35 - pair * 0.25, 0, 0.55 + pair * 0.22)
+			_put(person["outfit"], "arm_upper", shoulder)
+			var elbow := Node3D.new()
+			shoulder.add_child(elbow)
+			elbow.position = Vector3(0, -0.285, -0.003)
+			_put(person["outfit"], "arm_lower", elbow)
+			var wrist := Node3D.new()
+			elbow.add_child(wrist)
+			wrist.position = Vector3(0, -HAND_AT, 0.002)
+			_put(person["outfit"], "hand", wrist)
+			_extra.append([shoulder, elbow, pair * 1.7 + (0.6 if side == "l" else 0.0)])
+	if person.get("shell", false):                                           # his skeleton, on the outside, for the summer
+		_bone("ribcage", torso, Vector3(0, 0.245, 0.012), 0.46, 0.0)
+		for side: String in ["l", "r"]:
+			for limb: Array in [["shoulder_", -0.14, 0.27], ["elbow_", -0.12, 0.24], ["hip_", -0.21, 0.40], ["knee_", -0.20, 0.38]]:
+				_bone("femur", _joints[StringName(str(limb[0]) + side)], Vector3(0, limb[1], 0.062 if limb[0] in ["shoulder_", "elbow_"] else 0.088), limb[2], 0.0)
+	if person.has("carry"):
+		attach_carry(person["carry"])
+	if person.has("size"):
+		scale = Vector3.ONE * float(person["size"])
+
+
+func _bone(part: String, at: Node3D, where: Vector3, size: float, turn: float) -> void:
+	var m := (load("res://assets/parts_light/%s.glb" % part) as PackedScene).instantiate() as Node3D
+	at.add_child(m)
+	var box := AABB()
+	for v: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		box = v.get_aabb() if box.size == Vector3.ZERO else box.merge(v.get_aabb())
+	var longest := maxf(box.size.x, maxf(box.size.y, box.size.z))
+	m.scale = Vector3.ONE * size / longest
+	m.rotation.y = turn
+	m.position = where - (m.basis * box.get_center())
+
+
+## Something held in the right hand.
+func attach_carry(what: String) -> void:
+	var at: Node3D = _joints[&"wrist_r"]
+	var n := Node3D.new()
+	at.add_child(n)
+	n.position = Vector3(0, -0.10, 0.02)
+	match what:
+		"handbag":
+			_solid(n, Vector3(0.10, 0.20, 0.27), Vector3(0, -0.27, 0), Color(0.42, 0.07, 0.12), 0.35)
+			_solid(n, Vector3(0.108, 0.02, 0.05), Vector3(0, -0.165, 0), Color(0.85, 0.65, 0.25), 0.3)
+			for z: float in [-0.08, 0.08]:
+				_solid(n, Vector3(0.014, 0.19, 0.014), Vector3(0, -0.08, z), Color(0.42, 0.07, 0.12), 0.35)
+			_bone("brain", n, Vector3(0, -0.145, 0), 0.17, PI / 2)
+		"cup":
+			_solid(n, Vector3(0.075, 0.085, 0.075), Vector3(0, -0.01, 0.05), Color(0.90, 0.88, 0.82), 0.3)
+		"loaf":
+			_solid(n, Vector3(0.09, 0.08, 0.34), Vector3(0, -0.02, 0.05), Color(0.62, 0.38, 0.16), 0.9)
+		"saw":
+			_solid(n, Vector3(0.012, 0.10, 0.52), Vector3(0, -0.03, 0.30), Color(0.62, 0.64, 0.66), 0.3)
+			_solid(n, Vector3(0.035, 0.12, 0.12), Vector3(0, -0.02, 0.0), Color(0.34, 0.18, 0.08), 0.6)
+
+
+func _solid(into: Node3D, size: Vector3, at: Vector3, colour: Color, rough: float) -> void:
+	var m := MeshInstance3D.new()
+	var b := BoxMesh.new()
+	b.size = size
+	var c := StandardMaterial3D.new()
+	c.albedo_color = colour
+	c.roughness = rough
+	b.material = c
+	m.mesh = b
+	m.position = at
+	into.add_child(m)
 
 
 func joint(joint_name: StringName) -> Node3D:
@@ -151,6 +254,9 @@ func tell() -> void:
 
 
 func say(line: String) -> void:
+	if second != null and randf() < 0.5:
+		second.say(line)
+		return
 	if face != null:
 		face.say(line)
 
@@ -171,6 +277,9 @@ func animate(delta: float) -> void:
 	var ease_in := 1.0 - exp(-10.0 * delta)
 	_pose_spine(moving, legs)
 	_pose_arms(moving, legs, ease_in)
+	for e: Array in _extra:
+		(e[0] as Node3D).rotation.x = -0.45 + 0.13 * sin(_time * 1.3 + e[2]) - 0.25 * _gesture * sin(_time * 3.1 + e[2])
+		(e[1] as Node3D).rotation.x = -1.0 + 0.30 * sin(_time * 1.9 + float(e[2]) * 2.0)
 	_pose_leg("l", _phase, moving, legs, hurt_l, ease_in)
 	_pose_leg("r", _phase + PI, moving, legs, hurt_r, ease_in)
 	_find_ground(ease_in, legs, moving)

@@ -236,6 +236,8 @@ func _event(e: Dictionary) -> void:
 				words.append(PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
 				_throw_in(who, id)
 			hud.tell_player("%s %s: %s (%d)" % ["You" if you else named, "raise" if you and e["raise"] else ("raises" if e["raise"] else ("put in" if you else "puts in")), ", ".join(words), e["worth"]])
+			if you and int(e["worth"]) >= 25 and World.body(Link.me).has_kind("accountant_eye"):
+				hud.tell_player("The accountant's eye looks at the %s, then at you, then closes slowly." % words[0])
 			_bark(who, "bet", 0.55)
 		"check":
 			hud.tell_player("%s." % ("You check" if you else named + " checks"))
@@ -254,6 +256,16 @@ func _event(e: Dictionary) -> void:
 			hud.tell_player("On the slab: %s and %s." % [Cards.card_name(e["cards"][0]), Cards.card_name(e["cards"][1])])
 		"tell":
 			_tell(who)
+		"leak":
+			var line: String = {"taps": "'s fingers are tapping. That hand has never liked bad cards.", "glows": "'s nose lights up. That's what it does when it's lying.", "coughs": " coughs. Smoke everywhere. Those lungs love a good hand.", "weeps": " folds, and one eye weeps. It misses the money."}[e["how"]]
+			if you:
+				line = line.replace("'s", "r", ) if line.begins_with("'s") else line
+			hud.tell_player(("You" if you else named) + line)
+			if e["how"] in ["taps", "coughs"]:
+				Sounds.play("thud", 2.2, -14)
+		"peek":
+			Sounds.play("card", 1.4, -8)
+			hud.tell_player("Your hand lifts the corner of the deck. Next card: %s." % Cards.card_name(e["card"]))
 		"swapped":
 			Sounds.play("card", 1.5, -8)
 			hud.tell_player("Nobody saw that.")

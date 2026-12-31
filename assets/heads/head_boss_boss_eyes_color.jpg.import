@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://byr004488x7io"
-path="res://.godot/imported/head_boss_boss_eyes_color.jpg-eb0548537514f2a4ddf67430ee1c14cc.ctex"
+path.s3tc="res://.godot/imported/head_boss_boss_eyes_color.jpg-eb0548537514f2a4ddf67430ee1c14cc.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "38945b1a12895ef3db609ae72e076789"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_boss_boss_eyes_color.jpg"
-dest_files=["res://.godot/imported/head_boss_boss_eyes_color.jpg-eb0548537514f2a4ddf67430ee1c14cc.ctex"]
+dest_files=["res://.godot/imported/head_boss_boss_eyes_color.jpg-eb0548537514f2a4ddf67430ee1c14cc.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ct2bcmyju5yg"
-path="res://.godot/imported/dave_foot_dave_foot_color.jpg-a79f8b91330233d84a26b01732b94044.ctex"
+path.s3tc="res://.godot/imported/dave_foot_dave_foot_color.jpg-a79f8b91330233d84a26b01732b94044.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "afe039d5c05786ef8f1c8cee643ecd06"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/dave_foot_dave_foot_color.jpg"
-dest_files=["res://.godot/imported/dave_foot_dave_foot_color.jpg-a79f8b91330233d84a26b01732b94044.ctex"]
+dest_files=["res://.godot/imported/dave_foot_dave_foot_color.jpg-a79f8b91330233d84a26b01732b94044.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

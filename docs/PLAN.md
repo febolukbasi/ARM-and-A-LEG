@@ -168,3 +168,8 @@ Still open from M0: art guide and SPOILERS.md.
 - M6 Windows export works (packed game tested on Linux only). The build is 470 MB, mostly head models and textures: shrink it when adding people.
 - **In progress: people, then special part powers. Read `docs/NEXT_PEOPLE_AND_POWERS.md` first**, then continue with the full city, gambling, quests and jobs, crime and court, ending and polish.
 - Owner decision (31 Dec): online play stays at 2-6 players.
+
+### Stages 1 and 2 (31 Dec, late evening)
+- **People done:** 57 people, 47 of them talk. 24 new faces, 13 new outfits, body quirks (second head, six arms, backwards head, skeleton outside, one giant foot). Passers-by are now 26 different people, including the Leaning Family. `tests/test_places.gd` checks nobody stands inside anything.
+- **Special part powers done:** all special parts now do what their label says. Host half `scripts/game/powers_host.gd`, what you see `scripts/game/powers.gd`, card powers in `flesh_poker.gd` and `poker_mind.gd`. `tests/test_powers.gd` wears them one by one. New keys: Space jump, Q sing, left mouse punch or kick (with the right part).
+- Face and clothing textures are compressed now, for a smaller download.

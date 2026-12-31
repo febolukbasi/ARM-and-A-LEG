@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dnudb85kl18ik"
-path="res://.godot/imported/salesman_hand_salesman_hand_color.jpg-4b5fffc951529555a44bb846f74d9087.ctex"
+path.s3tc="res://.godot/imported/salesman_hand_salesman_hand_color.jpg-4b5fffc951529555a44bb846f74d9087.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "70e87921933e4d7f8cde6caab9079d9d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/salesman_hand_salesman_hand_color.jpg"
-dest_files=["res://.godot/imported/salesman_hand_salesman_hand_color.jpg-4b5fffc951529555a44bb846f74d9087.ctex"]
+dest_files=["res://.godot/imported/salesman_hand_salesman_hand_color.jpg-4b5fffc951529555a44bb846f74d9087.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

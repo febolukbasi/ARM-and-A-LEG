@@ -106,6 +106,12 @@ func share_views() -> void:
 			var view := game.view_for(person)
 			if game.phase != FleshPoker.Phase.DONE and not game.players[person]["folded"]:
 				view["odds"] = game.shown_odds(person)
+				if World.body(person).has_kind("tiny_brain") and (game.slab.size() + World.hands_played) % 3 == 0:
+					view["odds"] = -1.0                                             # it has forgotten what they mean
+				var bent := game.glimpses(person)
+				if not bent.is_empty():
+					view["glimpse"] = "; ".join(bent.keys().map(func(o: String) -> String: return "%s has %s" % [World.person_name(o), ", ".join((bent[o] as Array).map(Cards.card_name))]))
+				view["can_peek"] = World.body(person).has_kind("dealer_hand") and not game.players[person].has("peeked") and game.phase != FleshPoker.Phase.SECOND
 				view["risk"] = game.swap_risk(person)
 				view["owed"] = game.to_call(person)
 				view["tricks"] = game.players[person]["tricks"]

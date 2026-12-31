@@ -22,6 +22,9 @@ Latest addition: painted signs and proper lettering, fuller rooms, a working mir
 | Mouse, right stick | look |
 | E, controller A | use, talk, pick up |
 | Shift | hurry |
+| Space | jump |
+| Left mouse | shoot, or punch and kick with the right part |
+| Q | sing, if your lungs do that |
 | W/S, A/D, Shift, E in the car | pedals, steering, brake, get out |
 | Left mouse, right trigger | shoot (once you have taken the shotgun in your flat) |
 | R, controller Y | load the shotgun with teeth |

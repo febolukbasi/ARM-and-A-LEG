@@ -23,7 +23,8 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 			_tell_time(person)
 		"tea":
 			World.cups[person] = float(World.cups.get(person, 0)) + 1.0
-			World.bladder[person] = float(World.bladder.get(person, 0)) + 1.0
+			if not World.body(person).has_kind("liver_hero"):
+				World.bladder[person] = float(World.bladder.get(person, 0)) + 1.0
 			Link.to_person(person, "event", {"type": "tea", "who": person, "cups": World.cups[person], "luck": World.luck_from_tea(person), "bursting": World.bursting(person), "tongue": World.body(person).part_in(&"tongue") != 0})
 		"toilet":
 			World.bladder[person] = 0.0
@@ -59,7 +60,8 @@ func _tell_time(person: String) -> void:
 func _new_day() -> void:
 	_asleep.clear()
 	World.day += 1
-	World.cups.clear()
+	for person: String in World.cups.keys():                                 # a critic's stomach makes a meal last
+		World.cups[person] = floorf(float(World.cups[person]) * 0.5) if World.body(person).has_kind("critic_stomach") else 0.0
 	World.bladder.clear()
 	for person: String in Link.roster:
 		_tell_time(person)

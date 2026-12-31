@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c0vyjge7gdcf1"
-path="res://.godot/imported/gym_pelvis_gym_pelvis_color.jpg-fba7f7e105e17becab87fe78553bc220.ctex"
+path.s3tc="res://.godot/imported/gym_pelvis_gym_pelvis_color.jpg-fba7f7e105e17becab87fe78553bc220.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "0d28e920e88ad534192014854707f373"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/gym_pelvis_gym_pelvis_color.jpg"
-dest_files=["res://.godot/imported/gym_pelvis_gym_pelvis_color.jpg-fba7f7e105e17becab87fe78553bc220.ctex"]
+dest_files=["res://.godot/imported/gym_pelvis_gym_pelvis_color.jpg-fba7f7e105e17becab87fe78553bc220.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

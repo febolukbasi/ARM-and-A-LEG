@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcdvxfpx468fn"
-path="res://.godot/imported/knit_arm_upper_knit_arm_upper_color.jpg-a3b3bc3a4a8b3085231e6d4a24ce00d3.ctex"
+path.s3tc="res://.godot/imported/knit_arm_upper_knit_arm_upper_color.jpg-a3b3bc3a4a8b3085231e6d4a24ce00d3.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "f8af9a136d02a6a3a84d95aceeeca9af"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/knit_arm_upper_knit_arm_upper_color.jpg"
-dest_files=["res://.godot/imported/knit_arm_upper_knit_arm_upper_color.jpg-a3b3bc3a4a8b3085231e6d4a24ce00d3.ctex"]
+dest_files=["res://.godot/imported/knit_arm_upper_knit_arm_upper_color.jpg-a3b3bc3a4a8b3085231e6d4a24ce00d3.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

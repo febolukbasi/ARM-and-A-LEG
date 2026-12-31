@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bgru0elnvp354"
-path="res://.godot/imported/barryskin_arm_upper_barryskin_arm_upper_color.jpg-0a50190a579666375a8f2ae6edbcf59c.ctex"
+path.s3tc="res://.godot/imported/barryskin_arm_upper_barryskin_arm_upper_color.jpg-0a50190a579666375a8f2ae6edbcf59c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "dbee87c242c7c94f8e29f0773a44e50b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/barryskin_arm_upper_barryskin_arm_upper_color.jpg"
-dest_files=["res://.godot/imported/barryskin_arm_upper_barryskin_arm_upper_color.jpg-0a50190a579666375a8f2ae6edbcf59c.ctex"]
+dest_files=["res://.godot/imported/barryskin_arm_upper_barryskin_arm_upper_color.jpg-0a50190a579666375a8f2ae6edbcf59c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

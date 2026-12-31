@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bhw3gw3c48ed4"
-path="res://.godot/imported/collector_pelvis_collector_pelvis_color.jpg-6953edc664abbc536fa995de291e1103.ctex"
+path.s3tc="res://.godot/imported/collector_pelvis_collector_pelvis_color.jpg-6953edc664abbc536fa995de291e1103.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "a36c57e6a0e9ac29eac53383021a60f5"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/collector_pelvis_collector_pelvis_color.jpg"
-dest_files=["res://.godot/imported/collector_pelvis_collector_pelvis_color.jpg-6953edc664abbc536fa995de291e1103.ctex"]
+dest_files=["res://.godot/imported/collector_pelvis_collector_pelvis_color.jpg-6953edc664abbc536fa995de291e1103.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

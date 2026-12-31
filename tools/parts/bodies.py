@@ -421,6 +421,7 @@ OUTFITS = dict(
     knit=dict(tone=(.74, .53, .37), torso="tee", bulk=.88, main=(.26, .42, .30), under=(.26, .42, .30), print=stripes((.26, .42, .30), (.62, .28, .10), 80), cloth=stripes((.26, .42, .30), (.62, .28, .10), 80), legs=(.24, .19, .14), shoes=(.42, .08, .08)),
     biker=dict(tone=(.86, .66, .55), torso="jacket", bulk=.94, main=(.035, .033, .036), under=(.34, .05, .07), cloth=leather((.035, .033, .036)), thick=.0135, legs=(.10, .12, .17), belt=True, shoes=(.04, .035, .035), nails=(.05, .05, .06)),
     workman=dict(tone=(.62, .42, .30), torso="shirt", bulk=1.18, main=(.42, .30, .16), under=(.42, .30, .16), print=tartan((.42, .10, .07), (.08, .07, .07), (.74, .60, .30)), cloth=tartan((.42, .10, .07), (.08, .07, .07), (.74, .60, .30)), legs=(.18, .22, .32), belt=True, shoes=(.30, .20, .09)),
+    palm=dict(tone=(.93, .75, .66), torso="suit", main=(.03, .03, .04), under=(.94, .93, .90), cloth=cotton((.03, .03, .04), .05), legs=(.03, .03, .04), shoes=(.02, .02, .02), fingers=(0, 0, 0, 0)),
 )
 PIECES = dict(torso=torso, pelvis=pelvis, arm_upper=lambda o: sleeve(o, 0), arm_lower=lambda o: sleeve(o, 1), hand=hand_piece, leg_upper=lambda o: leg(o, 0), leg_lower=lambda o: leg(o, 1), foot=foot)
 BODIES = {f"{who}_{part}": ((lambda f=f, o=o: f(o)), 0) for who, o in OUTFITS.items() for part, f in PIECES.items()}

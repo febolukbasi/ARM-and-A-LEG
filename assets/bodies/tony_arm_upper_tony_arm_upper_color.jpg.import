@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ded5xt8qfx3gm"
-path="res://.godot/imported/tony_arm_upper_tony_arm_upper_color.jpg-6941af05c06daa852813d0b2688b08e4.ctex"
+path.s3tc="res://.godot/imported/tony_arm_upper_tony_arm_upper_color.jpg-6941af05c06daa852813d0b2688b08e4.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "261372302d07ad0143106dc6872f25dc"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/tony_arm_upper_tony_arm_upper_color.jpg"
-dest_files=["res://.godot/imported/tony_arm_upper_tony_arm_upper_color.jpg-6941af05c06daa852813d0b2688b08e4.ctex"]
+dest_files=["res://.godot/imported/tony_arm_upper_tony_arm_upper_color.jpg-6941af05c06daa852813d0b2688b08e4.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

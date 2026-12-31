@@ -34,6 +34,8 @@ static func hot() -> bool:
 func add(person: String, by: float) -> void:
 	if not Link.roster.has(person) or night > 0.0:
 		return
+	if by > 0.0 and World.body(person).has_kind("boxer_ear"):                # it has had worse
+		by *= 0.5
 	fever[person] = clampf(float(fever.get(person, 0.0)) + by, 0.0, 100.0)
 	if fever[person] >= 100.0:
 		_begin(person)

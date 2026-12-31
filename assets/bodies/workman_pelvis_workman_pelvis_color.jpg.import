@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dtyk07eilg8s"
-path="res://.godot/imported/workman_pelvis_workman_pelvis_color.jpg-bd70db2171df14628615a55cd1f9eb17.ctex"
+path.s3tc="res://.godot/imported/workman_pelvis_workman_pelvis_color.jpg-bd70db2171df14628615a55cd1f9eb17.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "fbac063507c731f5b1055b56cdec7beb"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/workman_pelvis_workman_pelvis_color.jpg"
-dest_files=["res://.godot/imported/workman_pelvis_workman_pelvis_color.jpg-bd70db2171df14628615a55cd1f9eb17.ctex"]
+dest_files=["res://.godot/imported/workman_pelvis_workman_pelvis_color.jpg-bd70db2171df14628615a55cd1f9eb17.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

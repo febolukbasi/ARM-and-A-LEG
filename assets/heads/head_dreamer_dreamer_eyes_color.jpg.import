@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cakqab250qheg"
-path="res://.godot/imported/head_dreamer_dreamer_eyes_color.jpg-b11c72daed51fa2b09d4925d5dbae957.ctex"
+path.s3tc="res://.godot/imported/head_dreamer_dreamer_eyes_color.jpg-b11c72daed51fa2b09d4925d5dbae957.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "2f03870269210f2ab1695019fcd89d7b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_dreamer_dreamer_eyes_color.jpg"
-dest_files=["res://.godot/imported/head_dreamer_dreamer_eyes_color.jpg-b11c72daed51fa2b09d4925d5dbae957.ctex"]
+dest_files=["res://.godot/imported/head_dreamer_dreamer_eyes_color.jpg-b11c72daed51fa2b09d4925d5dbae957.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -2,8 +2,12 @@ class_name Pedestrians
 extends Node3D
 ## Passers-by. Where they are depends only on the shared clock, so everybody online sees the same people in the same places.
 
-const HEADS: Array[String] = ["granny", "boss", "scarface", "nervous", "giggler", "driver", "bruiser", "gary", "punk", "elder", "pirate", "dreamer"]
-const NAMES: Array[String] = ["A grandmother", "A woman in charge", "A man with a scar", "A nervous man", "A laughing man", "A driver", "A large man", "Gary", "A punk", "An old man", "A sailor", "A daydreamer"]
+## Every passer-by: head, outfit, name.
+const CAST: Array[Array] = [["granny", "sunny", "A grandmother"], ["boss", "widow", "A woman in charge"], ["scarface", "biker", "A man with a scar"], ["bruiser", "gym", "A large man"], ["punk", "biker", "A punk"], ["gary", "lenny", "Gary"],
+	["clerk", "salesman", "A man with a briefcase face"], ["heiress", "glamour", "A lady of means"], ["hippie", "knit", "A man at peace"], ["dreamer", "sunny", "A daydreamer"], ["sailor", "sailor", "A sailor"], ["driver", "holiday", "A driver"], ["oops", "doctor", "A junior doctor"]]
+const SQUARE: Array[Array] = [["elder", "ferris", "A pilgrim"], ["ruth", "widow", "A shopper"], ["pirate", "sailor", "A docker"], ["magician", "whole", "A gentleman"], ["clive", "tony", "An off-duty waiter"], ["teen", "biker", "Somebody's nephew"], ["scarface", "collector", "A quiet man in a suit"], ["baker", "workman", "A porter"], ["denise", "rosa", "A woman with eels"], ["singer", "glamour", "A woman humming"]]
+## The Leaning Family: everyone is missing the same leg, so they walk as one.
+const FAMILY: Array[Array] = [["henderson", "rosa", "Mother Leaning"], ["phil", "ferris", "Father Leaning"], ["linda", "knit", "Cousin Leaning"]]
 const DYES: Array[Color] = [Color(0.75, 0.85, 1.0), Color(0.60, 0.75, 0.55), Color(0.95, 0.75, 0.55), Color(0.55, 0.55, 0.62), Color(0.80, 0.55, 0.62), Color(0.92, 0.88, 0.70)]
 const LENGTH := 64.0
 
@@ -17,9 +21,9 @@ func _ready() -> void:
 	talk = JSON.parse_string(FileAccess.get_file_as_string("res://data/street_talk.json"))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	for i in HEADS.size():
-		var gary := HEADS[i] == "gary"
-		var look := {"outfit": "lenny" if gary or rng.randf() < 0.55 else "tony", "head": HEADS[i], "tint": DYES[i % DYES.size()], "nerves": 0.1,
+	for i in CAST.size():
+		var gary: bool = CAST[i][0] == "gary"
+		var look := {"outfit": CAST[i][1], "head": CAST[i][0], "tint": DYES[i % DYES.size()] if i % 3 == 0 else Color.WHITE, "nerves": 0.1,
 			"gait": {"sway": rng.randf_range(0.0, 0.10), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.22), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)}}
 		if i > 0:                                                            # one a frame, so nobody's screen freezes
 			await get_tree().process_frame
@@ -37,13 +41,21 @@ func _ready() -> void:
 		var hop := not rig.has_part(&"leg_l") or not rig.has_part(&"leg_r")
 		var id := i
 		var person := {"rig": rig, "speed": rng.randf_range(0.55, 0.8) if hop else rng.randf_range(0.8, 1.35), "offset": rng.randf() * LENGTH * 2.0,
-			"lane": (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(4.2, 5.2), "name": NAMES[i], "hold": 0.0, "outfit": look["outfit"]}
+			"lane": (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(3.9, 4.35), "name": CAST[i][2], "hold": 0.0, "outfit": look["outfit"]}
 		_all.append(person)
-		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + NAMES[i].to_lower().replace("gary", "Gary"), func() -> void: chat(id))
+		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + _called(CAST[i][2]), func() -> void: chat(id))
 
-
-	for i in 9:                                                             # the square has its own regulars, walking round the Kneecap
-		var look := {"outfit": ["ferris", "rosa", "dave", "whole", "tony", "lenny", "collector", "ferris", "rosa"][i], "head": ["elder", "boss", "pirate", "dreamer", "bruiser", "punk", "scarface", "driver", "granny"][i], "tint": DYES[(i + 3) % DYES.size()], "nerves": 0.1,
+	for i in FAMILY.size():
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
+		var rig := CharacterRig.create({"outfit": FAMILY[i][1], "head": FAMILY[i][0], "without": ["leg_l"], "size": [1.0, 1.05, 0.95][i], "tint": Color(0.8, 0.95, 0.8)})
+		add_child(rig)
+		var id := _all.size()
+		_all.append({"rig": rig, "speed": 0.62, "offset": 40.0 + i * 0.72, "lane": 4.1, "name": FAMILY[i][2], "hold": 0.0, "outfit": FAMILY[i][1], "family": true})
+		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + FAMILY[i][2], func() -> void: chat(id))
+	for i in SQUARE.size():                                                 # the square has its own regulars, walking round the Kneecap
+		var look := {"outfit": SQUARE[i][1], "head": SQUARE[i][0], "tint": DYES[(i + 3) % DYES.size()] if i % 3 == 0 else Color.WHITE, "nerves": 0.1,
 			"gait": {"sway": rng.randf_range(0.0, 0.12), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.25), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)}}
 		await get_tree().process_frame
 		if not is_inside_tree():
@@ -51,10 +63,10 @@ func _ready() -> void:
 		var rig := CharacterRig.create(look)
 		add_child(rig)
 		if i % 3 == 0:
-			rig.detach([&"arm_l", &"hand_r", &"arm_r"][i / 3])
+			rig.detach([&"arm_l", &"hand_r", &"arm_r", &"hand_l"][i / 3])
 		var id := _all.size()
-		_all.append({"rig": rig, "speed": rng.randf_range(0.8, 1.3), "offset": rng.randf() * 100.0, "ring": rng.randf_range(10.5, 17.0) * (1.0 if i % 2 else -1.0), "name": ["A pilgrim", "A shopper", "A docker", "A gentleman", "An off-duty waiter", "Somebody's nephew", "A quiet man in a suit", "A porter", "A woman with eels"][i], "hold": 0.0, "outfit": look["outfit"]})
-		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + (_all[id]["name"] as String).to_lower(), func() -> void: chat(id))
+		_all.append({"rig": rig, "speed": rng.randf_range(0.8, 1.3), "offset": rng.randf() * 100.0, "ring": rng.randf_range(10.5, 17.0) * (1.0 if i % 2 else -1.0), "name": SQUARE[i][2], "hold": 0.0, "outfit": look["outfit"]})
+		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + _called(SQUARE[i][2]), func() -> void: chat(id))
 
 
 func _process(delta: float) -> void:
@@ -84,8 +96,16 @@ func _process(delta: float) -> void:
 		rig.speed = p["speed"]
 
 
+static func _called(who: String) -> String:
+	return who if who == "Gary" else who.left(1).to_lower() + who.substr(1)
+
+
 func chat(i: int) -> void:
 	var p := _all[i]
+	if p.has("family"):                                                    # when one stops, they all stop
+		for other in _all:
+			if other.has("family"):
+				other["hold"] = 4.5
 	var rig: CharacterRig = p["rig"]
 	p["hold"] = 4.5
 	rig.look_at_node(get_viewport().get_camera_3d())
@@ -98,6 +118,8 @@ func chat(i: int) -> void:
 func line_for(body: Body, who: String) -> String:
 	if who == "Gary":
 		return ["Evening.", "I'm fine, thanks. Just off home.", "Bit of rain. Never mind."].pick_random()
+	if who.ends_with("Leaning"):
+		return ["We'd stop, but then we'd all stop.", "Left! ...Sorry. Right! Always right.", "Uncle had the other kind of leg. We don't speak of Uncle.", "Hold hands, everyone. There's a kerb."].pick_random()
 	var pool: Array = []
 	if body.part_in(&"nose") == 0: pool.append_array(talk["no_nose"])
 	if body.part_in(&"eye_l") == 0 or body.part_in(&"eye_r") == 0: pool.append_array(talk["no_eye"])
@@ -132,6 +154,21 @@ func bump(i: int, shot := false) -> void:
 				rig.attach(socket, p["outfit"]))
 	rig.say(line)
 	spoke.emit(p["name"], line)
+
+
+func called(i: int) -> String:
+	return _all[i]["name"]
+
+
+func stare(i: int, at: Node3D) -> void:
+	(_all[i]["rig"] as CharacterRig).look_at_node(at)
+
+
+## A very low note.
+func stop_all(at: Vector3, within: float, seconds: float) -> void:
+	for p in _all:
+		if (p["rig"] as Node3D).global_position.distance_to(at) < within:
+			p["hold"] = maxf(p["hold"], seconds)
 
 
 func place(i: int) -> Vector3:

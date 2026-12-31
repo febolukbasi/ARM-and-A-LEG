@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b45tlxhmhc7lw"
-path="res://.godot/imported/head_nervous_nervous_eyes_rough.jpg-4e26c5b70f40c44cb8b6145495e32ced.ctex"
+path.s3tc="res://.godot/imported/head_nervous_nervous_eyes_rough.jpg-4e26c5b70f40c44cb8b6145495e32ced.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "146c16be22f196c1ef4ad4a2f554a707"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_nervous_nervous_eyes_rough.jpg"
-dest_files=["res://.godot/imported/head_nervous_nervous_eyes_rough.jpg-4e26c5b70f40c44cb8b6145495e32ced.ctex"]
+dest_files=["res://.godot/imported/head_nervous_nervous_eyes_rough.jpg-4e26c5b70f40c44cb8b6145495e32ced.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

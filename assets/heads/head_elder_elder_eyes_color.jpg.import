@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://blnnwa6hw2ey3"
-path="res://.godot/imported/head_elder_elder_eyes_color.jpg-5cad38defc33897588b29a4c41b8b1ed.ctex"
+path.s3tc="res://.godot/imported/head_elder_elder_eyes_color.jpg-5cad38defc33897588b29a4c41b8b1ed.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4d6cedb12654e3e0a7b03d1bf9948ee9"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_elder_elder_eyes_color.jpg"
-dest_files=["res://.godot/imported/head_elder_elder_eyes_color.jpg-5cad38defc33897588b29a4c41b8b1ed.ctex"]
+dest_files=["res://.godot/imported/head_elder_elder_eyes_color.jpg-5cad38defc33897588b29a4c41b8b1ed.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d30mawstk8i01"
-path="res://.godot/imported/barry_leg_lower_barry_leg_lower_color.jpg-3ddfbf5ac960bb7ddc0db35e52539426.ctex"
+path.s3tc="res://.godot/imported/barry_leg_lower_barry_leg_lower_color.jpg-3ddfbf5ac960bb7ddc0db35e52539426.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "62c5c892ea34e09747f121ab0772b656"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/barry_leg_lower_barry_leg_lower_color.jpg"
-dest_files=["res://.godot/imported/barry_leg_lower_barry_leg_lower_color.jpg-3ddfbf5ac960bb7ddc0db35e52539426.ctex"]
+dest_files=["res://.godot/imported/barry_leg_lower_barry_leg_lower_color.jpg-3ddfbf5ac960bb7ddc0db35e52539426.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

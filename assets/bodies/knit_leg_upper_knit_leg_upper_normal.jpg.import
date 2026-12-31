@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bggsjore2jvs5"
-path="res://.godot/imported/knit_leg_upper_knit_leg_upper_normal.jpg-1a0ede5f37338bf78a3193db127cb68c.ctex"
+path.s3tc="res://.godot/imported/knit_leg_upper_knit_leg_upper_normal.jpg-1a0ede5f37338bf78a3193db127cb68c.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e5efebd587f4fa0ef96211e3c644bd4b"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/knit_leg_upper_knit_leg_upper_normal.jpg"
-dest_files=["res://.godot/imported/knit_leg_upper_knit_leg_upper_normal.jpg-1a0ede5f37338bf78a3193db127cb68c.ctex"]
+dest_files=["res://.godot/imported/knit_leg_upper_knit_leg_upper_normal.jpg-1a0ede5f37338bf78a3193db127cb68c.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

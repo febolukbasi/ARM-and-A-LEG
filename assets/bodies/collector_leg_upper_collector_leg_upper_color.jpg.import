@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2diuf7v02bhd"
-path="res://.godot/imported/collector_leg_upper_collector_leg_upper_color.jpg-6beb6bcfc75e9630dc5ae759bee0924b.ctex"
+path.s3tc="res://.godot/imported/collector_leg_upper_collector_leg_upper_color.jpg-6beb6bcfc75e9630dc5ae759bee0924b.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "92be2906f6a2b26ee65becc3d8ca939c"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/collector_leg_upper_collector_leg_upper_color.jpg"
-dest_files=["res://.godot/imported/collector_leg_upper_collector_leg_upper_color.jpg-6beb6bcfc75e9630dc5ae759bee0924b.ctex"]
+dest_files=["res://.godot/imported/collector_leg_upper_collector_leg_upper_color.jpg-6beb6bcfc75e9630dc5ae759bee0924b.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

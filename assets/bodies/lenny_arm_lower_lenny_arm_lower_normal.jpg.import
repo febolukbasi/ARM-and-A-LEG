@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ci7jag38ug7dt"
-path="res://.godot/imported/lenny_arm_lower_lenny_arm_lower_normal.jpg-5fdbd6a2c7fb1d763e16c05ccf01f4ea.ctex"
+path.s3tc="res://.godot/imported/lenny_arm_lower_lenny_arm_lower_normal.jpg-5fdbd6a2c7fb1d763e16c05ccf01f4ea.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "7689773100d0d1c415b65e1e41e41501"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/lenny_arm_lower_lenny_arm_lower_normal.jpg"
-dest_files=["res://.godot/imported/lenny_arm_lower_lenny_arm_lower_normal.jpg-5fdbd6a2c7fb1d763e16c05ccf01f4ea.ctex"]
+dest_files=["res://.godot/imported/lenny_arm_lower_lenny_arm_lower_normal.jpg-5fdbd6a2c7fb1d763e16c05ccf01f4ea.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
@@ -42,5 +43,5 @@ process/premult_alpha=false
 process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
-process/size_limit=0
+process/size_limit=512
 detect_3d/compress_to=1

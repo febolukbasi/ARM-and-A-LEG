@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bdqogi4wtdyta"
-path="res://.godot/imported/barry_arm_upper_barry_arm_upper_color.jpg-84fe8dc1da193851aceff2a5dab73203.ctex"
+path.s3tc="res://.godot/imported/barry_arm_upper_barry_arm_upper_color.jpg-84fe8dc1da193851aceff2a5dab73203.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "ef4b74d4e7bc086f76b32cd041fc69b1"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/barry_arm_upper_barry_arm_upper_color.jpg"
-dest_files=["res://.godot/imported/barry_arm_upper_barry_arm_upper_color.jpg-84fe8dc1da193851aceff2a5dab73203.ctex"]
+dest_files=["res://.godot/imported/barry_arm_upper_barry_arm_upper_color.jpg-84fe8dc1da193851aceff2a5dab73203.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

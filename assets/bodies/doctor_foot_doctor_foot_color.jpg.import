@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dpf787f82rgsp"
-path="res://.godot/imported/doctor_foot_doctor_foot_color.jpg-e27cdc6bf0b78c9b51236a41138aee42.ctex"
+path.s3tc="res://.godot/imported/doctor_foot_doctor_foot_color.jpg-e27cdc6bf0b78c9b51236a41138aee42.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c5d2b7dd94f3044f83b43819776ad2b3"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/bodies/doctor_foot_doctor_foot_color.jpg"
-dest_files=["res://.godot/imported/doctor_foot_doctor_foot_color.jpg-e27cdc6bf0b78c9b51236a41138aee42.ctex"]
+dest_files=["res://.godot/imported/doctor_foot_doctor_foot_color.jpg-e27cdc6bf0b78c9b51236a41138aee42.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b20pii8lnjc72"
-path="res://.godot/imported/head_ferris_ferris_head_color.jpg-47011a5cf8ea94179217c471b3900406.ctex"
+path.s3tc="res://.godot/imported/head_ferris_ferris_head_color.jpg-47011a5cf8ea94179217c471b3900406.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4410e880baaaef93746ac8038bb9601d"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/heads/head_ferris_ferris_head_color.jpg"
-dest_files=["res://.godot/imported/head_ferris_ferris_head_color.jpg-47011a5cf8ea94179217c471b3900406.ctex"]
+dest_files=["res://.godot/imported/head_ferris_ferris_head_color.jpg-47011a5cf8ea94179217c471b3900406.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

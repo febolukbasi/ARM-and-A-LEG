@@ -39,8 +39,17 @@ func decide(game: FleshPoker) -> Dictionary:
 		if (p > fair + 0.18 - 0.1 * brave or bluffing) and game.raises < FleshPoker.MAX_RAISES and not options.is_empty():
 			return {"do": "bet", "sockets": _worth_at_least(game, options, int(8 + 16 * (p if not bluffing else 0.6) * rng.randf_range(0.6, 1.3)))}
 		return {"do": "check"}
+	var bettor := _who_raised(game)
+	var against := 0.0
+	if bettor != "":                                                         # what can be read in the person who bet
+		against = -0.14 * float(game.reads.get(bettor, 0))
+		var them: Body = game.players[bettor]["body"]
+		if them.has_kind("gold_teeth"):                                        # that smile
+			against -= 0.07
+		if them.has_kind("auctioneer_jaw"):                                    # going once, going what?
+			against += rng.randf_range(-0.22, 0.22)
 	var price := float(owed) / maxf(owed + game.pot_value(), 1.0)
-	if p + 0.12 * (brave - 0.5) < price * 0.9 and not (bluffing and rng.randf() < 0.5):
+	if p + against + 0.12 * (brave - 0.5) < price * 0.9 and not (bluffing and rng.randf() < 0.5):
 		return {"do": "fold"}
 	if options.is_empty():
 		return {"do": "check"}
@@ -48,6 +57,13 @@ func decide(game: FleshPoker) -> Dictionary:
 	if p > 0.72 and game.raises < FleshPoker.MAX_RAISES and rng.randf() < 0.35 + 0.4 * brave:
 		more = rng.randi_range(6, 18)
 	return {"do": "bet", "sockets": _worth_at_least(game, options, owed + more)}
+
+
+func _who_raised(game: FleshPoker) -> String:
+	for other in game.active():
+		if other != who and game.players[other]["staked"] == game.bet:
+			return other
+	return ""
 
 
 ## True when their tell shows. Bluffers and cheats leak it often, honest players now and then.
