@@ -103,7 +103,8 @@ MEAT = paint([.50, .04, .04], ([.22, .01, .015], 130, 3, .9, "blotch"), ([.85, .
 class Cut:
     """A severed end: centre, outward direction, radius, bones [(du, dv, radius, length)], drips [(angle, width, length)]."""
 
-    def __init__(self, c, n, r, bones=(), drips=5, seed=0, length=2.2, local=False):
+    def __init__(self, c, n, r, bones=(), drips=5, seed=0, length=2.2, local=False, reach=1.9):
+        self.reach = reach
         self.c, self.n, self.r, self.k, self.bones, self.local = A(*c), A(*n) / np.linalg.norm(n), r, r / .052, bones, local
         ref = A(0, 1, 0) if abs(self.n[1]) < .9 else A(1, 0, 0)
         self.u = np.cross(ref, self.n)
@@ -118,7 +119,7 @@ class Cut:
 
     def near(self, p):
         h, a, b = self.h(p)
-        return np.hypot(a, b) - self.r * 1.9 if self.local else np.full(h.shape, -1.0)
+        return np.hypot(a, b) - self.r * self.reach if self.local else np.full(h.shape, -1.0)
 
     def skin(self, d, body, p):
         k, f = self.k, 1 / self.k

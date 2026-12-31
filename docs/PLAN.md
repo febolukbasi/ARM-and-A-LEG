@@ -88,6 +88,9 @@ Do not mass-produce characters before M3 is approved.
 - 33 part models in `assets/parts` (29 parts + 4 legs), overview in `assets/parts/all_parts_preview.png`. All original and procedural.
 - Rebuild: `python tools/parts/build_parts.py assets/parts [name ...]`; legs: `severed_leg.py`, `leg_variants.py`. Preview: `render_sheet.py`. New part = one function in `organs.py` or `limbs.py`.
 - Tested: all 33 import in Godot 4.8 headless with vertex colours, and Godot generates LODs automatically. NOT tested: how they look in Godot's renderer, FPS.
+- 12 different heads in `assets/parts/heads` (preview: `heads_preview.png`), all from one generator, `tools/parts/heads.py`. New person = one entry in `PEOPLE`: skull and jaw shape, eyes, lids, nose, mouth, age, skin, hair style, beard, make-up, glasses, scars.
+  Possible matches: granny = Grandma Elbows, boss = Mama Femur, nervous = Nigel, giggler = Desmond, gary = Gary. Owner has not confirmed these.
+  Heads are 260k-550k triangles because every hair clump is modelled: fine for close-ups, needs a light version (hair cards) for gameplay.
 - To do: 18k-200k triangles each is heavy, head and torso most. Make lighter base meshes before filling a crowd.
 - To do: no skeletons yet (fingers, jaw, eyes do not move), left/right mirrored versions, more people's variants (skin tone, age, size), sockets for attaching, pores as a normal map.
 - `head` is a test of the face style, not one of the three approved characters. `leg_barefoot` toes still blend together; `foot` has the better toes.

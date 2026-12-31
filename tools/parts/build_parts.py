@@ -11,11 +11,9 @@ os.environ.setdefault("OMP_NUM_THREADS", "1")
 
 def catalogue():
     from organs import ORGANS
-    try:
-        from limbs import LIMBS
-    except ModuleNotFoundError:
-        LIMBS = {}
-    return {**ORGANS, **LIMBS}
+    from limbs import LIMBS
+    from heads import HEADS
+    return {**ORGANS, **LIMBS, **HEADS}
 
 
 def one(job):
