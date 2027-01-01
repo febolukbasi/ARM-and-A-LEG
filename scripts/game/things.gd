@@ -20,7 +20,7 @@ func _ready() -> void:
 		n.position = t["at"]
 		n.rotation.y = t["turn"]
 		_model(n, t["model"], t["size"], t["up"], t["name"])
-		var low: float = {"coffin": 0.5, "crate": 0.4, "board": 1.2, "giant": 1.0}.get(t["model"], t["up"])
+		var low: float = {"coffin": 0.5, "crate": 0.4, "board": 1.2, "giant": 1.0, "plane": 1.5}.get(t["model"], t["up"])
 		var size := maxf(0.7, t["size"]) if not t["model"] in ["coffin"] else 1.9
 		_all[id] = [n, t["if"], Usable.make(n, Vector3(0, low, 0), Vector3(size, maxf(0.9, t["size"]), maxf(0.7, t["size"] * 0.6)), t["prompt"], func() -> void: Link.to_host("talk", {"who": id}))]
 	World.changed.connect(show_all)
@@ -87,6 +87,26 @@ static func _model(n: Node3D, kind: String, size: float, up: float, title := "")
 			for i in 3:
 				_head(n, ["granny", "elder", "punk"][i], Vector3(-0.9 + i * 0.9, 0.95, -0.1), 0.32)
 				BackRoom.box(n, Vector3(0.26, 0.20, 0.01), Vector3(-0.9 + i * 0.9, 0.55, 0.31), Dressing.mat("paper"))
+		"plane":                                                             # held together by a hundred people hoping
+			BackRoom.tube(n, 1.15, 1.15, 7.0, Vector3(0, 1.9, 0), Dressing.mat("enamel"), 32).rotation.z = PI / 2
+			BackRoom.tube(n, 0.35, 1.15, 1.5, Vector3(-4.2, 1.9, 0), Dressing.mat("red"), 32).rotation.z = PI / 2
+			BackRoom.tube(n, 1.15, 0.25, 2.2, Vector3(4.55, 2.0, 0), Dressing.mat("enamel"), 32).rotation.z = PI / 2
+			BackRoom.box(n, Vector3(1.7, 0.14, 9.0), Vector3(-0.4, 2.5, 0), Dressing.mat("enamel"))
+			BackRoom.box(n, Vector3(1.0, 0.10, 3.4), Vector3(5.2, 2.3, 0), Dressing.mat("enamel"))
+			BackRoom.box(n, Vector3(1.1, 1.7, 0.10), Vector3(5.2, 3.1, 0), Dressing.mat("red"))
+			BackRoom.box(n, Vector3(7.2, 0.16, 0.02), Vector3(0, 1.75, 1.15), Dressing.mat("red"))
+			TownBuilder.solid(n, Vector3(9.0, 2.4, 2.1), Vector3(0, 1.9, 0), Dressing.mat("black")).visible = false
+			for s: float in [-1.0, 1.0]:
+				BackRoom.tube(n, 0.05, 0.05, 0.9, Vector3(-0.6, 0.6, s * 0.9), Dressing.mat("iron"), 8)
+				TownBuilder._model(n, "foot", Vector3(-0.7, 0.16, s * 0.9), 0.5).rotation.y = -PI / 2
+				for i in 7:                                                       # everybody's been very nice about it
+					BackRoom.tube(n, 0.2, 0.2, 0.03, Vector3(-2.9 + i * 0.85, 2.15, s * 1.14), Dressing.glow(Color(1.0, 0.8, 0.5), 0.9), 18).rotation.x = PI / 2
+					if s > 0.0 and i % 2 == 0:
+						_head(n, ["giggler", "nervous", "granny", "teen"][i / 2], Vector3(-2.9 + i * 0.85, 2.13, 1.12), 0.3)
+			for i in 3:
+				var blade := BackRoom.box(n, Vector3(0.05, 1.5, 0.16), Vector3(-5.0, 1.9, 0), Dressing.mat("wood"))
+				blade.rotation.x = i * TAU / 3
+			Signs.letters(n, "AIR MARROW", "rye", Vector3(1.9, 3.15, 0.3), 0.4, 0.04, Dressing.glow(Color(1.0, 0.62, 0.25), 1.2), 0.0)
 		"pedestal":
 			TownBuilder.solid(n, Vector3(0.4, 0.85, 0.4), Vector3(0, 0.425, 0), Dressing.mat("stone"))
 			BackRoom.box(n, Vector3(0.34, 0.08, 0.34), Vector3(0, 0.89, 0), Dressing.mat("velvet"))

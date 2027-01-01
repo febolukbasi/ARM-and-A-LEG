@@ -335,6 +335,12 @@
 		},
 		"lines": [
 			"No hurry."
+		],
+		"place": [
+			59.2,
+			0.15,
+			-67.6,
+			0.5
 		]
 	},
 	"constable": {
@@ -1360,6 +1366,81 @@
 			0.02,
 			-24.5,
 			-2.2
+		]
+	},
+	"visage": {
+		"name": "Monsieur Visage",
+		"outfit": "doctor",
+		"head": "model",
+		"lines": [
+			"Turn to the light."
+		],
+		"place": [
+			-17.2,
+			0.15,
+			-12.0,
+			-0.4
+		],
+		"gait": {
+			"stoop": -0.05
+		}
+	},
+	"femur": {
+		"name": "Mama Femur",
+		"outfit": "collector",
+		"head": "boss",
+		"nerves": 0.02,
+		"lines": [
+			"You look thin."
+		],
+		"place": [
+			5.6,
+			0.15,
+			-58.0,
+			0.3
+		]
+	},
+	"molar": {
+		"name": "Dr. Molar",
+		"outfit": "doctor",
+		"head": "clerk",
+		"lines": [
+			"Open wide!"
+		],
+		"place": [
+			73.0,
+			0.02,
+			-41.0,
+			1.0
+		]
+	},
+	"ida": {
+		"name": "Sergeant Blank",
+		"outfit": "dave",
+		"head": "widow",
+		"lines": [
+			"There's a form."
+		],
+		"place": [
+			62.2,
+			0.15,
+			-67.2,
+			0
+		]
+	},
+	"grounded": {
+		"name": "Captain Grounded",
+		"outfit": "sailor",
+		"head": "barryskin",
+		"nerves": 0.8,
+		"lines": [
+			"What's holding it? Nothing."
+		],
+		"place": [
+			86.3,
+			0.02,
+			-6.2,
+			-1.9
 		]
 	}
 }

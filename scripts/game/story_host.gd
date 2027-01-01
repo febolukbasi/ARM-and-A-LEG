@@ -29,6 +29,7 @@ var _send := 0.0
 var trials: Dictionary = {}
 var trial: Trial
 var defendant := ""
+var _screened := false
 var _spare: Array = []
 var shifts: Dictionary = {}
 var night: NightHost
@@ -93,7 +94,7 @@ func players() -> Array[String]:
 # ---------------------------------------------------------------- talking
 
 func _near(person: String, who: String) -> bool:
-	if who == "whole":
+	if who == "whole" and World.flag("chase") == 1:
 		return _open.has(person) and _open[person][0] == "whole"
 	if who == "repo":
 		return jobs != null and jobs.jobs.has(person)
@@ -200,6 +201,9 @@ func _is(person: String, what: String) -> bool:
 	match w[0]:
 		"flag", "min": return World.allows([what])
 		"bags": return World.bag(person).size() >= w[1].to_int()
+		"newface": return World.flag("face_" + person) > 0
+		"deal": return World.flag("deal_" + person) == 1
+		"nodeal": return World.flag("deal_" + person) != 1
 		"named": return _named(person) != 0
 		"worked": return World.flag("shift_day") > 0
 		"borrowed":
@@ -301,6 +305,26 @@ func _do(person: String, who: String, what: String) -> void:
 						return
 			tell(person, "Nothing of yours has been handed in. She stamps your sleeve anyway.")
 		"fever": night.add(person, w[1].to_float())
+		"new_face", "old_face":
+			var now := World.flag("face_" + person)
+			var next := 0 if w[0] == "old_face" else [1, 2, 3, 4, 5, 6].filter(func(n: int) -> bool: return n != now).pick_random() as int
+			World.flags["face_" + person] = next
+			World.flags["life_" + person] = World.day
+			if World.flag("faced_" + person) == 0 or World.flag("chase") == 0:
+				heat(-World.heat)
+			World.flags["faced_" + person] = 1
+			share()
+			Link.to_all("event", {"type": "face", "who": person})
+		"deal":
+			World.flags["deal_" + person] = w[1].to_int()
+			share()
+		"from_police":
+			var n := 0
+			for id in World.ledger.parts_at("police").slice(0, 6):
+				World.ledger.move(id, "bag:" + person)
+				World.touch(id)
+				n += 1
+			tell(person, "You take back %d of your things. One of them had been promoted to sergeant." % n if n > 0 else "They haven't got anything of yours. You're almost hurt. You take a pencil.")
 		"job": jobs.begin.call_deferred(person, w[1])
 		"swap_back": city.swap_back(person, w[1])
 		"sip": World.cups[person] = float(World.cups.get(person, 0.0)) + w[1].to_float()
@@ -559,6 +583,13 @@ func _expose() -> void:
 func raid() -> void:
 	set_flag("chase", 1)
 	_chase_left = 75.0
+	for p in players():
+		if World.flag("deal_" + p) == 1:                                    # somebody told them
+			World.touch(World.ledger.create(["plain_eye", "plain_hand", "plain_kidney"].pick_random(), "whole", "bag:" + p))
+			tell(p, "There's something in your coat that wasn't there before. Nobody seems to be chasing you. Try to look out of breath.")
+			if players().size() > 1 and randf() < 0.3:
+				World.flags["deal_" + p] = 9
+				Link.to_all("event", {"type": "note", "text": "A notebook falls out of somebody's coat. It's very neat. It says: %s. They all turn round." % World.person_name(p)})
 	var warned := World.flag("rosa_kind") >= 3
 	Link.to_all("event", {"type": "raid", "warned": warned})
 	if poker != null:
@@ -575,7 +606,7 @@ func _run_chase(delta: float) -> void:
 	_chase_left -= delta
 	var free: Array[String] = []
 	for p in players():
-		if not hidden.has(p) and not _open.has(p):
+		if not hidden.has(p) and not _open.has(p) and World.flag("deal_" + p) != 1:
 			var lost := true
 			for a: String in actors:
 				lost = lost and (actors[a]["mode"] != "chase" or powers.slips_away(p, actors[a]["at"], 75.0 - _chase_left))
@@ -645,6 +676,9 @@ func new_day() -> void:
 	for f: String in World.flags.keys():
 		if f.begins_with("glut_"):
 			World.flags.erase(f)
+	for p in players():
+		if World.flag("face_" + p) > 0 and World.flag("life_" + p) < World.day:
+			_borrowed_life(p)
 	if World.flag("alibi") == 1:
 		set_flag("alibi", 2)
 	for id in World.ledger.parts_at("court:"):                             # paperweights have served their time
@@ -678,6 +712,30 @@ func new_day() -> void:
 	elif World.flag("head") == 0 and World.day >= 9:
 		set_flag("head", 1)
 		_show_cards(who, "head")
+
+
+## A new face comes with its old life, and your old face is out there having one of its own.
+func _borrowed_life(person: String) -> void:
+	World.flags["life_" + person] = World.day + randi_range(1, 2)
+	match randi() % 6:
+		0:
+			_do(person, "roland", "give_any roland")
+			tell(person, "There's a man at the door. Your new face owes him money. He takes something from your bag and says it was always a pleasure.")
+		1:
+			_do(person, "house", "give plain_liver ruth")
+			tell(person, "A woman hugs you in the street. She was married to your face. She's brought you a liver. \"You never ate,\" she says.")
+		2:
+			heat(14)
+			tell(person, "\"THAT'S HIM!\" shouts somebody. It isn't you. It's your face. It turns out it did a bank.")
+		3:
+			_do(person, "house", "give plain_hand house")
+			tell(person, "Your OLD face has been seen doing good deeds. Somebody sends you a hand, to shake. You don't know what you did. You're a lovely man.")
+		4:
+			heat(-10)
+			tell(person, "Your old face was arrested last night. It confessed to everything you ever did. It sounded relieved.")
+		5:
+			night.add(person, 6)
+			tell(person, "You meet yourself, outside the diner. You both say sorry. You both go left.")
 
 
 func _return_stolen(person: String) -> void:
@@ -886,7 +944,12 @@ func _open_trial(person: String, which: String) -> void:
 		if World.flag("ev_" + e) == 1:
 			found.append(e)
 	var body := World.body(person)
-	trial = Trial.new(which, trials, found, {"charm": body.stat("charm"), "nerve": body.stat("nerve"), "focus": body.stat("focus")}, body.part_in(&"tongue") == 0)
+	var all := trials
+	if which == "clive" and World.flag("cl_fake") == 1:                     # you did sell him an elbow
+		all = trials.duplicate(true)
+		var l: Dictionary = all["clive"]["witnesses"][1]["lines"][1]
+		l["press"] = (l["press"] as String).replace("\"Fifty-three,\" he says.", "\"Fifty-three,\" he says. \"It bends.\"")
+	trial = Trial.new(which, all, found, {"charm": body.stat("charm"), "nerve": body.stat("nerve"), "focus": body.stat("focus")}, body.part_in(&"tongue") == 0)
 	defendant = person
 	_open.erase(person)
 	Link.to_person(person, "talk", {})
@@ -900,13 +963,28 @@ func _share_trial() -> void:
 	for p in players():                                                    # friends in the room can watch
 		if p == defendant or Ways.room(where(p)) == "court":
 			Link.to_person(p, "court", v)
-	var on_stand: String = "" if trial.phase != "witness" else ["@crumb", "@dave"][mini(trial.witness, 1)]
-	for who: String in ["@crumb", "@dave"]:
+	var on_stand := ""
+	if trial.phase == "witness":
+		on_stand = "@" + str(trial.data["witnesses"][trial.witness].get("body", ["crumb", "dave"][mini(trial.witness, 1)]))
+	if trial.id == "clive" and trial.witness == 1 and trial.line == 1 and not _screened:     # somebody has to look
+		_screened = true
+		var watching := players().filter(func(p: String) -> bool: return p != defendant and Ways.room(where(p)) == "court")
+		if not watching.is_empty():
+			var p: String = watching.pick_random()
+			tell(p, "The Inspector beckons. YOU're the second witness. You go behind the screen.\n\nIt has a little hat on. It nods at you. You will never be able to describe this.\n\nNobody else can see this message. Go on. Tell them.")
+	for who in _witnesses(on_stand):
 		if who == on_stand and not actors.has(who):
 			_actor(who, Vector3(25.6, 0.45, 13.4), "stand")["turn"] = 2.6
 		elif who != on_stand and actors.has(who):
 			actors.erase(who)
 			Link.to_all("event", {"type": "gone", "who": who})
+
+
+func _witnesses(also: String) -> Array:
+	var out := actors.keys().filter(func(a: String) -> bool: return actors[a]["mode"] == "stand")
+	if also != "" and not out.has(also):
+		out.append(also)
+	return out
 
 
 func _court(person: String, data: Dictionary) -> void:
@@ -924,6 +1002,10 @@ func _court(person: String, data: Dictionary) -> void:
 
 
 func _sentence() -> void:
+	heat(8.0 * trial.caught)
+	if trial.id != "hand":
+		_verdict()
+		return
 	if World.flag("court") == 9:
 		return
 	if trial.innocent:
@@ -940,8 +1022,32 @@ func _sentence() -> void:
 	World.save_game()
 
 
+## Somebody else's case. They pay in parts, if they have any left.
+func _verdict() -> void:
+	set_flag("done_" + trial.id, 1 if trial.innocent else 2)
+	set_flag("case", 0)
+	if trial.innocent:
+		World.flags["cases_won"] = World.flag("cases_won") + 1
+		var names: Array[String] = []
+		for k: String in trial.data["pay"]:
+			World.touch(World.ledger.create(k, "roland", "bag:" + defendant))
+			names.append(PartCatalog.part_name(k).to_lower())
+		tell(defendant, "Your client pays you: %s. You don't ask where it's from. It looks at you as if you should." % ", ".join(names))
+	else:
+		_do(defendant, "judge", "give_any judge")
+		tell(defendant, "Your client shakes your hand, sadly, and keeps it for a bit too long. The court takes its fee from your bag.")
+	if trial.id == "clive" and World.flag("cl_bet") > 0:
+		if World.flag("cl_bet") == 2:
+			for k: String in ["gold_teeth", "boxer_arm"]:
+				World.touch(World.ledger.create(k, "odds", "bag:" + defendant))
+			tell(defendant, "Mr. Odds pays up. Over fifty. He had to sit down.")
+		World.flags["cl_bet"] = 0
+	World.save_game()
+
+
 func _close_court() -> void:
 	trial = null
+	_screened = false
 	defendant = ""
 	for p in players():
 		Link.to_person(p, "court", {})

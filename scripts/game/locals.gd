@@ -51,6 +51,8 @@ func _process(delta: float) -> void:
 		var far := cam.global_position.distance_to(rig.global_position) if cam != null else 0.0
 		var inside := Ways.room(rig.global_position)                       # people indoors are only drawn when you can see in
 		rig.visible = far < (45.0 if inside == "" else 14.0) and (inside == "" or far < 14.0)
+		if who == "whole" and World.flag("chase") == 1:                         # he's out
+			rig.visible = false
 		rig.process_mode = Node.PROCESS_MODE_INHERIT if rig.visible else Node.PROCESS_MODE_DISABLED
 		if who == "tibia":
 			var away := StoryHost.tibia_looks_away(World.clock)

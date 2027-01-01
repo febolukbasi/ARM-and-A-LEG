@@ -9,7 +9,7 @@ const BACK := -53.0
 const CORNERS: Array[Vector2] = [Vector2(WEST, FRONT), Vector2(EAST, FRONT), Vector2(EAST, BACK), Vector2(WEST, BACK)]
 ## The solid middle of the block, a little larger than the buildings.
 const BLOCK := Rect2(-34.6, -47.7, 71.2, 42.3)
-const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0), "diner": Vector3(-9.4, 0.15, 6.0), "court": Vector3(28.0, 0.15, 6.0), "chapel": Vector3(66.0, 0.15, 6.2),
+const DOORS: Dictionary = {"casino": Vector3(0, 0.15, 6.0), "flat": Vector3(13.1, 0.15, 6.0), "diner": Vector3(-9.4, 0.15, 6.0), "court": Vector3(28.0, 0.15, 6.0), "police": Vector3(63.0, 0.15, -62.2), "chapel": Vector3(66.0, 0.15, 6.2),
 	"hats": Vector3(78.15, 0.15, 6.1), "spa": Vector3(86.65, 0.15, 6.1), "butcher": Vector3(95.6, 0.15, 6.1), "lost": Vector3(8.5, 0.15, -6.0),
 	"teeth_lamps": Vector3(-31.5, 0.15, -6.0), "laundry": Vector3(-21.75, 0.15, -6.0), "moi": Vector3(-11.75, 0.15, -6.0), "pawl": Vector3(-1.5, 0.15, -6.0), "oops": Vector3(17.0, 0.15, -6.0), "eels": Vector3(28.8, 0.15, -6.0)}
 ## The far side of the front street: where each shop starts and how wide it is. Their doors are 2 m left of the middle.
@@ -45,6 +45,8 @@ static func room(p: Vector3) -> String:
 		return "spa"
 	if p.z > 6.1 and p.z < 15.0 and absf(p.x - 93.5) < 4.35:
 		return "butcher"
+	if p.z < -62.2 and p.z > -70.0 and absf(p.x - 63.0) < 6.2:
+		return "police"
 	if p.z < -6.0 and p.z > -13.9:
 		for shop: String in ACROSS:
 			if p.x > ACROSS[shop][0] + 0.2 and p.x < ACROSS[shop][0] + ACROSS[shop][1] - 0.2:
@@ -54,7 +56,7 @@ static func room(p: Vector3) -> String:
 
 ## Which way the street is from a door: -1 or 1 along z.
 static func street(name_: String) -> float:
-	return 1.0 if ACROSS.has(name_) else -1.0
+	return 1.0 if ACROSS.has(name_) or name_ == "police" else -1.0
 
 
 static func in_alley(p: Vector3) -> bool:

@@ -3,34 +3,1134 @@
 		"title": "The City of Marrow against Your Left Hand",
 		"charge": "Judge Mandible: \"Your left hand is charged with murder, on Thursday, between the soup and the main. How does it plead? Let the record show it is making a gesture.\"",
 		"evidence": {
-			"ticket": {"name": "Laundry ticket", "about": "Grandma Elbows: \"One left hand, soaking. In Thursday at six, out Friday.\""},
-			"survey": {"name": "Collectors' delivery slip", "about": "\"Thursday, 7 pm. One left hand (spare), delivered to the baker's shop. Signed for with a thumbprint.\""},
-			"writing": {"name": "Your hand's own statement", "about": "Written by the hand itself: \"I am left-handed. The bruises are from a right hand. Also I have been a bit lonely.\""},
-			"menu": {"name": "Thursday's menu", "about": "Restaurant Moi, Thursday: \"No soup today. The chef is using his elbow.\""}
+			"ticket": {
+				"name": "Laundry ticket",
+				"about": "Grandma Elbows: \"One left hand, soaking. In Thursday at six, out Friday.\""
+			},
+			"survey": {
+				"name": "Collectors' delivery slip",
+				"about": "\"Thursday, 7 pm. One left hand (spare), delivered to the baker's shop. Signed for with a thumbprint.\""
+			},
+			"writing": {
+				"name": "Your hand's own statement",
+				"about": "Written by the hand itself: \"I am left-handed. The bruises are from a right hand. Also I have been a bit lonely.\""
+			},
+			"menu": {
+				"name": "Thursday's menu",
+				"about": "Restaurant Moi, Thursday: \"No soup today. The chef is using his elbow.\""
+			}
 		},
 		"jurors": [
-			{"name": "A retired hangman", "likes": "proof", "about": "Misses the paperwork."},
-			{"name": "Moira from the eels", "likes": "charm", "about": "Cries at adverts."},
-			{"name": "A man who is mostly hat", "likes": "nerve", "about": "Respects shouting."},
-			{"name": "Half-Price Phil", "likes": "proof", "about": "Only hears one side of any argument."},
-			{"name": "Two Mikes", "likes": "nerve", "about": "One seat, two votes, no conversation."},
-			{"name": "A very old baby", "likes": "charm", "about": "He's sixty. He just never grew into it."}
+			{
+				"name": "A retired hangman",
+				"likes": "proof",
+				"about": "Misses the paperwork."
+			},
+			{
+				"name": "Moira from the eels",
+				"likes": "charm",
+				"about": "Cries at adverts."
+			},
+			{
+				"name": "A man who is mostly hat",
+				"likes": "nerve",
+				"about": "Respects shouting."
+			},
+			{
+				"name": "Half-Price Phil",
+				"likes": "proof",
+				"about": "Only hears one side of any argument."
+			},
+			{
+				"name": "Two Mikes",
+				"likes": "nerve",
+				"about": "One seat, two votes, no conversation."
+			},
+			{
+				"name": "A very old baby",
+				"likes": "charm",
+				"about": "He's sixty. He just never grew into it."
+			}
 		],
 		"witnesses": [
-			{"name": "The victim, Mr. Crumb", "intro": "The victim takes the stand in two trips.", "lines": [
-				{"text": "I was murdered on Thursday. I'm much better now, thank you.", "press": "\"Well, I say murdered. I was strangled, I lay down, and I had a very good sleep.\"", "swing": 4},
-				{"text": "I'd just finished my soup at Restaurant Moi when a left hand took me by the throat.", "press": "\"Lovely soup. Oxtail. Or tail, anyway.\"", "swing": 2, "beaten": "menu", "win": "\"No soup on Thursday? Then what did I... Oh. Oh, that was the finger bowl.\" The gallery gasps."},
-				{"text": "It had a cruel grip. A left grip. I'd know those fingers anywhere, they were on my neck.", "press": "\"All right, I had my eyes shut. I always shut them for soup.\"", "swing": 5, "beaten": "writing", "win": "The bruises are measured. The thumb points the wrong way. \"Now you mention it,\" says Mr. Crumb, \"it did feel right.\""}]},
-			{"name": "Constable Dave", "intro": "Constable Dave swears on a book. It's a cookbook. Nobody says anything.", "lines": [
-				{"text": "I saw the accused hand running from the shop at seven. On its fingers, sir. At speed.", "press": "\"It was dark, and I was undercover as a bin.\"", "swing": 4, "beaten": "ticket", "win": "At seven the hand was soaking in lavender. Dave writes this down, crosses out his other notes, and sighs."},
-				{"text": "There were no other left hands in the area. I counted. I ran out of my own fingers, but I counted.", "press": "\"I may have started again at one point.\"", "swing": 3, "beaten": "survey", "win": "A spare left hand, delivered to that very door, at that very hour. In the third row, a gentleman in a nice suit quietly leaves."}]}
+			{
+				"name": "The victim, Mr. Crumb",
+				"intro": "The victim takes the stand in two trips.",
+				"lines": [
+					{
+						"text": "I was murdered on Thursday. I'm much better now, thank you.",
+						"press": "\"Well, I say murdered. I was strangled, I lay down, and I had a very good sleep.\"",
+						"swing": 4
+					},
+					{
+						"text": "I'd just finished my soup at Restaurant Moi when a left hand took me by the throat.",
+						"press": "\"Lovely soup. Oxtail. Or tail, anyway.\"",
+						"swing": 2,
+						"beaten": "menu",
+						"win": "\"No soup on Thursday? Then what did I... Oh. Oh, that was the finger bowl.\" The gallery gasps."
+					},
+					{
+						"text": "It had a cruel grip. A left grip. I'd know those fingers anywhere, they were on my neck.",
+						"press": "\"All right, I had my eyes shut. I always shut them for soup.\"",
+						"swing": 5,
+						"beaten": "writing",
+						"win": "The bruises are measured. The thumb points the wrong way. \"Now you mention it,\" says Mr. Crumb, \"it did feel right.\""
+					}
+				]
+			},
+			{
+				"name": "Constable Dave",
+				"intro": "Constable Dave swears on a book. It's a cookbook. Nobody says anything.",
+				"lines": [
+					{
+						"text": "I saw the accused hand running from the shop at seven. On its fingers, sir. At speed.",
+						"press": "\"It was dark, and I was undercover as a bin.\"",
+						"swing": 4,
+						"beaten": "ticket",
+						"win": "At seven the hand was soaking in lavender. Dave writes this down, crosses out his other notes, and sighs."
+					},
+					{
+						"text": "There were no other left hands in the area. I counted. I ran out of my own fingers, but I counted.",
+						"press": "\"I may have started again at one point.\"",
+						"swing": 3,
+						"beaten": "survey",
+						"win": "A spare left hand, delivered to that very door, at that very hour. In the third row, a gentleman in a nice suit quietly leaves."
+					}
+				]
+			}
 		],
 		"closings": [
-			{"say": "Look at the facts. They fit together better than any of us.", "style": "proof"},
-			{"say": "This hand has held mine for years. Please don't make me clap alone.", "style": "charm"},
-			{"say": "If a hand can be guilty, which of YOU will be missing one by Friday?", "style": "nerve"}
+			{
+				"say": "Look at the facts. They fit together better than any of us.",
+				"style": "proof"
+			},
+			{
+				"say": "This hand has held mine for years. Please don't make me clap alone.",
+				"style": "charm"
+			},
+			{
+				"say": "If a hand can be guilty, which of YOU will be missing one by Friday?",
+				"style": "nerve"
+			}
 		],
 		"innocent": "NOT GUILTY. The hand is carried out on a cushion. Judge Mandible is so moved that he leaves you his tongue. He says he'd stopped using it for anything nice.",
 		"guilty": "GUILTY. The hand is sentenced to three days as the judge's paperweight. He hears it's a windy week. You may visit."
+	},
+	"torso": {
+		"title": "The Head of Mr. Pym against Its Former Torso",
+		"role": "defend",
+		"charge": "Judge Mandible: \"The head says the torso is its property. The torso says nothing, on advice. You appear for the head. Somebody put it where I can see it.\"",
+		"evidence": {
+			"receipt": {
+				"name": "A tailor's receipt",
+				"about": "\"One waistcoat, for Mr. Pym. Measured round the chest. Paid by mouth.\""
+			},
+			"diary": {
+				"name": "Mr. Pym's diary",
+				"about": "\"Tuesday. Told the legs to go left. They went left. We were a good team.\""
+			},
+			"postcard": {
+				"name": "A postcard from the seaside",
+				"about": "In the torso's own hand: \"Wish you were here. Don't know which way I'm facing.\""
+			}
+		},
+		"jurors": [
+			{
+				"name": "Somebody's uncle",
+				"likes": "proof",
+				"about": "Brought sandwiches and a ruler."
+			},
+			{
+				"name": "A lady with a parrot",
+				"likes": "charm",
+				"about": "The parrot has the vote."
+			},
+			{
+				"name": "A beekeeper",
+				"likes": "nerve",
+				"about": "The bees are in. You can hear them deciding."
+			},
+			{
+				"name": "A man with a clipboard",
+				"likes": "proof",
+				"about": "Nobody asked him to bring it."
+			},
+			{
+				"name": "A very tall child",
+				"likes": "charm",
+				"about": "It's two children."
+			},
+			{
+				"name": "Two Mikes",
+				"likes": "nerve",
+				"about": "One seat, two votes, no conversation."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "The torso of Mr. Pym",
+				"body": "crumb",
+				"intro": "It's helped up. It has a hat on, where a hat would go.",
+				"lines": [
+					{
+						"text": "(It taps once for yes.) It says it left because it was never listened to.",
+						"press": "(Two taps. It says the head used to talk all through lunch.)",
+						"swing": 4,
+						"beaten": "postcard",
+						"win": "\"WISH YOU WERE HERE,\" you read. The torso goes still. It puts a hand over where its eyes would be."
+					},
+					{
+						"text": "(Seven taps.) It says it bought all its own clothes.",
+						"press": "(It strokes its waistcoat.)",
+						"swing": 3,
+						"beaten": "receipt",
+						"win": "Paid by mouth. And whose mouth? The head smiles, with it."
+					}
+				]
+			},
+			{
+				"name": "Sandra, the torso's new head",
+				"body": "juror2",
+				"intro": "She's been the torso's head since March. They're very happy. She brought biscuits.",
+				"lines": [
+					{
+						"text": "He never took this body anywhere. It didn't know it could dance.",
+						"press": "\"It can't, much. But nobody'd told it.\"",
+						"swing": 4
+					},
+					{
+						"text": "The head never once asked it how it felt.",
+						"press": "\"It feels lovely. I can tell you that for nothing.\"",
+						"swing": 4,
+						"beaten": "diary",
+						"win": "\"We were a good team.\" Sandra reads it twice. \"He never said,\" she says. \"Nobody's ever said that.\""
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "A head's a head. The rest is luggage, and it's got his name in it.",
+				"style": "proof"
+			},
+			{
+				"say": "He doesn't want it back. He wants to go for a walk with it on Sundays.",
+				"style": "charm"
+			},
+			{
+				"say": "If bodies can leave, whose is sitting in your chair right now?",
+				"style": "nerve"
+			}
+		],
+		"innocent": "FOUND FOR THE HEAD. They're to have Sundays together. The torso holds the head all the way out, at arm's length, so it can see.",
+		"guilty": "FOUND FOR THE TORSO. It's free to dance. The head's asked to leave, and somebody's asked to help it.",
+		"pay": [
+			"plain_spine",
+			"pianist_hand"
+		],
+		"lose": ""
+	},
+	"six": {
+		"title": "The City against the Butcher of Bell Street",
+		"role": "prosecute",
+		"charge": "Judge Mandible: \"The victim will testify in six pieces, and in that order. The butcher says it was an accident at work. You're for the prosecution. Try to keep the victim together.\"",
+		"evidence": {
+			"order": {
+				"name": "The order slip",
+				"about": "\"One Mr. Lumley. Six ways. For Friday.\""
+			},
+			"apron": {
+				"name": "The butcher's apron",
+				"about": "Embroidered: WORLD'S BEST MURDERER. It says it was a gift."
+			},
+			"clock": {
+				"name": "The shop clock",
+				"about": "Stopped at six, when something went through it. A foot."
+			}
+		},
+		"jurors": [
+			{
+				"name": "A retired hangman",
+				"likes": "proof",
+				"about": "Misses the paperwork."
+			},
+			{
+				"name": "Moira from the eels",
+				"likes": "charm",
+				"about": "Cries at adverts."
+			},
+			{
+				"name": "A man who is mostly hat",
+				"likes": "nerve",
+				"about": "Respects shouting."
+			},
+			{
+				"name": "The night librarian",
+				"likes": "proof",
+				"about": "Shushes witnesses."
+			},
+			{
+				"name": "Mrs. Aldgate, top half",
+				"likes": "charm",
+				"about": "Here for the company."
+			},
+			{
+				"name": "Little Tomas",
+				"likes": "nerve",
+				"about": "He's put his hand up. That's all of him."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "The butcher, Mr. Stubb",
+				"body": "rule",
+				"intro": "He wipes his hands before he swears in. Then he wipes the book.",
+				"lines": [
+					{
+						"text": "He slipped. He slipped six times.",
+						"press": "\"It was a wet floor. By the third time.\"",
+						"swing": 4,
+						"beaten": "order",
+						"win": "Six ways. For FRIDAY. \"That's... a different Mr. Lumley,\" says Mr. Stubb. All six pieces look at him."
+					},
+					{
+						"text": "I've never hurt anybody in my life. I'm a family butcher.",
+						"press": "\"Mostly other people's.\"",
+						"swing": 3,
+						"beaten": "apron",
+						"win": "You hold it up. Nobody speaks for some time. \"It was from my mum,\" says Mr. Stubb."
+					}
+				]
+			},
+			{
+				"name": "Mr. Lumley, all of him",
+				"body": "crumb",
+				"intro": "The left arm swears in. The rest of him mumbles along.",
+				"lines": [
+					{
+						"text": "I went in for chops. (That's the head. The stomach agrees.)",
+						"press": "\"Lamb,\" says the stomach. It hasn't let it go.",
+						"swing": -2
+					},
+					{
+						"text": "(The left foot taps.) It says it doesn't know what time it happened.",
+						"press": "(It taps again. It says it was dark inside the clock.)",
+						"swing": 3,
+						"beaten": "clock",
+						"win": "\"Six o'clock!\" say six voices. It's the first time they've agreed since it happened. They ask to hold hands."
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "Six pieces. Six ways. One slip of paper.",
+				"style": "proof"
+			},
+			{
+				"say": "Look at them. They only ever wanted to be in the same bed.",
+				"style": "charm"
+			},
+			{
+				"say": "He's wearing his confession, and it's been ironed.",
+				"style": "nerve"
+			}
+		],
+		"innocent": "GUILTY! Mr. Stubb must sew him up himself, by hand, and carry his shopping until he's better. Mr. Lumley asks for chops.",
+		"guilty": "Mr. Stubb walks free. He offers everybody a discount. Six small voices ask for a taxi, and then for a bigger taxi.",
+		"pay": [
+			"surgeon_hand",
+			"plain_leg"
+		],
+		"lose": ""
+	},
+	"clive": {
+		"title": "It against Optimistic Clive",
+		"role": "defend",
+		"charge": "Judge Mandible: \"The plaintiff is outside, in the wheelbarrow, under a blanket, where it will STAY. It claims that by weight, it's most of Clive. You appear for what's left of Clive.\"",
+		"evidence": {
+			"scale": {
+				"name": "The coal merchant's scale",
+				"about": "Weighed both on Monday. Clive: nine stone. It: \"Ten, but one of those was the barrow.\""
+			},
+			"sale": {
+				"name": "Clive's receipts",
+				"about": "One car, one flat, two kidneys. All sold by Clive, and all signed for by Clive."
+			},
+			"letterhead": {
+				"name": "Its solicitor's letter",
+				"about": "Signed \"Sir\". In Clive's handwriting."
+			}
+		},
+		"jurors": [
+			{
+				"name": "A retired hangman",
+				"likes": "proof",
+				"about": "Misses the paperwork."
+			},
+			{
+				"name": "Moira from the eels",
+				"likes": "charm",
+				"about": "Cries at adverts."
+			},
+			{
+				"name": "A beekeeper",
+				"likes": "nerve",
+				"about": "The bees are in. You can hear them deciding."
+			},
+			{
+				"name": "Half-Price Phil",
+				"likes": "proof",
+				"about": "Only hears one side of any argument."
+			},
+			{
+				"name": "A lady with a parrot",
+				"likes": "charm",
+				"about": "The parrot has the vote."
+			},
+			{
+				"name": "Kev",
+				"likes": "nerve",
+				"about": "It's meant to look like that."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "Mr. Quill, its solicitor",
+				"body": "rule",
+				"intro": "He bows to the wheelbarrow. He waits until he feels it's bowed back.",
+				"lines": [
+					{
+						"text": "My client is, by weight, the greater part of this man.",
+						"press": "\"It's a growing practice.\"",
+						"swing": 8,
+						"beaten": "scale",
+						"win": "\"One of those was the BARROW?\" says the judge. Mr. Quill asks for a moment with the barrow."
+					},
+					{
+						"text": "My client writes its own letters.",
+						"press": "\"It has a beautiful turn of phrase.\"",
+						"swing": 7,
+						"beaten": "letterhead",
+						"win": "It's Clive's handwriting. Clive goes pink. \"It was lonely,\" he says. \"I didn't want it to think nobody wrote.\""
+					},
+					{
+						"text": "He's given up everything he ever had. What is there left to own him?",
+						"press": "\"An ear. I'm told it's the good one.\"",
+						"swing": 5,
+						"beaten": "sale",
+						"win": "And who signed? Clive. Every time. You can't sell what you don't own, and he sold the lot. Even the judge writes that down."
+					}
+				]
+			},
+			{
+				"name": "Optimistic Clive",
+				"body": "clive",
+				"intro": "There's only one question left. Nobody wants to ask it. Everybody does.",
+				"lines": [
+					{
+						"text": "Fifty-two centimetres.",
+						"press": "\"...Fifty-two,\" says Clive again, to his shoes.\nA man in the gallery has a tape measure. He pulls it out. He keeps pulling. He stops at fifty-two, and looks at it, and sits down. \"There's no chance,\" says somebody. \"There's NO chance.\" A woman holds it up against her child.",
+						"swing": 0,
+						"tell": true
+					},
+					{
+						"text": "I'll prove it. To one person. Behind a screen. Somebody honest.",
+						"press": "Inspector Whole stands up. He can't be bribed, and he's never told a lie. He takes off his hat. He goes behind the white screen. It's quiet for a very long time.\nHe comes out. He puts his hat back on.\n\"Fifty-three,\" he says.\nSomebody screams. The jury stands on its chairs. A juror faints into another juror. The Inspector is asked if he'd like to sit down, and says he'd rather walk, for a while, by the sea.",
+						"swing": -9,
+						"tell": true
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "He's the one who wrote the letters. He's the one who signs.",
+				"style": "proof"
+			},
+			{
+				"say": "He's a man who wanted one more centimetre of something. Haven't you?",
+				"style": "charm"
+			},
+			{
+				"say": "It's out there now, listening. Are you going to tell it that it's in CHARGE?",
+				"style": "nerve"
+			}
+		],
+		"innocent": "FOUND FOR CLIVE. He's legally himself. It gets visiting rights. They go home together, slowly, taking the corners wide.",
+		"guilty": "FOUND FOR THE PLAINTIFF. By law, Clive now belongs to it. It's very fair. He gets weekends off, and his own doorstep.",
+		"pay": [
+			"boxer_arm",
+			"gold_teeth",
+			"plain_liver"
+		],
+		"lose": ""
+	},
+	"legs": {
+		"title": "Mr. Grout, Landlord, against a Pair of Legs",
+		"role": "defend",
+		"charge": "Judge Mandible: \"The landlord has evicted the legs and not the tenant. The legs have found a nicer flat. He wants back rent, and his stairs un-walked. You're for the legs.\"",
+		"evidence": {
+			"lease": {
+				"name": "The lease",
+				"about": "\"The tenant shall keep his feet off the furniture.\" It doesn't say anything about the rest."
+			},
+			"invite": {
+				"name": "A party invitation",
+				"about": "\"You're invited to OUR NEW FLAT! Bring a bottle. We'll bring the legs.\" Addressed to Mr. Grout."
+			},
+			"toes": {
+				"name": "A jar of toes",
+				"about": "Labelled RENT, JAN to SEPT. There are nine in it."
+			}
+		},
+		"jurors": [
+			{
+				"name": "Two Mikes",
+				"likes": "nerve",
+				"about": "One seat, two votes, no conversation."
+			},
+			{
+				"name": "The night librarian",
+				"likes": "proof",
+				"about": "Shushes witnesses."
+			},
+			{
+				"name": "Mrs. Aldgate, top half",
+				"likes": "charm",
+				"about": "Here for the company."
+			},
+			{
+				"name": "A man with a clipboard",
+				"likes": "proof",
+				"about": "Nobody asked him to bring it."
+			},
+			{
+				"name": "A very tall child",
+				"likes": "charm",
+				"about": "It's two children."
+			},
+			{
+				"name": "Little Tomas",
+				"likes": "nerve",
+				"about": "He's put his hand up. That's all of him."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "Mr. Grout, the landlord",
+				"body": "rule",
+				"intro": "He sits down in the witness box and looks round it, for damp.",
+				"lines": [
+					{
+						"text": "They owe me nine months' rent.",
+						"press": "\"Nine months! I've had to sell a window.\"",
+						"swing": 5,
+						"beaten": "toes",
+						"win": "Nine toes. Nine months. \"Those are decorative,\" says Mr. Grout. The jar taps on its lid."
+					},
+					{
+						"text": "They walked all over my furniture.",
+						"press": "\"At night! In SHOES!\"",
+						"swing": 3,
+						"beaten": "lease",
+						"win": "Feet, it says. FEET. \"These were knees,\" you say. One leg kneels, to demonstrate, very gracefully."
+					}
+				]
+			},
+			{
+				"name": "The tenant, Mr. Ogle",
+				"body": "stall2",
+				"intro": "He's carried in. He's in a fruit crate. He waves at the legs. One waves back.",
+				"lines": [
+					{
+						"text": "I don't mind them going. I only wish they'd said.",
+						"press": "\"I'd have packed them a sandwich.\"",
+						"swing": 2
+					},
+					{
+						"text": "They never even invited the landlord round.",
+						"press": "\"He'd have liked that. He never gets asked.\"",
+						"swing": 3,
+						"beaten": "invite",
+						"win": "Mr. Grout reads it. He reads the back. \"It was behind the radiator,\" he says. \"I thought nobody... Is it still on?\""
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "Nine toes. Nine months. It's all there, and it's all painted.",
+				"style": "proof"
+			},
+			{
+				"say": "They only wanted a window. Everyone should get to stand at a window.",
+				"style": "charm"
+			},
+			{
+				"say": "Evict the legs and how's anybody going to leave?",
+				"style": "nerve"
+			}
+		],
+		"innocent": "FOUND FOR THE LEGS. They do a little dance. Mr. Grout's seen at the party on Saturday, by the crisps, having a nice time.",
+		"guilty": "FOUND FOR THE LANDLORD. The legs must walk up and down his stairs for a year, to keep them warm.",
+		"pay": [
+			"dancer_leg",
+			"plain_foot"
+		],
+		"lose": ""
+	},
+	"nobody": {
+		"title": "Who Is Mr. Nobody?",
+		"role": "defend",
+		"charge": "Judge Mandible: \"This gentleman's had so much of himself replaced that less than half's original. Mr. Teller, here, owns more of him than he does, and would like his name, his house and his cat. You're for whoever's sitting there.\"",
+		"evidence": {
+			"cat": {
+				"name": "The cat",
+				"about": "It's been brought in. It hasn't got anybody's face in particular."
+			},
+			"bill": {
+				"name": "The repair bill",
+				"about": "\"Left arm, right arm, lungs, legs, nose. Supplied by Mr. Teller. NOT YET PAID BY MR. TELLER.\""
+			},
+			"song": {
+				"name": "A song",
+				"about": "His mother used to sing it. Nobody else knows the second verse."
+			}
+		},
+		"jurors": [
+			{
+				"name": "A retired hangman",
+				"likes": "proof",
+				"about": "Misses the paperwork."
+			},
+			{
+				"name": "A lady with a parrot",
+				"likes": "charm",
+				"about": "The parrot has the vote."
+			},
+			{
+				"name": "A man who is mostly hat",
+				"likes": "nerve",
+				"about": "Respects shouting."
+			},
+			{
+				"name": "Somebody's uncle",
+				"likes": "proof",
+				"about": "Brought sandwiches and a ruler."
+			},
+			{
+				"name": "Moira from the eels",
+				"likes": "charm",
+				"about": "Cries at adverts."
+			},
+			{
+				"name": "Kev",
+				"likes": "nerve",
+				"about": "It's meant to look like that."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "Mr. Teller",
+				"body": "rule",
+				"intro": "He's got a folder. It's got a person in it, in order.",
+				"lines": [
+					{
+						"text": "I own sixty-one per cent of him. By law, that makes him me.",
+						"press": "\"The rest is mostly knee.\"",
+						"swing": 6,
+						"beaten": "bill",
+						"win": "\"Not yet PAID?\" The judge looks at Mr. Teller. \"Then you own sixty-one per cent of a debt.\""
+					},
+					{
+						"text": "I know him better than he does. Ask me anything.",
+						"press": "\"His favourite colour's blue. I've got the eyes here.\"",
+						"swing": 4,
+						"beaten": "song",
+						"win": "\"Sing the second verse,\" you say. Mr. Teller hums. From the other chair, very quietly, comes the second verse."
+					}
+				]
+			},
+			{
+				"name": "Mr. Nobody",
+				"body": "crumb",
+				"intro": "He swears in. He looks at the hand he's swearing with, and apologises to it.",
+				"lines": [
+					{
+						"text": "I don't feel like somebody else. But I wouldn't know, would I?",
+						"press": "\"I feel like I've always felt like this. But that's what I'd feel.\"",
+						"swing": 4,
+						"beaten": "cat",
+						"win": "You put the cat down in the middle of the floor. It looks at Mr. Teller. It looks at everybody. It goes and sits on Mr. Nobody, and starts to purr."
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "You can count the parts. I've counted who's been doing the counting.",
+				"style": "proof"
+			},
+			{
+				"say": "The cat knows. Cats don't read the paperwork.",
+				"style": "charm"
+			},
+			{
+				"say": "How much of YOU is original? Would you like us to check? Now?",
+				"style": "nerve"
+			}
+		],
+		"innocent": "FOUND FOR MR. NOBODY. He's somebody. The clerk asks who. \"Me,\" he says, and it's written down, and there isn't a dry eye in the gallery, or a wet one that's anyone's own.",
+		"guilty": "FOUND FOR MR. TELLER. He goes home to a cat that hides under the bed. The man in the other chair's asked for his name back. He's got nothing else on him.",
+		"pay": [
+			"understudy_face",
+			"plain_heart"
+		],
+		"lose": ""
+	},
+	"rat": {
+		"title": "The City against a Rat (Tenor)",
+		"role": "defend",
+		"charge": "Judge Mandible: \"The accused is a rat. He's charged with singing in a voice that isn't his. He's pleaded not guilty, in A flat. You're for the rat.\"",
+		"evidence": {
+			"notes": {
+				"name": "The rat's lessons",
+				"about": "Nine years of them. Paid for in cheese. \"Tries hard. Small lungs. BIG heart.\""
+			},
+			"throat": {
+				"name": "A doctor's note",
+				"about": "\"I've looked down the rat. It's all rat.\""
+			},
+			"poster": {
+				"name": "A concert poster",
+				"about": "THE GREAT BELLINI, LIVE! The night in question. In another city."
+			}
+		},
+		"jurors": [
+			{
+				"name": "A beekeeper",
+				"likes": "nerve",
+				"about": "The bees are in. You can hear them deciding."
+			},
+			{
+				"name": "The night librarian",
+				"likes": "proof",
+				"about": "Shushes witnesses."
+			},
+			{
+				"name": "Mrs. Aldgate, top half",
+				"likes": "charm",
+				"about": "Here for the company."
+			},
+			{
+				"name": "Half-Price Phil",
+				"likes": "proof",
+				"about": "Only hears one side of any argument."
+			},
+			{
+				"name": "Two Mikes",
+				"likes": "nerve",
+				"about": "One seat, two votes, no conversation."
+			},
+			{
+				"name": "A very tall child",
+				"likes": "charm",
+				"about": "It's two children."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "The Great Bellini",
+				"body": "stall3",
+				"intro": "He's very large, he's very hoarse, and he's brought his own echo.",
+				"lines": [
+					{
+						"text": "That rat stole my voice. I woke up, and it was singing across the road.",
+						"press": "\"It was singing it BETTER. That's what hurts.\"",
+						"swing": 5,
+						"beaten": "throat",
+						"win": "\"All rat?\" says the judge. \"All rat,\" you say. The rat opens wide, for the jury. It's quite moving."
+					},
+					{
+						"text": "I was at home, in bed, the night it happened.",
+						"press": "\"With a scarf on.\"",
+						"swing": 3,
+						"beaten": "poster",
+						"win": "Live. In another city. And two stars. \"You'd already lost it,\" you say, gently. Bellini looks at his hands. \"In March,\" he says. \"In Trieste.\""
+					}
+				]
+			},
+			{
+				"name": "A talent scout",
+				"body": "stall2",
+				"intro": "He's here as an expert. He says so twice.",
+				"lines": [
+					{
+						"text": "No rat can sing like that. Not without help.",
+						"press": "\"I've seen four hundred rats. I've signed two.\"",
+						"swing": 4,
+						"beaten": "notes",
+						"win": "Nine years. Scales before breakfast. Somebody at the back starts to clap, and it's the other rats."
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "Nine years of lessons, and one doctor's torch.",
+				"style": "proof"
+			},
+			{
+				"say": "He's four inches tall, and he's wanted one thing all his life.",
+				"style": "charm"
+			},
+			{
+				"say": "Lock him up, and you'll hear him. Through the walls. In the WALLS.",
+				"style": "nerve"
+			}
+		],
+		"innocent": "NOT GUILTY. He sings. It's only eight bars. The judge has to be helped down. Bellini asks for lessons.",
+		"guilty": "GUILTY. He's sentenced to silence for a month. It's the longest month anyone in the building can remember.",
+		"pay": [
+			"baritone_lung",
+			"priest_ear"
+		],
+		"lose": ""
+	},
+	"moi": {
+		"title": "The City against a Man for Eating Himself without a Licence",
+		"role": "defend",
+		"charge": "Judge Mandible: \"Chef Moi has served himself to the public for eleven years. The City says he's never once been inspected. He says he was there the whole time. You're for the chef.\"",
+		"evidence": {
+			"licence": {
+				"name": "A dog licence",
+				"about": "It's the wrong licence. But it's got a stamp on it. (You did the stamp.)",
+				"forged": true
+			},
+			"book": {
+				"name": "The visitors' book",
+				"about": "\"Best shin I ever had.\" Signed: the Inspector of Kitchens."
+			},
+			"menu2": {
+				"name": "The consent form",
+				"about": "\"I, Moi, agree to be lunch. Signed, Moi. Witnessed, Moi.\""
+			}
+		},
+		"jurors": [
+			{
+				"name": "Moira from the eels",
+				"likes": "charm",
+				"about": "Cries at adverts."
+			},
+			{
+				"name": "A man who is mostly hat",
+				"likes": "nerve",
+				"about": "Respects shouting."
+			},
+			{
+				"name": "Somebody's uncle",
+				"likes": "proof",
+				"about": "Brought sandwiches and a ruler."
+			},
+			{
+				"name": "A man with a clipboard",
+				"likes": "proof",
+				"about": "Nobody asked him to bring it."
+			},
+			{
+				"name": "A lady with a parrot",
+				"likes": "charm",
+				"about": "The parrot has the vote."
+			},
+			{
+				"name": "Little Tomas",
+				"likes": "nerve",
+				"about": "He's put his hand up. That's all of him."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "The Inspector of Kitchens",
+				"body": "rule",
+				"intro": "He's got a hairnet on. Under it, it's all net.",
+				"lines": [
+					{
+						"text": "I've never set foot in that restaurant.",
+						"press": "\"I've heard it's very good. I've heard the shin's very good.\"",
+						"swing": 4,
+						"beaten": "book",
+						"win": "\"Best SHIN,\" you read. He takes the net off. \"It was my birthday,\" he says."
+					},
+					{
+						"text": "He hasn't got a licence. It's the law. You need a licence to serve meat.",
+						"press": "\"You need one to serve fish as well, but he hasn't got a fin.\"",
+						"swing": 5,
+						"beaten": "licence",
+						"win": "The judge holds it up to the light. \"It says 'Rex',\" he says. There's a pause. \"The stamp's very good.\""
+					}
+				]
+			},
+			{
+				"name": "A customer",
+				"body": "stall2",
+				"intro": "She's still got the napkin on.",
+				"lines": [
+					{
+						"text": "I didn't know it was him till I'd finished. He came out to ask how he was.",
+						"press": "\"I said, a bit salty. He said, it's the worry.\"",
+						"swing": 3,
+						"beaten": "menu2",
+						"win": "Agreed. Signed. Witnessed. \"That's more than I've ever been asked,\" says a steak in the public gallery."
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "Nobody else has been harmed. Nobody else has been ON.",
+				"style": "proof"
+			},
+			{
+				"say": "He gives himself to his work. Which of you can say that?",
+				"style": "charm"
+			},
+			{
+				"say": "Close him down, and somebody else goes on the menu. Who looks tender?",
+				"style": "nerve"
+			}
+		],
+		"innocent": "NOT GUILTY. Everyone goes for lunch. He's very touched. He's a bit more touched after the main.",
+		"guilty": "GUILTY. He's to serve vegetables for a month. He cries over every carrot. They come out beautifully seasoned.",
+		"pay": [
+			"critic_stomach",
+			"plain_arm"
+		],
+		"lose": ""
+	},
+	"fairy": {
+		"title": "The City against a Man in a Nightdress",
+		"role": "defend",
+		"charge": "Judge Mandible: \"The accused was found in a child's bedroom window, in wings, with four thousand teeth. He says he's the Tooth Fairy. He's told you he isn't. You're for him anyway. That's the job.\"",
+		"evidence": {
+			"wings": {
+				"name": "The wings",
+				"about": "They've got a shop label in. You could always take it out. (You took it out.)",
+				"forged": true
+			},
+			"coins": {
+				"name": "A bag of sixpences",
+				"about": "Exactly four thousand. He robbed a bank for them, to be fair to everyone."
+			},
+			"letters": {
+				"name": "Four thousand letters",
+				"about": "\"Dear Tooth Fairy, thank you.\" They're real. The children wrote back."
+			}
+		},
+		"jurors": [
+			{
+				"name": "A retired hangman",
+				"likes": "proof",
+				"about": "Misses the paperwork."
+			},
+			{
+				"name": "A beekeeper",
+				"likes": "nerve",
+				"about": "The bees are in. You can hear them deciding."
+			},
+			{
+				"name": "A very tall child",
+				"likes": "charm",
+				"about": "It's two children."
+			},
+			{
+				"name": "Somebody's uncle",
+				"likes": "proof",
+				"about": "Brought sandwiches and a ruler."
+			},
+			{
+				"name": "Kev",
+				"likes": "nerve",
+				"about": "It's meant to look like that."
+			},
+			{
+				"name": "Mrs. Aldgate, top half",
+				"likes": "charm",
+				"about": "Here for the company."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "A Dentist",
+				"body": "rule",
+				"intro": "His suit's the colour of a waiting room. He's with the OTHER lot.",
+				"lines": [
+					{
+						"text": "Those teeth belong to us. We had an arrangement with the children.",
+						"press": "\"It's a long-term arrangement. It starts at birth.\"",
+						"swing": 5,
+						"beaten": "letters",
+						"win": "You read one. \"Dear Tooth Fairy. I had a wobbly one and you came. Nobody else came.\" The Dentist looks at the ceiling, where there's usually a poster."
+					},
+					{
+						"text": "He never paid a penny for any of them.",
+						"press": "\"We'd have paid. In stickers.\"",
+						"swing": 4,
+						"beaten": "coins",
+						"win": "Sixpence each. Four thousand. The accused starts to say where he got them, and you stand on his foot."
+					}
+				]
+			},
+			{
+				"name": "Constable Dave",
+				"body": "dave",
+				"intro": "He's brought a drawing of the accused. He's very proud of the wings.",
+				"lines": [
+					{
+						"text": "I examined those wings myself. They were from a shop.",
+						"press": "\"They had a label in. 'Age 5 to 7.'\"",
+						"swing": 5,
+						"beaten": "wings",
+						"win": "\"What label?\" you say. Dave looks. He looks for a long time. \"I could've sworn,\" says Dave, and then he whispers, \"Is he REAL?\""
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "Four thousand teeth. Four thousand sixpences. That's not theft, it's a round.",
+				"style": "proof"
+			},
+			{
+				"say": "If he isn't the Tooth Fairy, who IS? Do you want to be the one who tells them?",
+				"style": "charm"
+			},
+			{
+				"say": "Find him guilty, and it's YOU they'll write to.",
+				"style": "nerve"
+			}
+		],
+		"innocent": "NOT GUILTY. He curtsies. He robs the clerk on the way out, and leaves sixpence. You've freed a guilty man. Every child in Marrow sleeps very well.",
+		"guilty": "GUILTY. He's given six months. Someone keeps putting teeth under the prison door.",
+		"pay": [
+			"gold_teeth",
+			"gold_teeth",
+			"burglar_foot"
+		],
+		"lose": ""
+	},
+	"body": {
+		"title": "Mr. Finch against His Own Body, for Leaving",
+		"role": "defend",
+		"charge": "Judge Mandible: \"Mr. Finch is a head on a cushion. His body left him in June. He says it was theft. It says it was Tuesday. You're for the body. It can't talk, so you'd better be good.\"",
+		"evidence": {
+			"steps": {
+				"name": "The pedometer",
+				"about": "June: eleven steps. July, without him: two hundred thousand, and a waltz."
+			},
+			"chair": {
+				"name": "Mr. Finch's armchair",
+				"about": "There's a dent in it. The dent's been there since he was nineteen."
+			},
+			"photo": {
+				"name": "A photograph",
+				"about": "The body, on a beach, arms out. It's the only picture of it where it looks happy. It hasn't got a face, but you can tell."
+			}
+		},
+		"jurors": [
+			{
+				"name": "Moira from the eels",
+				"likes": "charm",
+				"about": "Cries at adverts."
+			},
+			{
+				"name": "The night librarian",
+				"likes": "proof",
+				"about": "Shushes witnesses."
+			},
+			{
+				"name": "A man who is mostly hat",
+				"likes": "nerve",
+				"about": "Respects shouting."
+			},
+			{
+				"name": "Half-Price Phil",
+				"likes": "proof",
+				"about": "Only hears one side of any argument."
+			},
+			{
+				"name": "A lady with a parrot",
+				"likes": "charm",
+				"about": "The parrot has the vote."
+			},
+			{
+				"name": "Two Mikes",
+				"likes": "nerve",
+				"about": "One seat, two votes, no conversation."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "Mr. Finch, a head",
+				"body": "crumb",
+				"intro": "The cushion's brought in on another cushion.",
+				"lines": [
+					{
+						"text": "I gave that body everything.",
+						"press": "\"Crisps, mainly.\"",
+						"swing": 4,
+						"beaten": "chair",
+						"win": "You carry in the armchair. You let the jury look at the dent. Somebody's stomach whimpers."
+					},
+					{
+						"text": "We went everywhere together!",
+						"press": "\"The kitchen. The hall.\"",
+						"swing": 4,
+						"beaten": "steps",
+						"win": "Eleven steps. In a MONTH. \"One of those was a sneeze,\" says Mr. Finch."
+					}
+				]
+			},
+			{
+				"name": "A dance teacher",
+				"body": "juror2",
+				"intro": "She comes in on her toes, and stays there.",
+				"lines": [
+					{
+						"text": "It walked in without a word. I said, can you hear the music? It can't. It danced anyway.",
+						"press": "\"It leads.\"",
+						"swing": -3
+					},
+					{
+						"text": "He came to get it back, once. It hid behind the piano.",
+						"press": "\"It's got nowhere to put its face when it's ashamed.\"",
+						"swing": 3,
+						"beaten": "photo",
+						"win": "You pass the photograph up. Mr. Finch asks to see it. He looks for a long time. \"I never knew it had a smile,\" he says."
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "Eleven steps against two hundred thousand. It didn't leave. It started.",
+				"style": "proof"
+			},
+			{
+				"say": "He can't hug it. But he could ask it how it's been.",
+				"style": "charm"
+			},
+			{
+				"say": "Every one of you's sitting on something that would leave if it could.",
+				"style": "nerve"
+			}
+		],
+		"innocent": "FOUND FOR THE BODY. It bows. Then it goes over, picks up the cushion, and takes Mr. Finch outside, to have a look at the sea.",
+		"guilty": "FOUND FOR MR. FINCH. The body comes home. It sits in the dent. Its foot's tapping. It doesn't stop tapping.",
+		"pay": [
+			"plain_lungs",
+			"dancer_leg"
+		],
+		"lose": ""
 	}
 }

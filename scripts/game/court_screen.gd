@@ -29,7 +29,7 @@ func show_trial(v: Dictionary) -> void:
 	mood.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(mood)
 	var l := Label.new()
-	l.text = "  The jury: %d of 100. Over 50 sets you free." % v["favour"]
+	l.text = "  The jury: %d of 100. Over 50 wins it." % v["favour"]
 	l.add_theme_font_size_override("font_size", 19)
 	row.add_child(l)
 	if v["said"] != "":

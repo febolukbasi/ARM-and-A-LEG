@@ -37,14 +37,59 @@ func _slope(foot: Vector3, top: Vector3, width: float) -> void:
 
 
 func _edges() -> void:
-	for b: Array in [[Vector3(6.0, 11, 9), Vector3(101, 5.5, SOUTH + 4.5)], [Vector3(4.6, 13, 9), Vector3(57.6, 6.5, SOUTH + 4.5)], [Vector3(14, 12, 8), Vector3(62.5, 6, -66)], [Vector3(16, 9, 8), Vector3(77.6, 4.5, -66)], [Vector3(18, 13.5, 8), Vector3(94.8, 6.7, -66)]]:
+	for b: Array in [[Vector3(6.0, 11, 9), Vector3(101, 5.5, SOUTH + 4.5)], [Vector3(4.6, 13, 9), Vector3(57.6, 6.5, SOUTH + 4.5)], [Vector3(16, 9, 8), Vector3(77.6, 4.5, -66)], [Vector3(18, 13.5, 8), Vector3(94.8, 6.7, -66)]]:
 		TownBuilder.solid(self, b[0], b[1], TownBuilder.facade([Color(0.22, 0.18, 0.15), Color(0.27, 0.15, 0.12), Color(0.17, 0.18, 0.20)][int(b[1].x) % 3], (b[1] as Vector3).x, 0.35))
 		TownBuilder.crown(self, b[1], b[0], int(b[1].x))
-	Signs.put(self, "police", Vector3(X0 + 0.12, 3.4, -44.0), 2.6, PI / 2)
+	_police()
 	Signs.put(self, "st_marrow", Vector3(X0 + 0.12, 3.3, -19.5), 1.4, PI / 2)
 	Signs.put(self, "st_dock", Vector3(98.0, 3.3, SOUTH - 0.12), 1.3, PI)
 	for i in 6:
 		Signs.put(self, ["p_vote", "p_lost", "p_survey", "p_eel", "p_wanted", "p_tuesday"][i], Vector3(X0 + 0.10, 1.6 + 0.05 * sin(i * 3.0), -16.5 + i * 0.72 + (3.0 if i > 2 else 0.0)), 0.6, PI / 2, sin(i * 4.0) * 0.05, 0.0)
+
+
+## Anyone can walk in. Walking out takes longer.
+func _police() -> void:
+	var at := Node3D.new()
+	add_child(at)
+	at.position = Vector3(63.0, FLOOR, -66.0)
+	at.rotation.y = PI
+	var brick := TownBuilder.facade(Color(0.16, 0.19, 0.25), 63.0, 0.35)
+	var size := Vector3(12.4, 3.4, 7.6)
+	TownBuilder.room(at, Vector3.ZERO, size, 0.0, 1.5, TownBuilder.inside(3, Color(0.30, 0.35, 0.36), Color.BLACK, 0.8), TownBuilder.inside(2, Color(0.25, 0.27, 0.27), Color(0.13, 0.14, 0.16), 0.8), brick, Vector2(-3.6, 3.4))
+	TownBuilder.solid(at, Vector3(13.6, 8.4, 7.9), Vector3(0, 7.6, 0), brick)
+	for s: float in [-1.0, 1.0]:
+		TownBuilder.solid(at, Vector3(0.5, 3.5, 7.8), Vector3(s * 6.55, 1.75, 0), brick)
+		BackRoom.bulb(at, Vector3(s * 1.3, 2.7, -4.2), Color(0.35, 0.55, 1.0), 2.0, 6.0)
+		BackRoom.tube(at, 0.14, 0.14, 0.3, Vector3(s * 1.3, 2.7, -4.05), Dressing.glow(Color(0.3, 0.5, 1.0), 2.5), 16)
+	TownBuilder.crown(self, at.position + Vector3(0, 6, 0), Vector3(13.6, 12, 8), 62)
+	TownBuilder._open_front(at, "police", Vector3(0, 3.25, -3.95), Vector3(-3.6, 1.45, -3.83), 3.4, Color(0.5, 0.7, 1.0))
+	_slope(Vector3(63.0, -0.02, -61.0), Vector3(63.0, FLOOR, -62.3), 2.0)
+	var n := Shops._open(at, "police")
+	Dressing.trim(n, Vector3.ZERO, size, 0.0, 1.5, "blue")
+	for x: float in [-3.5, 0.5, 4.2]:
+		BackRoom.box(n, Vector3(1.6, 0.05, 0.16), Vector3(x, 3.32, 0), Dressing.mat("tin"))
+		BackRoom.box(n, Vector3(1.5, 0.03, 0.06), Vector3(x, 3.28, 0), Dressing.glow(Color(0.85, 0.95, 1.0), 2.2))
+		BackRoom.bulb(n, Vector3(x, 2.9, 0), Color(0.85, 0.94, 1.0), 2.2, 6.0)
+	Shops._counter(n, Vector3(0.9, 0, 0.3), 3.4, "wood", "dark")
+	for i in 11:                                                            # the cell: nobody's locked in, they like the quiet
+		BackRoom.tube(n, 0.02, 0.02, 3.3, Vector3(2.9 + 0.0, 1.65, 3.6 - i * 0.2 - 0.9), Dressing.mat("iron"), 8)
+	TownBuilder.solid(n, Vector3(0.1, 3.3, 2.1), Vector3(2.9, 1.65, 1.7), Dressing.mat("iron")).get_child(0).visible = false
+	TownBuilder.solid(n, Vector3(1.9, 0.45, 0.6), Vector3(4.9, 0.22, 3.4), Dressing.mat("pine"))
+	TownBuilder._model(n, "leg_full", Vector3(4.6, 0.75, 3.35), 0.9).rotation.z = PI / 2
+	TownBuilder._model(n, "arm_pale", Vector3(5.3, 0.62, 3.2), 0.6).rotation.z = PI / 2
+	var kept: Array[String] = ["hand", "ear", "foot", "teeth", "kidney", "nose", "arm_dark", "eye", "tongue", "hand_old", "liver", "big_toe"]
+	for row in 3:                                                            # evidence, in rows
+		BackRoom.box(n, Vector3(3.2, 0.04, 0.5), Vector3(-4.3, 0.7 + row * 0.75, 3.5), Dressing.mat("tin"))
+		for i in 4:
+			var p := Vector3(-5.5 + i * 0.8, 0.92 + row * 0.75, 3.45)
+			TownBuilder._model(n, kept[row * 4 + i], p, 0.34).rotation.y = i * 1.3 + row
+			BackRoom.box(n, Vector3(0.12, 0.08, 0.004), p + Vector3(0.18, -0.15, -0.22), Dressing.mat("paper"))
+	for i in 7:                                                              # wanted, all by the same artist
+		Signs.put(n, ["p_wanted", "p_lost", "p_wanted", "p_survey", "p_wanted", "p_eel", "p_wanted"][i], Vector3(6.06, 1.3 + (i % 2) * 0.75, -3.0 + i * 0.55), 0.5, -PI / 2, sin(i * 4.0) * 0.06, 0.0)
+	TownBuilder.solid(n, Vector3(1.5, 0.75, 0.7), Vector3(3.9, 0.375, 0.6), Dressing.mat("wood"))       # the Inspector's desk: one pencil
+	BackRoom.box(n, Vector3(0.18, 0.015, 0.015), Vector3(3.9, 0.76, 0.6), Dressing.mat("gold"))
+	for i in 4:
+		Dressing.chair(n, Vector3(-5.6, 0, -2.6 + i * 0.7), PI / 2, "blue")
 
 
 ## The First Kneecap, on a column, on an island everyone drives round the wrong way.

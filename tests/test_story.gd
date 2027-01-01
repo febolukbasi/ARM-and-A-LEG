@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs|crime]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs"]:
+	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs", "crime"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -167,7 +167,7 @@ func _stories() -> void:
 			check(seen.has(id), "%s/%s can be reached" % [who, id])
 	for q: String in world.quests:
 		for stage: String in world.quests[q]["stages"]:
-			check(q in ["seat", "survey", "court", "ferris", "stomach", "head"] or q + stage == "alibi2" or sets.has(q + " " + stage), "%s gets to stage %s" % [q, stage])
+			check(q in ["seat", "survey", "court", "ferris", "stomach", "head", "plane", "case"] or q + stage == "alibi2" or sets.has(q + " " + stage), "%s gets to stage %s" % [q, stage])
 	check(world.quests.size() >= 30, "%d quests" % world.quests.size())
 	print(world.quests.size(), " quests, ", story.talk.size(), " people and things to talk to")
 
@@ -218,6 +218,58 @@ func _city() -> void:
 		town._talk._press()
 	check(story._open["p1"][1] == "b_king", "hammering works")
 	story._go("p1", "oops", "")
+
+
+func _crime() -> void:
+	_go(Vector3(27, 0.15, 12))
+	for id: String in story.trials:
+		if id == "hand":
+			continue
+		for e: String in story.trials[id]["evidence"]:
+			world.flags["ev_" + e] = 1
+		world.flags["cl_fake"] = 1
+		story._open_trial("p1", id)
+		var steps := 0
+		var words := ""
+		while story.trial.phase != "done" and steps < 60:
+			steps += 1
+			match story.trial.phase:
+				"jury": link.to_host("court", {"do": "juror", "i": story.trial.jurors.size()})
+				"witness":
+					var b: String = story.trial.current().get("beaten", "")
+					link.to_host("court", {"do": "object", "with": b} if b != "" else {"do": "next"})
+				"closing": link.to_host("court", {"do": "close", "i": 0})
+			words += story.trial.said
+			await _wait(0.02)
+		if id == "clive":
+			check(words.contains("Fifty-three") and words.contains("It bends."), "Clive's number is confirmed, and it bends")
+		var bag: int = world.bag("p1").size()
+		var won: bool = story.trial.innocent
+		link.to_host("court", {"do": "leave"})
+		check(story.trial == null and world.flag("done_" + id) == (1 if won else 2) and (not won or world.bag("p1").size() > bag), id + " ends and pays")
+		await _wait(0.1)
+		check(story.actors.is_empty(), "the witnesses go home")
+	# a new face
+	world.heat = 50.0
+	var before: String = world.look("p1")["head"]
+	story._do("p1", "visage", "new_face")
+	await _wait(0.1)
+	check(world.look("p1")["head"] != before and world.heat == 0.0 and town.walker.rig != null, "a new face, and nobody is looking for it")
+	for i in 30:
+		story._borrowed_life("p1")
+	story._do("p1", "visage", "old_face")
+	check(world.look("p1")["head"] == before, "your own face still fits")
+	# a friend of the police
+	story._do("p1", "whole", "deal 1")
+	_go(Vector3(0, 0.15, 9))
+	story.raid()
+	await _wait(6.0)
+	check(story._open.is_empty(), "the police run past an informer")
+	story.end_chase("")
+	_bag("plain_ear")
+	world.ledger.move(world.bag("p1")[0], "police")
+	story._do("p1", "locker", "from_police")
+	check(world.ledger.parts_at("police").is_empty(), "the evidence room is emptied")
 
 
 func _jobs() -> void:

@@ -193,5 +193,6 @@ Still open from M0: art guide and SPOILERS.md.
 ## What's next (kept up to date during the night of 1 Jan)
 Done tonight: six more shops, seven more gambling games, and stage 5: 38 quests, 8 paid jobs, the diner storyline, the market's moods and loyalty card, and a calendar of 7 city events.
 - New quests are plain text in `data/stories/*.txt`; the format is explained at the top of `scripts/core/story_book.gd`. `tests/test_story.gd -- stories` checks that every line can be reached and every quest can be finished.
-- Next: stage 6 (mafia, police building, Face Swapper, 9 more trials, the plane), stage 7 (main story, endings, side modes, settings), then the playtest, then the Windows version.
+- Stage 6 is done as well: ten trials with evidence to find, a police station you can enter, Monsieur Visage the face swapper, the Collectors and the Dentists, an informer deal, and the plane.
+- Next: stage 7 (main story, endings, side modes, settings), then the playtest, then the Windows version.
 - Voices: waiting for the owner to allow `us.aws.cdn.hf.co` in the environment's network settings; no new sample yet.

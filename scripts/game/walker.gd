@@ -42,11 +42,18 @@ func _ready() -> void:
 	_ray.collide_with_areas = true
 	camera.add_child(_ray)
 	_ray.add_exception(self)
+	World.changed.connect(dress)
+	new_face()
+
+
+func new_face() -> void:
+	if rig != null:
+		rig.queue_free()
+	worn.clear()
 	rig = CharacterRig.create(World.look(Link.me))
 	add_child(rig)
 	rig.rotation.y = PI
 	rig.position = Vector3(0, 0, 0.20)
-	World.changed.connect(dress)
 	dress()
 
 

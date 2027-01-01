@@ -1,0 +1,301 @@
+// ------------------------------------------------------------ the Face Swapper
+? face | Under a new face
+2 Monsieur Visage, in the back of Skin Laundry, changes faces. The police look for the old one. He gave two clients the same face by mistake, Kev and Madame Sillage, and they're about to meet. Talk to either.
+9 Everybody has a face, and nobody has the same one. He's ever so grateful.
+# visage
+^ -> hello
+= hello
+Good evening. Don't tell me who you are, it's bad for business. Sit in the light. ...Yes. I can see why you came.
+> A new face, please. (He wants something from your bag) [if: bag any] [do: give_any visage; new_face] -> done
+> I'd like my old face back. [if: newface] [do: old_face] -> back
+> Who's wearing my old one? [if: newface] -> who
+> Whose face was that first? Yours? -> first
+> Do you need a hand with anything? [if: flag face 0] -> favour
+> My face stays on. ->
+= done
+It takes four minutes. He hums. "There. Nobody's looking for THIS one," he says. He thinks about it. "Not the police, anyway."\nYou have somebody's eyebrows. They go up at things you didn't find surprising.
+> What happened to the last owner? -> catch
+= catch
+"He's very well. He's somebody else. But he had a *life*, you understand. People may remember it." He holds your old face up to the light. "And this I can sell."
+> ...Sell? ->
+= back
+He sighs, and goes to get it. It's been out. It's got a tan, and somebody's lipstick. "It did well," he says. "It was nearly mayor."
+> It's good to be me. ->
+= who
+"A very polite gentleman. He waves at people. You're getting quite popular."
+> Should I be worried? ->
+= first
+"I've no idea," says Monsieur Visage. His voice is the only thing that's never changed. He's looking at the drawer. "I think it's in there. I'm almost sure it smiled."
+> I'm sorry. ->
+= favour
+"I gave two people the same face. It was late. They're both going to the Square, and there's only one of me to apologise."
+> Who are they? [do: set face 2] -> favour2
+= favour2
+"A boy in leather, and a lady who sells smells. Please. One of them has to change. I don't mind which. I do mind if they SHAKE HANDS."
+> I'll see to it. ->
+# kev
++ hello
+> You and Madame Sillage are about to have the same face. [if: flag face 2] -> v_kev
+= v_kev
+What, HER? Aw, man. I only wanted to look like I'd lived. ...Has it got to be me?
+> Yours is the one with character. Keep it. [check: charm 50 v_keep v_no] -> v_keep
+> She'd sue the leather off you. [check: nerve 50 v_keep v_no] -> v_keep
+= v_keep
+Yeah? You reckon? He looks at himself in a motorbike. "All right. I'll stay meant to look like this."
+> Good man. [do: set face 9; give understudy_face visage; give plain_skin visage] ->
+= v_no
+I paid for cheekbones, and I'm having cheekbones.
+> Think about it. ->
+# sillage
++ hello
+> You and young Kev have ordered the same face. [if: flag face 2] -> v_sil
+= v_sil
+With that boy? He smells of petrol and his mother. ...I'd have smelled it coming, if it weren't for the nose.
+> A face is only the bottle. [check: charm 50 v_bottle v_cork] -> v_bottle
+= v_bottle
+She's quiet. "...And it's what's inside that *lingers*," she says. She writes that down. She cancels the face. She'll be charging for the sentence.
+> I'd like ten per cent. [do: set face 9; give understudy_face visage; give plain_nose visage] ->
+= v_cork
+She sprays you. It's called "No".
+> Point taken. ->
+
+// ------------------------------------------------------------ the Collectors
+? mafia | The family business
+1 Mr. Tibia says the Collectors are hiring. Mama Femur sits by the door of Returns and Complaints, with her feet up. Several feet.
+2 You're on probation. Mama Femur wants something back that the Dentists took: her good teeth. Dr. Molar keeps them in the Square.
+3 You have Mama's teeth. They're humming. Take them to her, or to somebody who'd pay for them.
+4 You're a Collector. There's a suit. Mama Femur's tired, and she's looking at you.
+9 The Collectors have been dealt with, or run by you, which is a way of dealing with them.
+# tibia
++ hello
+> Are you hiring? [if: flag mafia 0] -> c_hire
+= c_hire
+We're always hiring. People keep leaving. In instalments. You'd want to talk to Mama. Wipe your feet. If they're yours, say so.
+> I'll be polite. [do: set mafia 1] ->
+# femur
+^ flag mafia 1 -> c_meet
+^ flag mafia 3 -> c_teeth
+^ flag mafia 4 -> c_boss
+^ -> hello
+= hello
+"Sit down. You look thin. Who did that, was it us?" She's knitting. It's a sleeve. There's something in it.
+> Just visiting, ma'am. ->
+= c_meet
+"So you'd like to be one of mine. Everybody does. Most of them are, a bit." She counts your fingers, by eye, and nods.\n"The Dentists have got my good teeth. The ones I was married in. I want them back, and I want it to *hurt*. Politely."
+> Where do they keep them? [do: set mafia 2] -> c_where
+> I'd rather shut you down. [do: set mafia 2; set ma_cop 1] -> c_cop
+= c_where
+"Dr. Molar. In the Square, in a coat, smiling. You can't miss it. There's too much of it."
+> Consider it done, Mama. ->
+= c_cop
+She laughs until a foot falls off the stool. "Oh, I LIKE this one," she says. "Get my teeth, dear. Then shut me down with them."
+> ...Yes, Mama. ->
+= c_teeth
+She holds out her hand. She doesn't say please. The needles have stopped.
+> Here you are, Mama. [do: set mafia 4; give boxer_arm femur; give surgeon_hand femur] -> c_in
+> (Put them on, and talk to her in her own voice.) [check: nerve 45 c_voice c_slap] -> c_voice
+> I gave them to the Inspector. [if: flag ma_told 1] -> c_arrest
+= c_in
+She puts them in. She smiles. The whole street feels it. "You're family," she says. "You've got his eyes. Tibia! Whose eyes are those?"\nThere's a suit. It fits. That's the worrying part.
+> Thank you, Mama. ->
+= c_voice
+"TIBIA," you say, in Mama's wedding teeth. "GIVE EVERYBODY THE WEEK OFF." Mr. Tibia gets his hat. Outside, forty men in nice suits start to cry, and ring their mothers.\nMama's looking at you. "I sound *tired*," she says.
+> You could stop, you know. [do: set mafia 9; set ma_end 1; give gold_teeth femur; give divorced_kneecaps femur; heat -20] ->
+= c_slap
+She slaps you with a foot. It's her best foot, she'd been saving it. The teeth come back out. They apologise.
+> Here you are, Mama. [do: set mafia 4; give boxer_arm femur] -> c_in
+= c_arrest
+"I know," says Mama. "He's behind you. He's been there for an hour. I made him tea." Inspector Whole puts down the cup. "It's very good tea," he says, and takes out a pair of handcuffs, and then another, and then, looking at the stool, three more.
+> You'll want a van. [do: set mafia 9; set ma_end 2; give judge_tongue whole; heat -60] ->
+= c_boss
+"I've been doing this for fifty years, and my feet hurt. They're not even my feet. Somebody's got to have the chair."
+> Give me the chair. -> c_chair
+> Send them all home, Mama. Give it all back. [check: charm 50 c_home c_noh] -> c_home
+> I'm happy as I am. ->
+= c_chair
+"Then TAKE it," says Mama Femur, and puts her elbow on the table. It's somebody's elbow. It's huge.
+! 30 8 c_win c_lose
+= c_win
+BANG. The table breaks. The elbow doesn't. Forty men take off forty hats, and some of what's under them. "Ma'am," says Mr. Tibia. "Sir. Boss."\nYou get a tenth of everyone. It comes on Thursdays, with a survey.
+> Five out of five. [do: set mafia 9; set ma_end 3; give gambler_eye femur; give wanted_hand femur; heat 15] ->
+= c_lose
+You come round on the stool. She's put a blanket on you. "You need to eat," she says. "Try again when you've eaten."
+> (Eat something.) ->
+= c_home
+She knits to the end of the row. "...Fifty years of other people's feet," she says. "They must be wondering."\nBy morning there's a queue down the street of very well-dressed men with parcels, ringing doorbells, and saying sorry.
+> You did a good thing, Mama. [do: set mafia 9; set ma_end 4; found; found; give plain_heart femur; heat -30] ->
+= c_noh
+"Give it BACK? Dear, half of it's holding up the other half." She has a point. Something creaks.
+> I'll ask again when you've slept. ->
+# molar
+^ flag mafia 2 -> m_teeth
+^ -> hello
+= hello
+Good evening! And when did we last see *you*? He smiles. It goes round the side. "This won't hurt," he says, about nothing.
+> I floss. -> floss
+> Good evening. ->
+= floss
+He laughs. It takes him a while to get it all shut again.
+> (Back away.) ->
+= m_teeth
+"Mama's teeth? I keep them warm." He taps his coat pocket, and it bites him. "Would you like to hold them? You'd have to open wide."
+> Ahh. (Let him look, and pick his pocket.) [check: steady 50 m_got m_drill] -> m_got
+> She says she'll trade. For a smile. [check: charm 50 m_sold m_drill] -> m_sold
+> There's a boy crying in your waiting room. [check: nerve 50 m_run m_drill] -> m_run
+= m_got
+"Lovely. Lovely. Rinse." You've got them. They've got your finger. You're both being very quiet about it.
+> (Spit.) [do: set mafia 3] -> m_choice
+= m_sold
+"She wants to SMILE?" His eyes fill up. "Nobody's ever *said*." He gives them to you with a little mirror. He asks for a photograph.
+> She'll be so happy. [do: set mafia 3] -> m_choice
+= m_run
+He's gone before you've finished. They love it when they cry. The coat's still here. The pocket's snapping.
+> (Grab them by the gums.) [do: set mafia 3] -> m_choice
+= m_choice
+The teeth chatter in your hand. Mama wants them. Inspector Whole, at the police station, would like them as well. They're engraved: EVERYTHING WE EVER DID, 1 to 32.
+> I'd better decide. ->
+= m_drill
+There's a whirring. You lose a few minutes, and a filling. He gives you a sticker. It says BRAVE.
+> (Wear the sticker.) [do: fever 5] ->
+
+// ------------------------------------------------------------ the police station
+# ida
+^ -> hello
+= hello
+Marrow Police, lost, found and confiscated. I'm Sergeant Blank. If you've come to confess, there's a form. If you've come to be confessed AT, he's in the back.
+> What's in the evidence room? -> room
+> I'd like to report a crime. -> report
+> I'm here to hand something in. [if: bag any; heat 10] [do: give_any judge; heat -15] -> hand
+> Just looking. ->
+= room
+Everything we've taken off anybody. It's all labelled. It's not locked. We lost the key. It's in there.
+> (Look at the door with great interest.) ->
+= report
+"Was it you?" She's got the pen ready. "It saves ever so much time."
+> A friend. -> friend
+= friend
+"It's always a friend." She writes A FRIEND. She's got four thousand of them, all by the same hand.
+> Good evening, Sergeant. ->
+= hand
+She puts it in a bag, and the bag in a box, and the box in a bag. She's pleased. They'll stop drawing you for a day or two.
+> Good evening, Sergeant. ->
+@ locker | The evidence room | 66.6 0.15 -68.6 | pedestal 0.9 0.9 | Go through the evidence | flag never 0
+# locker
+^ -> in
+= in
+It's a shelf. It's a lot of shelf. It's everything the police ever took, and every bit of it's humming a different tune. There's a camera. It's a man called Geoff.
+> (Take back what's yours. Quietly.) [check: steady 45 got geoff] -> got
+> (Put on a voice.) "Stocktaking." [check: nerve 50 got geoff] -> got
+> Evening, Geoff. ->
+= got
+It's all there. It's been dusted. Somebody's given your things little names.
+> (Put it all in your bag.) [do: from_police; heat 6] ->
+= geoff
+"Click," says Geoff. "Click, click." He's drawing you. He's very slow, but it's a good likeness.
+> (Cover his lens.) [do: heat 15] ->
+# whole
++ hello
+> I've got Mama Femur's teeth. They talk. [if: flag mafia 3; flag ma_told 0] -> p_teeth
+> How are you still whole? -> p_whole
+> Do you need somebody on the inside? [if: nodeal; flag deals_off 0] -> p_deal
+> I'd like to stop telling you things. [if: deal] [do: deal 0] -> p_stop
+= p_teeth
+He listens to them for a long time. He only writes once. "Thirty-two counts," he says. He gives them back. "Please take them to her. I'd like her to have them on when I come in. It's only polite."
+> You're an odd man, Inspector. [do: set ma_told 1] ->
+= p_whole
+"I say no," says Inspector Whole. "People ask, and I say no, and then I go home. ...It's quite a quiet home."
+> (Say goodnight, nicely.) ->
+= p_deal
+"I never ask twice, and I never ask in writing. You'd tell me about the games. I'd look the other way, by about your width. Your friends wouldn't hear it from me."
+> (Shake on it.) [do: deal 1] -> p_done
+> My friends would hear it from me. ->
+= p_done
+He shakes your hand, and then counts both. "You'll find something in your coat after each raid," he says. "I'd be careful. People notice who's never out of breath."
+> I was never here. ->
+= p_stop
+"Of course," he says. He tears up a page. There was only your name on it. He'd written it very neatly.
+> Goodnight, Inspector. ->
+
+// ------------------------------------------------------------ Final Boarding Call
+? plane | Final boarding call
+1 Captain Grounded won't fly. There's a plane on the quay with a hundred people in it. He wants a stomach that doesn't drop. Any stomach will do, if you tell him it's brave.
+9 The flight has landed. Widely.
+@ carousel | Baggage reclaim | 91.5 0.02 -6.0 | plane 6 0 | Board the plane | !flag plane 9
+# grounded
+^ flag plane 0 -> hello
+^ flag plane 1 -> bribe
+^ -> after
+= hello
+I'm not going up. I've read about it. Do you know what's holding it? Nothing. I asked. There's a hundred people in there, and they've all been very nice about it since Tuesday.
+> What would it take? [do: set plane 1] -> take
+> Stay on the ground, Captain. ->
+= take
+It's my stomach. It drops. I don't. I'd need one that stays where it's put. You get me one of those, and I'd say, "Okay. I'll fly you."
+> I'll find one. ->
+= bribe
+Is that...? No. Don't show me. Show me. Is it brave?
+> It's been on a ferry. [if: bag stomach] [do: give_slot grounded stomach] -> fly
+> It's never dropped once. It's never been lifted, but still. [if: bag stomach] [do: give_slot grounded stomach] -> fly
+> I'm still looking. ->
+= after
+I don't fly now. I've bought a hat shop. Well, I've bought a hat.
+> It suits you. ->
+= fly
+He puts it in. He waits. He breathes out. "Okay," says Captain Grounded. "I'll fly you."\nA hundred people clap. Nigel's in the other seat. He thought it was a bus.
+> (Find your seat.) -> air
+= air
+You're up. It's going well. Desmond's in 14C, and he's laughing. Then a man stands up, in a nice suit and a bad moustache.\n"THIS IS A HIJACKING. Please remain in your seats, and as fresh as possible. You're all going to market."
+~ 14 -> down
+> (Stop him. Trolley!) -> trolley
+> "How much for all hundred?" -> outbid
+> "I'll hold the sack." -> help
+= trolley
+You let off the brake. The trolley goes down the aisle, and picks up speed, and an elbow, and a honeymoon couple. He sees it. He tries to get into the overhead locker. It's full of arms, and they push him out.
+~ 11 -> down
+> (Tie him up with an intestine.) -> cockpit
+> (Ask him if he'd like the chicken.) [check: charm 50 chicken down] -> chicken
+= chicken
+"...Is there a vegetarian?" he says. Nobody's asked him what he wanted since he was nine. He sits down. He has the chicken. He cries on it.
+> (See how the Captain's getting on.) -> cockpit
+= outbid
+"TWO HUNDRED TOES," says 22A. "AND A PIANO," says 9F. They're bidding for themselves. It's the most fun they've had since Tuesday. The hijacker's trying to write it down.
+~ 11 -> down
+> (Sell him his own legs.) [check: nerve 50 legs down] -> legs
+> (See how the Captain's getting on.) -> cockpit
+= legs
+"SOLD." He's delighted. He's halfway down the aisle with them before he falls over.
+> (See how the Captain's getting on.) -> cockpit
+= help
+You go down the rows with a sack. "Oh, is it the collection?" says an old lady, and puts in an ear. People are very generous on planes.
+~ 11 -> down
+> (Keep collecting.) -> sack
+> (Hit him with the sack.) -> cockpit
+= sack
+It's full. So's he, of himself. He's so busy counting that he leans on a door.
+> (Look at the sky where he was.) [do: set pl_bad 1] -> cockpit
+= cockpit
+The Captain's under the seat. The stomach's flying. Nigel's got the stick. "I HATE this," says Nigel, doing it perfectly. "I hate this. Which one's UP?"\nThere's the Wet Market. It's getting bigger. PULL!
+! 30 8 smooth down
+= smooth
+You come down between two eel stalls like a lady sitting on a hat. One wheel comes off and buys a paper. A hundred people clap. Some of the hands land separately.
+> Thank you for flying with us. -> belt
+= down
+"BRACE," says Nigel, "I've always WANTED to say that!"\nYou land in the Wet Market. And the chapel. And a bit in the harbour. Everybody's fine. Everybody's in a number of places, and they're furious about their luggage.
+> (Find the baggage reclaim.) -> belt
+= belt
+It goes round. A hundred people's arms, legs, hats and husbands. Everyone's watching for theirs. Desmond's sitting on it, going round, waving.\n"Is this yours?" "Is it THAT one?" GRAB!
+! 22 7 haul polite
+= haul
+You've got your arms full. Some of it's arms. A woman goes past the other way wearing your coat and, you think, your expression.
+> (Nothing to declare.) [do: set plane 9; give_odd; give_odd; give dancer_leg house; give lighthouse_eye house; fever 15] -> voucher
+= polite
+You wait your turn. You let a family through. At the end there's one thing left, going round and round, on its own, and it stops in front of you, and looks up.
+> (Take it home.) [do: set plane 9; give critic_stomach house; give_odd; fever -5] -> voucher
+= voucher
+For days, people in Marrow nod at each other with the wrong heads. The airline's very sorry. It's sent a voucher. It's for the same airline.
+> (Frame it.) ->
+# carousel
+^ -> door
+= door
+The steps are down. A hundred faces look out of the windows. Somebody's breathed on the glass and written PLEASE.
+> (See the Captain first. He's by the nose.) ->

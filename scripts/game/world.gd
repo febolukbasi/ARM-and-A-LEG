@@ -7,6 +7,8 @@ signal changed
 const SAVE := "user://save.json"
 ## How players look until they can choose for themselves.
 const LOOKS: Array = [["driver", "lenny"], ["punk", "lenny"], ["bruiser", "tony"], ["scarface", "lenny"], ["dreamer", "tony"], ["pirate", "lenny"]]
+## Faces Monsieur Visage has in the drawer.
+const FACES: Array[String] = ["magician", "sailor", "clerk", "hippie", "twin", "hatter"]
 const START: Dictionary = {"heart": "loaner_heart"}
 
 var ledger := PartLedger.new()
@@ -96,7 +98,7 @@ func look(person: String) -> Dictionary:
 	if people.has(person):
 		return people[person]
 	var pick: Array = LOOKS[(maxi(person.trim_prefix("p").to_int(), 1) - 1) % LOOKS.size()]
-	return {"name": person_name(person), "outfit": pick[1], "head": pick[0], "gait": {}, "nerves": 0.15}
+	return {"name": person_name(person), "outfit": pick[1], "head": FACES[flag("face_" + person) - 1] if flag("face_" + person) > 0 else pick[0], "gait": {}, "nerves": 0.15}
 
 
 func person_name(person: String) -> String:

@@ -277,6 +277,11 @@ func _run() -> void:
 				await _shot("x_%s_out" % shop)
 				await _look(Vector3(mid - 2.0, 0.15, -6.9), Vector3(mid + 1.0, 1.15, -11.6), 0.6)
 				await _shot("x_" + shop)
+		"y":
+			world.clock = 60.0
+			for a: Array in [["police_out", Vector3(65, 0, -56.5), Vector3(62.5, 2.4, -62)], ["police_in", Vector3(60.5, 0.15, -63.4), Vector3(64.0, 1.2, -69)], ["police_in2", Vector3(66.5, 0.15, -63.4), Vector3(60.0, 1.2, -69)], ["visage", Vector3(-17.9, 0.15, -10.2), Vector3(-17.2, 1.3, -12.0)], ["femur", Vector3(6.4, 0.15, -56.2), Vector3(5.8, 1.1, -58.0)], ["plane", Vector3(88.5, 0.02, -0.2), Vector3(90.5, 1.9, -6.0)]]:
+				await _look(a[1], a[2], 0.5)
+				await _shot("y_" + a[0])
 		"u", "v", "w":
 			world.clock = 60.0
 			var ids: Array = world.things.keys().filter(func(t: String) -> bool: return not t in ["repo", "picket2"])

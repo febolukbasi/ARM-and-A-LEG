@@ -5,7 +5,7 @@ const TABLE_AT := Vector3(0, 0.15, 12.4)
 const MIRROR := Vector3(11.292, 1.50, 11.0)
 const BED := Vector3(17.2, 0.2, 11.2)
 ## Shops with a real shop window: you can look in from the street and out from the counter.
-const WINDOWS: Array[String] = ["diner", "hats", "spa", "butcher", "lost", "teeth_lamps", "laundry", "moi", "pawl", "oops", "eels"]
+const WINDOWS: Array[String] = ["police", "diner", "hats", "spa", "butcher", "lost", "teeth_lamps", "laundry", "moi", "pawl", "oops", "eels"]
 const INTRO: Array[String] = ["Tick.", "Tick. That isn't your heart.", "Your heart is in a jar, on a shelf, behind a man called Tony. You bet it last night. You don't remember last night.", "The House has lent you another one. It's due back in thirty days.", "Tony is shuffling. He'd like to know if you're in."]
 
 var walker: Walker
@@ -694,6 +694,12 @@ func _event(e: Dictionary) -> void:
 			note("\"Occupied,\" says the stranger, and moves over. Much better.")
 		"note":
 			note(e["text"])
+		"face":
+			if e["who"] == Link.me:
+				walker.new_face()
+			elif _others.has(e["who"]):                                        # built again, with the new head, when they next move
+				(_others[e["who"]]["rig"] as Node).queue_free()
+				_others.erase(e["who"])
 		"job":
 			_things.job(e)
 		"subtitle":
@@ -1027,7 +1033,7 @@ func _look_after_details() -> void:
 	for r in _rooms:
 		var place := String(r.name).trim_prefix("room_")
 		r.visible = _inside == place or (looking_out and (Ways.DOORS[place] as Vector3).distance_to(p) < (20.0 if place in WINDOWS else 13.0))
-	_district.visible = _inside in ["", "chapel", "hats", "spa", "butcher"] and (p.x > -12.0 or p.y > 8.0)
+	_district.visible = _inside in ["", "police", "chapel", "hats", "spa", "butcher"] and (p.x > -12.0 or p.y > 8.0)
 	var near := _inside == "flat" and p.x - MIRROR.x > 0.06
 	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if near else SubViewport.UPDATE_DISABLED
 	if near:

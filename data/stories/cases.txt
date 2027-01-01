@@ -1,0 +1,229 @@
+// Other people's trials. Take a case at the noticeboard in the courthouse, find what you need, then see Judge Mandible.
+// The trials themselves are in data/trials.json.
+@ docket | Cases Wanted | 33.2 0.15 9.0 -1.5708 | board 1 0 | Look for a case | flag never 0
+# docket
+^ min case 1 -> busy
+^ -> list
+= list
+DEFEND A STRANGER! (Or the other thing.) Paid in parts. They may not be the client's.
+> A head wants its torso back. You're for the head. [if: flag done_torso 0] [do: set case 1] -> took
+> A man's suing his own body for leaving. You're for the body. [if: flag done_body 0] [do: set case 2] -> took
+> Murder. The victim's in six pieces, and very helpful. You're the prosecution. [if: flag done_six 0] [do: set case 3] -> took
+> A landlord against a pair of legs. You're for the legs. [if: flag done_legs 0] [do: set case 4] -> took
+> A rat, for singing. You're for the rat. [if: flag done_rat 0] [do: set case 5] -> took
+> A man who may not be himself. You're for him, if it is him. [if: flag done_nobody 0] [do: set case 6] -> took
+> A chef who serves himself. You're for the chef. You may need a stamp. [if: flag done_moi 0] [do: set case 7] -> took
+> A man in a nightdress with four thousand teeth. He did it. You're for him. [if: flag done_fairy 0] [do: set case 8] -> took
+> It against Optimistic Clive. You're for Clive. [if: flag done_clive 0; flag cl_case 1] [do: set case 9] -> took
+> (None of these look innocent.) ->
+= took
+You take the card. There are some names on the back, in very small writing. Somebody's going to have to go and ask people things.
+> (Read the back.) -> back
+= back
+Check your journal. Talk to people. When you've got enough, or you've got nerve, see the judge.
+> Court's in session. ->
+= busy
+You've already got a client. They're behind you. They've brought sandwiches.
+> (Drop the case.) [do: set case 0] -> list
+> One at a time. ->
+? case | The case you've taken
+1 Head and no shoulders. A head wants its torso back. You're for the head. People who might know something: Mr. Brimble, Forgetful Ruth, Outside Oliver. Then see Judge Mandible at the courthouse.
+2 It walked out. A man's suing his own body for leaving. You're for the body. People who might know something: Moss, Mr. Filament, Vesper. Then see Judge Mandible at the courthouse.
+3 In six pieces. Murder. The victim's in six pieces, and very helpful. You're the prosecution. People who might know something: Hogg (or Hogg), Grandma Elbows, Mrs. Conger. Then see Judge Mandible at the courthouse.
+4 Notice to quit, below the waist. A landlord against a pair of legs. You're for the legs. People who might know something: Ms. Stamp, Kev, Captain Pawl. Then see Judge Mandible at the courthouse.
+5 The tenor. A rat, for singing. You're for the rat. People who might know something: Contralto Dolores, Doctor Oops, The Great Fandango. Then see Judge Mandible at the courthouse.
+6 Somebody, or not. A man who may not be himself. You're for him, if it is him. People who might know something: Kneeless Denise, Mr. Odds, Old Pim. Then see Judge Mandible at the courthouse.
+7 The chef's defence. A chef who serves himself. You're for the chef. You may need a stamp. People who might know something: Pinch, The Critic, Chef Moi. Then see Judge Mandible at the courthouse.
+8 Four thousand teeth. A man in a nightdress with four thousand teeth. He did it. You're for him. People who might know something: Nick, Backwards Linda, Rosa. Then see Judge Mandible at the courthouse.
+9 Fifty-two. It against Optimistic Clive. You're for Clive. People who might know something: Bertrand Loaf, Nervous Nigel, Optimistic Clive. Then see Judge Mandible at the courthouse.
+# odds
++ hello
+> Clive's number. I'll say it's under fifty. (Something from your bag.) [if: flag case 9; flag cl_bet 0; bag any] [do: give_any odds; set cl_bet 1] -> cl_odds
+> Clive's number. I'll say it's OVER fifty. (Something from your bag.) [if: flag case 9; flag cl_bet 0; bag any] [do: give_any odds; set cl_bet 2] -> cl_odds
+= cl_odds
+Mr. Odds writes it down with a very steady hand. "I don't want to know," he says. "I want to know SO MUCH."
+> See you in court. ->
+# judge
++ hello
+> I'm here about the case: head and no shoulders. [if: flag case 1] [do: trial torso] ->
+> I'm here about the case: it walked out. [if: flag case 2] [do: trial body] ->
+> I'm here about the case: in six pieces. [if: flag case 3] [do: trial six] ->
+> I'm here about the case: notice to quit, below the waist. [if: flag case 4] [do: trial legs] ->
+> I'm here about the case: the tenor. [if: flag case 5] [do: trial rat] ->
+> I'm here about the case: somebody, or not. [if: flag case 6] [do: trial nobody] ->
+> I'm here about the case: the chef's defence. [if: flag case 7] [do: trial moi] ->
+> I'm here about the case: four thousand teeth. [if: flag case 8] [do: trial fairy] ->
+> I'm here about the case: fifty-two. [if: flag case 9] [do: trial clive] ->
+# brimble
++ hello
+> Did you ever measure a Mr. Pym? [if: flag case 1; flag ev_receipt 0] -> ev_receipt
+= ev_receipt
+Forty-two chest. Lovely chest. The head did all the talking, and all the paying. I've kept the receipt, I was fond of the chest.
+> That'll help. [do: set ev_receipt 1] ->
+# ruth
++ hello
+> Is there a diary in that handbag? [if: flag case 1; flag ev_diary 0] -> ev_diary
+= ev_diary
+Three. None of them are mine. This one's a Mr. Pym. He's very nice about his legs. Take it, dear, I've read how it ends.
+> That'll help. [do: set ev_diary 1] ->
+# oliver
++ hello
+> Any lost post on the quay? [if: flag case 1; flag ev_postcard 0] -> ev_postcard
+= ev_postcard
+This one's been here since August. It's from a torso. You can tell, it's all from the heart.
+> That'll help. [do: set ev_postcard 1] ->
+# moss
++ hello
+> Know a body that goes walking? No head? [if: flag case 2; flag ev_steps 0] -> ev_steps
+= ev_steps
+Oh, man. Yeah. We did the sunrise together. It gave me its little step-counter. It said it didn't need to count any more.
+> That'll help. [do: set ev_steps 1] ->
+# filament
++ hello
+> Did anybody sell you an armchair with a dent? [if: flag case 2; flag ev_chair 0] -> ev_chair
+= ev_chair
+Mr. Finch's. I can't get the dent out. I've had people sit in it the other way. I'll have it sent to the court.
+> That'll help. [do: set ev_chair 1] ->
+# vesper
++ hello
+> Ever photographed somebody without a head? [if: flag case 2; flag ev_photo 0] -> ev_photo
+= ev_photo
+My best sitter. It never blinked. It did a whole roll on the beach, with its arms out. I cried. It patted me.
+> That'll help. [do: set ev_photo 1] ->
+# hogg
++ hello
+> What do you know about the butcher on Bell Street? [if: flag case 3; flag ev_order 0] [check: nerve 55 ev_order noev_order] -> ev_order
+= noev_order
+Not a word. That's a word. That's four, now. Go away.
+> I'll ask again, then. ->
+= ev_order
+Stubb? We share an order book. Here. "Six ways." I thought it was a big dog.
+> That'll help. [do: set ev_order 1] ->
+# elbows
++ hello
+> Do you wash for a Mr. Stubb? [if: flag case 3; flag ev_apron 0] -> ev_apron
+= ev_apron
+He sends an apron every week. I can get the blood out, but I can't get the embroidery out. Here, have it. Arms up.
+> That'll help. [do: set ev_apron 1] ->
+# conger
++ hello
+> Do you know a clock with a foot through it? [if: flag case 3; flag ev_clock 0] -> ev_clock
+= ev_clock
+It came in the river. Still ticking. Still kicking. Six o'clock, it says, and it's very firm about it.
+> That'll help. [do: set ev_clock 1] ->
+# stamp
++ hello
+> Could I see the lease for a pair of legs? [if: flag case 4; flag ev_lease 0] -> ev_lease
+= ev_lease
+Form thirty, 'Lower Tenancies'. It says feet. I said at the time, it ought to say more than feet.
+> That'll help. [do: set ev_lease 1] ->
+# kev
++ hello
+> Was there a party? With legs? [if: flag case 4; flag ev_invite 0] -> ev_invite
+= ev_invite
+Saturday. It was rammed. You should've seen them go. Here's the invite. They asked the landlord, and he never came. They kept him a balloon.
+> That'll help. [do: set ev_invite 1] ->
+# pawl
++ hello
+> Has a landlord sold you any toes? [if: flag case 4; flag ev_toes 0] [check: charm 55 ev_toes noev_toes] -> ev_toes
+= noev_toes
+Not a word. That's a word. That's four, now. Go away.
+> I'll ask again, then. ->
+= ev_toes
+Nine, in a jar, and he wanted 'em back by the first. I've still got the jar. Shake it, they like it.
+> That'll help. [do: set ev_toes 1] ->
+# dolores
++ hello
+> Do you know anything about a singing rat? [if: flag case 5; flag ev_notes 0] -> ev_notes
+= ev_notes
+Know him? I TAUGHT him. Nine years. He never once missed a lesson. I was paid in cheese. I've kept the notes. I've eaten the cheese.
+> That'll help. [do: set ev_notes 1] ->
+# oops
++ hello
+> Have you ever looked down a rat? [if: flag case 5; flag ev_throat 0] -> ev_throat
+= ev_throat
+Last Tuesday. He said "ah" for eleven minutes. It was beautiful. My hands cried. I wrote it down. It's all rat.
+> That'll help. [do: set ev_throat 1] ->
+# fandango
++ hello
+> Did you ever share a bill with the Great Bellini? [if: flag case 5; flag ev_poster 0] -> ev_poster
+= ev_poster
+In Trieste! In March! He opened his mouth and a small cough came out, and that was the evening. I've still got the poster. I sawed the other half.
+> That'll help. [do: set ev_poster 1] ->
+# denise
++ hello
+> Have you seen a cat? No particular face? [if: flag case 6; flag ev_cat 0] -> ev_cat
+= ev_cat
+It limbos under my door. It's Mr. Nobody's. It won't go to anyone else. Take it, mind, it'll look at you like your mum.
+> That'll help. [do: set ev_cat 1] ->
+# odds
++ hello
+> What do you know about a Mr. Teller? [if: flag case 6; flag ev_bill 0] [check: focus 55 ev_bill noev_bill] -> ev_bill
+= noev_bill
+Not a word. That's a word. That's four, now. Go away.
+> I'll ask again, then. ->
+= ev_bill
+Never pays. He had half a man delivered on credit, and he's still got the bill. I took it off him in a bet. It's no good to me. It's only true.
+> That'll help. [do: set ev_bill 1] ->
+# pim
++ hello
+> Did you ever know Mr. Nobody's mother? [if: flag case 6; flag ev_song 0] -> ev_song
+= ev_song
+Through the wall. She sang of an evening. He'd do the second verse. Sit down, I'll teach it to you. Not there, that's wet.
+> That'll help. [do: set ev_song 1] ->
+# pinch
++ hello
+> I need a licence. By tonight. [if: flag case 7; flag ev_licence 0] -> ev_licence
+= ev_licence
+What for? Never mind. I've got a dog one. It was a good dog. Here's a potato, cut it into a stamp. You never met me. I've got your watch.
+> That'll help. [do: set ev_licence 1] ->
+# critic
++ hello
+> Did you ever sign the book at Restaurant Moi? [if: flag case 7; flag ev_book 0] -> ev_book
+= ev_book
+I did. And under me, in a shaking hand, the Inspector of Kitchens. 'Best shin I ever had.' I tore the page out. I was jealous of the sentence.
+> That'll help. [do: set ev_book 1] ->
+# moi
++ hello
+> Did you ever give yourself permission? [if: flag case 7; flag ev_menu2 0] -> ev_menu2
+= ev_menu2
+In WRITING. I made myself wait a day before I signed it. I asked if I was sure. I was sure.
+> That'll help. [do: set ev_menu2 1] ->
+# nick
++ hello
+> The wings have got a shop label in them. [if: flag case 8; flag ev_wings 0] -> ev_wings
+= ev_wings
+Have they? Give 'em here. (Snip.) What label? I've never seen a label. You want to keep that somewhere. You want to eat that, really.
+> That'll help. [do: set ev_wings 1] ->
+# linda
++ hello
+> Did you drive anybody to a bank? In wings? [if: flag case 8; flag ev_coins 0] -> ev_coins
+= ev_coins
+Backwards! He had me wait. He came out with a sack and said 'it's for the children', and I thought, well, that's what they all say. He'd counted it out. To the penny.
+> That'll help. [do: set ev_coins 1] ->
+# rosa
++ beg
+> Does anyone round here write to the Tooth Fairy? [if: flag case 8; flag ev_letters 0] -> ev_letters
++ friend
+> Does anyone round here write to the Tooth Fairy? [if: flag case 8; flag ev_letters 0] -> ev_letters
+= ev_letters
+They all do. They give them to me to post. I didn't know where to send them, so I've been sitting on them. They're warm. Read one. Go on.
+> That'll help. [do: set ev_letters 1] ->
+# loaf
++ hello
+> Who's got a scale big enough for Clive? [if: flag case 9; flag ev_scale 0] -> ev_scale
+= ev_scale
+The coal merchant. I was there. We all held a corner. Here's the ticket. It'd been raining, and there was the barrow to think of.
+> That'll help. [do: set ev_scale 1] ->
+# nigel
++ hello
+> Did Clive keep his receipts? [if: flag case 9; flag ev_sale 0] -> ev_sale
+= ev_sale
+I did! I keep everything, I'm terrified! Car, flat, kidneys. All him. All signed. He signs ever so nicely. He does a smile in the C.
+> That'll help. [do: set ev_sale 1] ->
+# clive
++ hello
+> Who writes its letters, Clive? [if: flag case 9; flag ev_letterhead 0] -> ev_letterhead
+= ev_letterhead
+It does. ...It tells me, and I write it down. ...I know what it'd say. ...Don't tell it I told you.
+> That'll help. [do: set ev_letterhead 1] ->

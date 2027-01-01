@@ -45,6 +45,8 @@ func _initialize() -> void:
 					if t.phase != "done" or t.favour < 0 or t.favour > 100:
 						print("FAIL a trial that never ends: ", t.view()); bad += 1
 					won += int(t.innocent)
+				if (style == "good" and have == names.size() and won < 225) or (style == "none" and have == 0 and won > 60):
+					print("FAIL %s is not fair: %s, %d" % [id, style, won]); bad += 1
 				print("%s, %-6s with %d pieces of evidence: %d%% acquitted" % [id, style, have, won / 3])
 	print("%d checks, %d failed" % [checks, bad])
 	quit(1 if bad > 0 else 0)

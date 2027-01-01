@@ -18,6 +18,7 @@ var objections := OBJECTIONS
 var evidence: Array[String] = []
 var said := ""
 var innocent := false
+var caught := 0                                                  # times you were seen to cheat
 var mime := false
 var stats: Dictionary = {}
 
@@ -86,6 +87,10 @@ func _object(with: String) -> String:
 		said = current()["win"]
 		evidence.erase(with)
 		_move(7.0 * taste("proof") * (1.15 if mime else 1.0))        # everybody loves a good mime
+		if data["evidence"][with].get("forged", false) and randf() < 0.35:
+			said += "\nThe judge licks it, thoughtfully. \"This is still wet,\" he says."
+			caught += 1
+			_move(-9.0)
 		_advance()
 	else:
 		objections -= 1
@@ -97,7 +102,7 @@ func _object(with: String) -> String:
 func _next() -> String:
 	if phase != "witness":
 		return "Not now."
-	said = ""
+	said = str(current()["press"]) if current().get("tell", false) and not pressed else ""      # too good to miss
 	_move(-float(current()["swing"]) * (0.8 if pressed else 1.0))     # an answer left standing counts against you
 	_advance()
 	return ""
@@ -132,7 +137,7 @@ func _move(by: float) -> void:
 
 
 func view() -> Dictionary:
-	var out := {"title": data["title"], "phase": phase, "favour": roundi(favour), "said": said, "objections": objections, "mime": mime, "jurors": jurors.duplicate(), "all_jurors": data["jurors"]}
+	var out := {"role": data.get("role", "defend"), "title": data["title"], "phase": phase, "favour": roundi(favour), "said": said, "objections": objections, "mime": mime, "jurors": jurors.duplicate(), "all_jurors": data["jurors"]}
 	if phase == "witness":
 		out["who"] = data["witnesses"][witness]["name"]
 		out["line"] = current()["text"]
