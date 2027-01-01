@@ -62,7 +62,7 @@ func show_shift(v: Dictionary) -> void:
 			out += "\nThe customers liked you. Your tip: %s." % str(v["tip"]).to_lower()
 		_text.text = out
 		_bar.visible = false
-		GameHud.button(_row, "Hang up the apron", func() -> void: closed.emit())
+		GameHud.way_out(_row, "Hang up the apron", func() -> void: closed.emit())
 		return
 	_title.text = "Order %d of %d:  %s" % [int(v["order"]) + 1, v["of"], PartCatalog.part_name(v["kind"])]
 	_text.text = (str(v["last"]) + "\n\n" if v["last"] != "" else "") + "%s would like it %s.\nTips %d.   Suspicion: %d%% chance that Desmond finds something at the door." % [v["guest"], v["wish"], v["tips"], v["risk"]]
@@ -91,7 +91,7 @@ func _choose() -> void:
 		for id in World.bag(Link.me):
 			var part: Dictionary = World.ledger.part(id)
 			if not part.has("cooked"):
-				GameHud.button(_row, PartCatalog.part_name(part["kind"]), func() -> void:
+				GameHud.part_button(_row, part["kind"], PartCatalog.part_name(part["kind"]), func() -> void:
 					_part = id
 					_choose())
 	else:
@@ -102,7 +102,7 @@ func _choose() -> void:
 				_row.remove_child(c)
 				c.queue_free()
 			GameHud.button(_row, "Off the heat!", _done).grab_focus.call_deferred())
-	GameHud.button(_row, "Leave it", func() -> void: closed.emit())
+	GameHud.way_out(_row, "Leave it", func() -> void: closed.emit())
 
 
 func _done() -> void:

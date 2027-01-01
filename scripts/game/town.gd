@@ -28,7 +28,7 @@ var _subtitle: Label
 var _day: Label
 var _note: Label
 var _black: ColorRect
-var _pause: PanelContainer
+var _pause: Control
 var _screen: Control
 var _bag: BagScreen
 var story: StoryHost
@@ -45,6 +45,7 @@ var _mirror: SubViewport
 var _mirror_eye: Camera3D
 var _rooms: Array[Node3D] = []
 var _tag: TextureRect
+const KEYS: Array = [["W A S D", "walk"], ["Shift", "hurry"], ["Space", "jump"], ["E", "use, talk, pick up"], ["J", "journal: what you're in the middle of"], ["B", "your bag, and quick repairs"], ["Left mouse", "punch, kick or shoot"], ["R", "load the shotgun"], ["Q", "sing (some lungs only), or the car radio"], ["V", "throw an eye and look through it"], ["F", "send a hand ahead"], ["C", "swing on your insides"], ["1 to 6", "with friends: wave, point, rude, bow, clap, laugh"], ["T", "with friends: say something"], ["G", "with friends: let go, or throw"], ["Esc", "this"]]
 var night: NightHost
 var _fever: FeverView
 var powers: Powers
@@ -346,10 +347,12 @@ func _sit() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_prompt.text = ""
 	table.call("sit")
+	_fever.position.y = 40                                                 # clear of the body chart
 	Sounds.atmosphere(true)
 
 
 func _stood_up() -> void:
+	_fever.position.y = 158
 	walker.frozen = false
 	walker.visible = true
 	walker.camera.current = true
@@ -368,6 +371,8 @@ func _open_mirror(outside := false) -> void:
 	_bag.outside = outside
 	_screen.add_child(_bag)
 	_bag.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_bag.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_bag.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_bag.closed.connect(func() -> void:
 		_bag.queue_free()
 		_bag = null
@@ -393,6 +398,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_journal.visible = not _journal.visible
 	elif _intro >= 0 and (event.is_action_pressed("use") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.is_pressed())):
 		next_intro()
+	elif event.is_action_pressed("ui_cancel") and not _pause.visible and _leave_screen():
+		pass
 	elif event.is_action_pressed("ui_cancel") and _bag == null and _talk == null and _trade == null and _papers == null and _intro < 0:
 		toggle_pause()
 	elif event.is_action_pressed("ui_cancel") and _papers is CourtScreen and not (_papers as CourtScreen).mine:
@@ -419,6 +426,17 @@ func place_of(who: String) -> Vector3:
 	if _others.has(who):
 		return (_others[who]["rig"] as Node3D).global_position
 	return people.place(who.trim_prefix("ped").to_int()) if who.begins_with("ped") else actors.place(who)
+
+
+## Escape presses the way out of whatever is open, the newest first.
+func _leave_screen() -> bool:
+	var ways := get_tree().get_nodes_in_group("way_out")
+	ways.reverse()
+	for b: Button in ways:
+		if b.is_visible_in_tree() and not b.disabled:
+			b.pressed.emit()
+			return true
+	return false
 
 
 func next_intro() -> void:
@@ -544,6 +562,8 @@ func _open_trade() -> void:
 	_trade = TradeScreen.new()
 	_screen.add_child(_trade)
 	_trade.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_trade.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_trade.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_trade.closed.connect(func() -> void:
 		_trade.queue_free()
 		_trade = null
@@ -1093,6 +1113,58 @@ func _hide_small_things_far_away() -> void:
 				m.visibility_range_end = maxf(14.0, big * 45.0)
 
 
+func _make_pause() -> void:
+	_pause = Control.new()
+	_screen.add_child(_pause)
+	_pause.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.015, 0.025, 0.72)
+	_pause.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	GameHud.shade(_pause, SIDE_LEFT, 0.5)
+	var list := VBoxContainer.new()
+	list.position = Vector2(110, 300)
+	_pause.add_child(list)
+	var title := Label.new()
+	title.text = "Marrow can wait"
+	GameHud.heading(title, 54)
+	list.add_child(title)
+	var pages: Array[Control] = []
+	for i in 2:
+		var page := PanelContainer.new()
+		_pause.add_child(page)
+		var rows: Container = VBoxContainer.new()
+		page.add_child(rows)
+		if i == 0:
+			Options.page(rows)
+		else:
+			var grid := GridContainer.new()
+			grid.columns = 2
+			grid.add_theme_constant_override("h_separation", 24)
+			rows.add_child(grid)
+			for k: Array in KEYS:
+				GameHud.key_cap(grid, k[0])
+				var l := Label.new()
+				l.text = k[1]
+				grid.add_child(l)
+		page.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		page.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		page.grow_vertical = Control.GROW_DIRECTION_BOTH
+		page.offset_right = -110
+		page.visible = i == 1
+		pages.append(page)
+	var turn := func(i: int) -> void:
+		for k in 2:
+			pages[k].visible = k == i
+	GameHud.bare(GameHud.button(list, "Carry on", toggle_pause), 34)
+	GameHud.bare(GameHud.button(list, "Controls", turn.bind(1)), 34)
+	GameHud.bare(GameHud.button(list, "Settings", turn.bind(0)), 34)
+	GameHud.bare(GameHud.button(list, "Save and leave", func() -> void:
+		World.save_game()
+		Link.close()
+		get_tree().change_scene_to_file("res://scenes/menu.tscn")), 34)
+
+
 ## Rooms, the square and the mirror cost nothing while nobody can see them.
 func _look_after_details() -> void:
 	var p := walker.camera.global_position if antics.scout == null else antics.scout.global_position
@@ -1186,25 +1258,7 @@ func _make_screen() -> void:
 	_journal.add_child(_journal_text)
 	_journal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_journal.hide()
-	_pause = PanelContainer.new()
-	_screen.add_child(_pause)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	box.custom_minimum_size.x = 440
-	_pause.add_child(box)
-	GameHud.button(box, "Carry on", toggle_pause)
-	var l := Label.new()
-	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only), or the car radio\nB: your bag and quick repairs   V: throw an eye   F: send a hand ahead   C: swing on your insides\nWith friends: " + Friends.KEYS + "\nMouse or right stick: look"
-	box.add_child(l)
-	var two := GridContainer.new()
-	two.columns = 2
-	box.add_child(two)
-	Options.page(two)
-	GameHud.button(box, "Save and leave", func() -> void:
-		World.save_game()
-		Link.close()
-		get_tree().change_scene_to_file("res://scenes/menu.tscn"))
-	_pause.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_make_pause()
 	_pause.hide()
 
 

@@ -31,7 +31,7 @@ func open(id: int, where: StringName, steadiness: float, two_hands: bool) -> voi
 	add_child(box)
 	var title := Label.new()
 	title.text = "Sewing on: %s  →  %s" % [PartCatalog.part_name(World.ledger.kind_of(id)), GameHud.nice(where)]
-	title.add_theme_font_size_override("font_size", 30)
+	GameHud.heading(title, 34)
 	box.add_child(title)
 	_info = Label.new()
 	box.add_child(_info)
@@ -45,9 +45,9 @@ func open(id: int, where: StringName, steadiness: float, two_hands: bool) -> voi
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
-	GameHud.button(row, "Tie the knot", func() -> void: finished.emit(part, socket, stitches))
+	GameHud.primary(GameHud.button(row, "Tie the knot", func() -> void: finished.emit(part, socket, stitches)))
 	GameHud.button(row, "Start again", func() -> void: stitches.clear(); _refresh())
-	GameHud.button(row, "Leave it", func() -> void: cancelled.emit())
+	GameHud.way_out(row, "Leave it", func() -> void: cancelled.emit())
 	_refresh()
 
 

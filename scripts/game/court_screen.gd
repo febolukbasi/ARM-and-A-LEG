@@ -91,7 +91,8 @@ func show_trial(v: Dictionary) -> void:
 				ask.disabled = v["pressed"]
 				GameHud.button(acts, "Let it stand", func() -> void: act.emit({"do": "next"}))
 				_text("Object with evidence (%d wrong guesses left):" % v["objections"] if not (v["evidence"] as Array).is_empty() else "You have no evidence. Somebody in town must.", 19, GameHud.PAPER)
-				var papers := HFlowContainer.new()
+				var papers := GridContainer.new()
+				papers.columns = 2
 				_box.add_child(papers)
 				for e: Array in v["evidence"]:
 					var b := GameHud.button(papers, "%s\n%s" % [e[1], e[2]], func() -> void: act.emit({"do": "object", "with": e[0]}))

@@ -2,8 +2,6 @@ class_name Friends
 extends Node
 ## Your side of playing together: talking, the little menu for a friend, and sitting on one.
 
-const KEYS := "1 wave   2 point   3 rude   4 bow   5 clap   6 laugh      T: talk      G: let go, or throw"
-
 var town: Node3D
 var walker: Walker
 var screen: Control
@@ -154,8 +152,8 @@ func menu(who: String) -> Control:
 	give.text = "Give or lend them:"
 	box.add_child(give)
 	for id in World.bag(Link.me).slice(0, 8):
-		GameHud.button(box, PartCatalog.part_name(World.ledger.kind_of(id)), func() -> void: _do("give", {"who": who, "part": id}))
-	GameHud.button(box, "Never mind", func() -> void: town.call("_close_papers"))
+		GameHud.part_button(box, World.ledger.kind_of(id), PartCatalog.part_name(World.ledger.kind_of(id)), func() -> void: _do("give", {"who": who, "part": id}))
+	GameHud.way_out(box, "Never mind", func() -> void: town.call("_close_papers"))
 	return page
 
 

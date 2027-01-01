@@ -148,9 +148,12 @@ func _alone() -> void:
 	for i in 12:
 		town.people.chat(i)
 	check(town._subtitle.text != "", "people talk")
+	link.recall({"an old friend": "p4"})
 	world.save_game()
+	link.close()
 	var parts: int = world.ledger.parts_at("").size()
 	check(world.load_game() and world.ledger.parts_at("").size() == parts and world.day == 33, "save and load")
+	check(link.tokens().get("an old friend") == "p4", "friends get their own bodies back from a save")
 
 
 ## role: "host", "join1", "join2"... many: how many people should turn up.

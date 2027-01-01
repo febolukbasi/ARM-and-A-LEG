@@ -10,18 +10,36 @@ var outside := false                                                 # no mirror
 var _with := "staples"
 
 var _list: VBoxContainer
+var _chart: BodyChart
 var _sewing: SewingScreen
 
 
 func _ready() -> void:
 	theme = GameHud.make_theme()
-	custom_minimum_size = Vector2(980, 760)
-	var scroll := ScrollContainer.new()
-	add_child(scroll)
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", 46)
+	add_child(halves)
+	_chart = BodyChart.new()
+	halves.add_child(_chart)
+	var right := VBoxContainer.new()
+	right.custom_minimum_size.x = 720
+	halves.add_child(right)
 	_list = VBoxContainer.new()
-	_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_list.add_theme_constant_override("separation", 10)
-	scroll.add_child(_list)
+	_list.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_list.add_theme_constant_override("separation", 12)
+	right.add_child(_list)
+	for l: Label in [_chart.title, _chart.about]:                                # what you're pointing at, under the bag
+		_chart.remove_child(l)
+		right.add_child(l)
+	_chart.about.custom_minimum_size = Vector2(700, 84)
+	_chart.can_pick = func(s: StringName) -> bool: return not outside and not FleshPoker.NEVER.has(s)
+	_chart.namer = GameHud.nice if outside else in_mirror
+	_chart.caption = func(s: StringName) -> String:
+		var hold := roundi(float(World.ledger.part(_chart.body.part_in(s))["hold"]) * 100)
+		return "" if hold >= 99 else "%d%%" % hold
+	_chart.picked.connect(func(s: StringName) -> void:
+		Sounds.squelch()
+		Link.to_host("unpick", {"socket": s}))
 	World.changed.connect(fill)
 	fill()
 
@@ -36,38 +54,34 @@ func fill() -> void:
 		c.queue_free()
 	var body := World.body(Link.me)
 	var title := Label.new()
-	title.add_theme_font_size_override("font_size", 30)
-	title.text = ("Your bag. You are %d%% yourself." if outside else "The mirror. You are %d%% yourself.") % roundi(body.original_share() * 100)
+	_chart.show_body(body)
+	GameHud.heading(title, 42)
+	title.text = ("Your bag. You're %d%% yourself." if outside else "The mirror. You're %d%% yourself.") % roundi(body.original_share() * 100)
 	_list.add_child(title)
 	if outside:
 		_text("No mirror and no needle out here. You can put things back in a hurry, though. What with?")
 		var ways := HFlowContainer.new()
 		_list.add_child(ways)
 		for q: Array in QUICK:
-			var b := GameHud.button(ways, ("> %s <" if _with == q[0] else "%s") % q[1], func() -> void:
+			var b := GameHud.button(ways, q[1], func() -> void:
 				_with = q[0]
 				fill.call_deferred())
+			b.toggle_mode = true
+			b.set_pressed_no_signal(_with == q[0])
 			b.tooltip_text = q[2]
 		_text(QUICK[QUICK.map(func(q: Array) -> String: return q[0]).find(_with)][2])
 	else:
-		_text("Everything is the other way round in here. Double-check before you cut.")
-	_text("In your bag" if not World.bag(Link.me).is_empty() else "Your bag is empty.")
+		_text("Click a part to take it off. Everything is the other way round in here, so double-check before you cut.")
+	_text("In your bag. Pick one, then where it goes. Wrong places work, badly." if not World.bag(Link.me).is_empty() else "Your bag is empty.")
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_list.add_child(scroll)
 	var bag := HFlowContainer.new()
-	_list.add_child(bag)
+	bag.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(bag)
 	GameHud.bag_menus(bag, body, patch if outside else open_sewing, GameHud.nice if outside else in_mirror)
-	if outside:
-		GameHud.button(_list, "Close the bag", func() -> void: closed.emit())
-		return
-	_text("On you. Click to unpick it.")
-	var on := HFlowContainer.new()
-	_list.add_child(on)
-	for socket: StringName in Body.SOCKETS:
-		if body.part_in(socket) != 0 and not FleshPoker.NEVER.has(socket):
-			var part: Dictionary = World.ledger.part(body.part_in(socket))
-			var hold := roundi(float(part["hold"]) * 100)
-			var b := GameHud.button(on, "%s%s" % [in_mirror(socket), "" if hold >= 99 else "  %d%%" % hold], func() -> void: Sounds.squelch(); Link.to_host("unpick", {"socket": socket}))
-			b.tooltip_text = "%s's %s. %s" % [World.person_name(part["owner"]), PartCatalog.part_name(part["kind"]).to_lower(), PartCatalog.get_kind(part["kind"])["power"]]
-	GameHud.button(_list, "Look away", func() -> void: closed.emit())
+	GameHud.way_out(_list, "Close the bag" if outside else "Look away", func() -> void: closed.emit())
 
 
 func patch(id: int, socket: StringName) -> void:
@@ -79,6 +93,7 @@ func _text(t: String) -> void:
 	var l := Label.new()
 	l.text = t
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 700                                             # without a width, one word per line and a panel as tall as a house
 	_list.add_child(l)
 
 

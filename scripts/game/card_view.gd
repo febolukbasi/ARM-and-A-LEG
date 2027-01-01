@@ -24,7 +24,7 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	paint(self, card, Rect2(Vector2.ZERO, size), chosen)
 	if note != "":
-		draw_string(ThemeDB.fallback_font, Vector2(0, -8), note, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Color(1, 0.75, 0.7))
+		draw_string(GameHud.font("oswald"), Vector2(0, -8), note, HORIZONTAL_ALIGNMENT_CENTER, size.x, 17, Color(1, 0.75, 0.7))
 
 
 static func paint(on: CanvasItem, c: int, box: Rect2, lit := false) -> void:
@@ -45,11 +45,11 @@ static func paint(on: CanvasItem, c: int, box: Rect2, lit := false) -> void:
 	var ink := Color(0.66, 0.08, 0.10) if Cards.suit(c) in [0, 2] else Color(0.12, 0.11, 0.13)
 	var rank := Cards.RANKS[Cards.rank(c)]
 	var short := rank if rank.length() < 3 else rank.left(1)
-	var font := ThemeDB.fallback_font
+	var font := GameHud.font("alfa-slab-one")
 	on.draw_string(font, box.position + Vector2(u * 0.055, u * 0.18), short, HORIZONTAL_ALIGNMENT_LEFT, -1, int(u * 0.16), ink)
 	suit(on, Cards.suit(c), box.position + Vector2(u * 0.10, u * 0.255), u * 0.09, ink)
 	suit(on, Cards.suit(c), mid + Vector2(0, u * 0.03), u * 0.34, ink)
-	on.draw_string(font, box.position + Vector2(0, u * 0.93), rank if rank.length() > 2 else Cards.SUITS[Cards.suit(c)], HORIZONTAL_ALIGNMENT_CENTER, box.size.x, int(u * 0.075), ink)
+	on.draw_string(font, box.position + Vector2(0, u * 0.93), rank if rank.length() > 2 else Cards.SUITS[Cards.suit(c)], HORIZONTAL_ALIGNMENT_CENTER, box.size.x, int(u * 0.07), ink)
 
 
 static func suit(on: CanvasItem, which: int, at: Vector2, s: float, ink: Color) -> void:

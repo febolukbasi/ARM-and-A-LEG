@@ -74,18 +74,37 @@ func words() -> float:
 	return [1.0, 1.35, 1.75][values["text"]]
 
 
-## One row per setting. Click to go round the choices.
+## One row per setting: what it is on the left, how you have it on the right. Click to go round the choices.
 func page(into: Node) -> void:
+	var hint := Label.new()
 	for k: String in CHOICES:
 		var b := Button.new()
-		b.tooltip_text = CHOICES[k][3]
+		b.text = CHOICES[k][0]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var show := func() -> void: b.text = "%s:  %s" % [CHOICES[k][0], CHOICES[k][1][values[k]]]
+		b.custom_minimum_size = Vector2(620, 46)
+		var now := Label.new()
+		now.add_theme_font_override("font", GameHud.font("oswald"))
+		now.add_theme_color_override("font_color", GameHud.PINK)
+		now.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		now.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		now.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		b.add_child(now)
+		now.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		now.offset_right = -20
+		var show := func() -> void:
+			now.text = CHOICES[k][1][values[k]]
+			b.accessibility_name = "%s: %s" % [CHOICES[k][0], now.text]
 		show.call()
 		b.pressed.connect(func() -> void:
 			put(k, (get_value(k) + 1) % (CHOICES[k][1] as Array).size())
 			show.call())
+		for on: Signal in [b.mouse_entered, b.focus_entered]:
+			on.connect(func() -> void: hint.text = CHOICES[k][3])
 		into.add_child(b)
+	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	hint.custom_minimum_size = Vector2(620, 62)
+	hint.modulate.a = 0.75
+	into.add_child(hint)
 
 
 ## With a controller, something on the screen must be picked before anything can be pressed.

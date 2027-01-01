@@ -35,19 +35,17 @@ func show_goods(v: Dictionary) -> void:
 			continue
 		if g[0] == _pick:
 			value = g[1]
-		var b := GameHud.button(row, "%s%s  (%d)" % [PartCatalog.part_name(part["kind"]), ", cooked" if part.has("cooked") else "", g[1]], func() -> void:
+		var b := GameHud.part_button(row, part["kind"], "%s%s\nworth %d" % [PartCatalog.part_name(part["kind"]), ", cooked" if part.has("cooked") else "", g[1]], func() -> void:
 			_pick = g[0]
 			show_goods(_v))
 		b.toggle_mode = true
-		GameHud.paper(b, Color(0.72, 0.55, 0.36))                               # cardboard price tags
-		b.add_theme_font_override("font", GameHud.font("permanent-marker"))
 		b.set_pressed_no_signal(g[0] == _pick)
 	if _pick != 0:
 		_text("What do you tell him about it?")
 		for i in (v["claims"] as Array).size():
 			var c: Array = v["claims"][i]
-			GameHud.button(_list, "%s   %d%% he believes it, worth %d" % [c[0], c[1], roundi(value * float(c[2]))], func() -> void: Link.to_host("sell", {"part": _pick, "claim": i})).alignment = HORIZONTAL_ALIGNMENT_LEFT
-	GameHud.button(_list, "Leave", func() -> void: closed.emit())
+			GameHud.bare(GameHud.button(_list, "%s   %d%% he believes it, worth %d" % [c[0], c[1], roundi(value * float(c[2]))], func() -> void: Link.to_host("sell", {"part": _pick, "claim": i})), 24)
+	GameHud.way_out(_list, "Leave", func() -> void: closed.emit())
 	reset_size()
 
 

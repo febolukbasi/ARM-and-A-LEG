@@ -13,8 +13,8 @@ var worn: Dictionary = {}
 var _looks: Dictionary = {}
 var seats: Array[String] = []
 var _view: Dictionary = {}
-var _tags: Dictionary = {}
 var _captions: Dictionary = {}
+var _said: Array[String] = []
 var _fans: Dictionary = {}
 var _pile: Dictionary = {}
 var _camera: Camera3D
@@ -114,11 +114,12 @@ func _sit(order: Array) -> void:
 	seats.assign(order)
 	for who: String in rigs.keys():
 		if not seats.has(who):
-			for map: Dictionary in [rigs, _tags, _captions, _fans]:
+			for map: Dictionary in [rigs, _captions, _fans]:
 				if map.has(who):
 					(map[who] as Node).queue_free()
 					map.erase(who)
 			worn.erase(who)
+			hud.forget_plate(who)
 	var mine := maxi(seats.find(Link.me), 0)
 	var wide := 0.86 if seats.size() <= 4 else (PI - TAU / seats.size()) * 0.82      # five or six need the whole table
 	for i in seats.size():
@@ -132,7 +133,6 @@ func _sit(order: Array) -> void:
 		rig.position = Vector3(sin(angle) * away, 0, cos(angle) * away)
 		rig.rotation.y = angle + PI
 		rig.face.visible = who != Link.me
-		(_tags[who] as Label3D).position = Vector3(0, 1.62, 0)
 		(_captions[who] as Label3D).position = Vector3(0.0, 1.50, 0.30)
 		BackRoom.chair(rig)
 	_dress_all()
@@ -149,7 +149,7 @@ func _add_person(who: String) -> void:
 	worn[who] = {}
 	if embedded and World.people.has(who):
 		Usable.make(rig, Vector3(0, 0.95, 0), Vector3(0.6, 1.2, 0.6), "Talk to " + World.person_name(who), func() -> void: talk_to.emit(who))
-	for pair: Array in [[_tags, 34, GameHud.PAPER], [_captions, 30, GameHud.PINK]]:
+	for pair: Array in [[_captions, 30, GameHud.PINK]]:
 		var l := Label3D.new()
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		l.pixel_size = 0.0013
@@ -192,11 +192,6 @@ func _update_people() -> void:
 		var body := World.body(who)
 		rig.hold_l = on and plays and body.part_in(&"hand_l") != 0
 		rig.hold_r = on and plays and body.part_in(&"hand_r") != 0 and not rig.hold_l
-		var tag: Label3D = _tags[who]
-		tag.text = World.person_name(who)
-		if not p.is_empty() and on:
-			tag.text += "\nleft" if p["away"] else ("\nfolded" if p["folded"] else ("\nall in" if p["all_in"] else ""))
-		tag.modulate = GameHud.PINK if on and _view["turn"] == who else GameHud.PAPER
 		_fan(who, p, plays)
 		var target: Node3D = rigs.get(_view["turn"], null)
 		rig.look_at_node(_camera if target == null or target == rig or _view["turn"] == Link.me else (target as CharacterRig).neck)
@@ -235,12 +230,12 @@ func _event(e: Dictionary) -> void:
 			for id: int in e["parts"]:
 				words.append(PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
 				_throw_in(who, id)
-			hud.tell_player("%s %s: %s (%d)" % ["You" if you else named, "raise" if you and e["raise"] else ("raises" if e["raise"] else ("put in" if you else "puts in")), ", ".join(words), e["worth"]])
+			hud.did(who, "%s (%d)" % [", ".join(words), e["worth"]])
 			if you and int(e["worth"]) >= 25 and World.body(Link.me).has_kind("accountant_eye"):
 				hud.tell_player("The accountant's eye looks at the %s, then at you, then closes slowly." % words[0])
 			_bark(who, "bet", 0.55)
 		"check":
-			hud.tell_player("%s." % ("You check" if you else named + " checks"))
+			hud.did(who, "checks")
 		"fold":
 			hud.tell_player("%s." % ("You are out" if you else named + " " + e["how"]))
 			if e["how"] == "folds":
@@ -417,6 +412,10 @@ func _process(delta: float) -> void:
 	_look = _look.lerp(mouse, 1.0 - exp(-4.0 * delta))
 	if sitting:
 		_camera.rotation = Vector3(-0.20 - _look.y * 0.35, -_look.x * 0.7, sin(_time * 0.4) * 0.004)
+		for who: String in rigs:
+			if who != Link.me:
+				var head := (rigs[who] as Node3D).to_global(Vector3(0, 1.50, 0))
+				hud.place_plate(who, _camera.unproject_position(head), not _camera.is_position_behind(head))
 	if _lamp != null:
 		_lamp.light_energy = 3.4 * (1.0 - 0.25 * float(fmod(_time, 7.3) < 0.07))
 		_lamp.rotation.z = sin(_time * 0.7) * 0.03
@@ -428,5 +427,10 @@ func _process(delta: float) -> void:
 			var who: String = talkers[_rng.randi() % talkers.size()]
 			var lines: Array = World.people[who]["lines"]
 			var line: String = lines[_rng.randi() % lines.size()]
+			if _said.has(line):                                            # once is a habit, twice is a broken record
+				return
+			_said.append(line)
+			if _said.size() > 8:
+				_said.pop_front()
 			(rigs[who] as CharacterRig).say(line, Sounds.voice(who, line, rigs[who]))
 			hud.tell_player("%s: \"%s\"" % [World.person_name(who), line])

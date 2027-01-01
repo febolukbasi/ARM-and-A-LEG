@@ -126,7 +126,7 @@ func _page(title: String) -> VBoxContainer:
 
 
 func _done(box: VBoxContainer) -> void:
-	GameHud.button(box, "Close it", func() -> void: town.call("_close_papers"))
+	GameHud.way_out(box, "Close it", func() -> void: town.call("_close_papers"))
 	town.call("_place_papers")
 
 
@@ -138,7 +138,7 @@ func _rows(box: VBoxContainer, title: String, ids: Array, d: Dictionary) -> void
 	row.custom_minimum_size.x = 760
 	box.add_child(row)
 	for id: int in ids.slice(0, 24):
-		GameHud.button(row, PartCatalog.part_name(World.ledger.kind_of(id)), func() -> void:
+		GameHud.part_button(row, World.ledger.kind_of(id), PartCatalog.part_name(World.ledger.kind_of(id)), func() -> void:
 			town.call("_close_papers")
 			Link.to_host("home", d.merged({"part": id})))
 

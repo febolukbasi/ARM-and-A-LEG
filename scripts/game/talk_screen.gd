@@ -20,8 +20,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 12)
 	add_child(box)
-	_name.add_theme_font_size_override("font_size", 24)
-	_name.add_theme_color_override("font_color", GameHud.PINK)
+	GameHud.heading(_name, 28)
 	box.add_child(_name)
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_text.add_theme_font_size_override("font_size", 27)
@@ -31,7 +30,7 @@ func _ready() -> void:
 	_bar.show_percentage = false
 	_bar.visible = false
 	box.add_child(_bar)
-	_list.add_theme_constant_override("separation", 6)
+	_list.add_theme_constant_override("separation", 0)
 	box.add_child(_list)
 
 
@@ -49,8 +48,8 @@ func show_line(who: String, text: String, options: Array, time := 0.0, mash: Arr
 		c.queue_free()
 	for k in options.size():
 		var i: int = options[k][0]
-		var b := GameHud.button(_list, "%d.  %s" % [k + 1, options[k][1]], func() -> void: picked.emit(i))
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var b := GameHud.button(_list, "%d    %s" % [k + 1, options[k][1]], func() -> void: picked.emit(i))
+		GameHud.bare(b, 23)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size.x = 930
 		if k == 0:

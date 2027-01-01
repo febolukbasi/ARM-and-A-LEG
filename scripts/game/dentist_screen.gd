@@ -77,8 +77,8 @@ func _stakes() -> void:
 	_box.add_child(row)
 	var body := World.body(Link.me)
 	for s: StringName in _v["stakes"]:
-		GameHud.button(row, "%s  (%d)" % [GameHud.nice(s).capitalize(), PartCatalog.value(body.kind_in(s))], func() -> void: Link.to_host("dentist", {"do": "stake", "socket": s}))
-	GameHud.button(_box, "Walk away", func() -> void:
+		GameHud.part_button(row, body.kind_in(s), "%s\nworth %d" % [GameHud.nice(s).capitalize(), PartCatalog.value(body.kind_in(s))], func() -> void: Link.to_host("dentist", {"do": "stake", "socket": s}))
+	GameHud.way_out(_box, "Walk away", func() -> void:
 		Link.to_host("dentist", {"do": "leave"})
 		closed.emit())
 

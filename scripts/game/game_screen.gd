@@ -107,7 +107,7 @@ func _stakes() -> void:
 	var row := HFlowContainer.new()
 	_box.add_child(row)
 	for s: Array in list:
-		GameHud.button(row, "%s  (%d)" % [s[1], PartCatalog.value(World.ledger.kind_of(s[0]))], func() -> void:
+		GameHud.part_button(row, World.ledger.kind_of(s[0]), "%s\nworth %d" % [s[1], PartCatalog.value(World.ledger.kind_of(s[0]))], func() -> void:
 			if _d["game"] == "long":
 				_send({"do": "bet", "part": s[0], "i": _which})
 			else:
@@ -116,7 +116,7 @@ func _stakes() -> void:
 
 
 func _leave() -> void:
-	GameHud.button(_box, "Walk away", func() -> void:
+	GameHud.way_out(_box, "Walk away", func() -> void:
 		_send({"do": "leave"})
 		closed.emit())
 
@@ -211,7 +211,6 @@ func _paint() -> void:
 
 const ORGAN: Array[String] = ["heart", "lungs", "liver", "stomach", "kidney"]
 const ORGAN_AT: Array[Vector2] = [Vector2(0.56, 0.30), Vector2(0.40, 0.34), Vector2(0.42, 0.56), Vector2(0.58, 0.58), Vector2(0.50, 0.78)]
-const ORGAN_TINT: Array[Color] = [Color(0.72, 0.10, 0.14), Color(0.86, 0.50, 0.52), Color(0.46, 0.16, 0.12), Color(0.86, 0.64, 0.42), Color(0.58, 0.20, 0.22)]
 
 
 func _paint_autopsy(s: Vector2) -> void:
@@ -233,8 +232,8 @@ func _paint_autopsy(s: Vector2) -> void:
 				_pic.draw_arc(at, 20, 0, TAU, 24, Color(0.25, 0.06, 0.08), 3, true)
 				_word(at + Vector2(0, 6), "gone", 15, Color(0.35, 0.05, 0.08))
 			else:
-				_pic.draw_circle(at, 23 + 2.0 * sin(_clock * 4.0 + i), ORGAN_TINT[i])
-				_word(at + Vector2(0, 5), ORGAN[i], 14, Color(1, 0.95, 0.9))
+				var big := Vector2.ONE * (58 + 3.0 * sin(_clock * 4.0 + i))
+				_pic.draw_texture_rect(GameHud.picture("plain_" + ORGAN[i]), Rect2(at - big / 2, big), false)
 		for k in int(_p["lives"][side]):
 			_pic.draw_circle(Vector2(s.x * (0.45 + 0.10 * side), 40 + k * 34), 12, RED)
 	if int(_p["claim"]) > 0:

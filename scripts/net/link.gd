@@ -77,6 +77,17 @@ func close() -> void:
 	me = "p1"
 
 
+## Who was who, kept in the save, so friends get their own bodies back another day.
+func tokens() -> Dictionary:
+	return _tokens.duplicate()
+
+
+func recall(saved: Dictionary) -> void:
+	for t: String in saved:
+		if t != _token and str(saved[t]) != me:
+			_tokens[t] = str(saved[t])
+
+
 func set_token(token: String) -> void:
 	_token = token
 
@@ -184,7 +195,10 @@ func _hello(version: int, person_name: String, token: String) -> void:
 		if roster.size() >= MOST:
 			_refuse(peer, "The table is full.")
 			return
-		person = "p%d" % (roster.size() + 1)
+		var n := 2
+		while _tokens.values().has("p%d" % n):
+			n += 1
+		person = "p%d" % n
 		_tokens[token] = person
 	var clean := person_name.strip_edges().strip_escapes().left(18)
 	roster[person] = {"name": clean if clean != "" else "Stranger", "here": true}

@@ -147,7 +147,7 @@ func save_game() -> void:
 	var file := FileAccess.open(SAVE + ".new", FileAccess.WRITE)
 	if file == null:
 		return
-	file.store_string(JSON.stringify({"version": 1, "hands": hands_played, "day": day, "cups": cups, "bladder": bladder, "flags": flags, "heat": heat, "ledger": ledger.to_data()}))
+	file.store_string(JSON.stringify({"version": 1, "hands": hands_played, "day": day, "cups": cups, "bladder": bladder, "flags": flags, "heat": heat, "friends": Link.tokens(), "ledger": ledger.to_data()}))
 	file.close()
 	DirAccess.rename_absolute(SAVE + ".new", SAVE)
 
@@ -178,6 +178,7 @@ func load_game() -> bool:
 		ledger.move(id, "bag:tony")
 	for id in ledger.parts_at("tomas"):
 		ledger.move(id, "shop:pawl")
+	Link.recall(data.get("friends", {}))
 	changed.emit()
 	return true
 
