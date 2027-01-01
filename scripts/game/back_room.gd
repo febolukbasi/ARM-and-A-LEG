@@ -8,7 +8,7 @@ static var _blood: StandardMaterial3D
 static func blood() -> StandardMaterial3D:
 	if _blood == null:
 		_blood = StandardMaterial3D.new()
-		_blood.albedo_color = Color(0.33, 0.012, 0.016)
+		_blood.albedo_color = Color(0.16, 0.005, 0.008)
 		_blood.roughness = 0.12
 		_blood.metallic_specular = 0.7
 	return _blood

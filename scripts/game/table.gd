@@ -373,14 +373,28 @@ func _spray(at: Vector3) -> void:
 	p.finished.connect(p.queue_free)
 
 
+## A blot with a wobbly edge and a few fingers. It bulges a little, so the lamp glints on the rim.
+func _splat() -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_material(BackRoom.blood())
+	var ring: Array[Vector3] = []
+	var phase := _rng.randf() * TAU
+	for i in 40:
+		var a := TAU * i / 40.0
+		var r := 0.40 + 0.06 * sin(a * 3.0 + phase) + 0.04 * sin(a * 7.0 - phase * 2.0) + 0.16 * pow(maxf(0.0, sin(a * 2.0 + phase * 3.0)), 12.0)
+		ring.append(Vector3(cos(a), 0, sin(a)) * r)
+	for i in 40:
+		for k: Vector3 in [Vector3.ZERO, ring[i], ring[(i + 1) % 40]]:
+			st.set_normal((Vector3.UP + k * 2.2).normalized())
+			st.add_vertex(k)
+	return st.commit()
+
+
 func _puddle(at: Vector3) -> void:
 	var m := MeshInstance3D.new()
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.5
-	disc.bottom_radius = 0.5
-	disc.height = 0.002
-	disc.material = BackRoom.blood()
-	m.mesh = disc
+	m.mesh = _splat()
+	m.rotation.y = _rng.randf() * TAU
 	m.add_to_group("on_table")
 	add_child(m)
 	m.position = Vector3(at.x, TOP + 0.004 + _pile.size() * 0.0002, at.z)

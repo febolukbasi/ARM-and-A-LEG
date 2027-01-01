@@ -107,6 +107,8 @@ func open_sewing(id: int, socket: StringName) -> void:
 	var body := World.body(Link.me)
 	_sewing.open(id, socket, body.stat("steady"), body.can("two_hands"))
 	_sewing.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_sewing.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_sewing.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var done := func() -> void:
 		_sewing.queue_free()
 		_sewing = null

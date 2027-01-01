@@ -396,8 +396,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		Link.to_host("load")
 	elif event.is_action_pressed("journal") and _intro < 0:
 		_journal.visible = not _journal.visible
+		if _journal.visible and not walker.frozen:                              # the wheel turns the page, so the mouse has to be free
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		elif not _journal.visible and not walker.frozen:
+			_grab_mouse()
 	elif _intro >= 0 and (event.is_action_pressed("use") or event.is_action_pressed("ui_accept") or (event is InputEventMouseButton and event.is_pressed())):
 		next_intro()
+	elif event.is_action_pressed("ui_cancel") and _journal.visible:
+		_journal.hide()
+		if not walker.frozen:
+			_grab_mouse()
 	elif event.is_action_pressed("ui_cancel") and not _pause.visible and _leave_screen():
 		pass
 	elif event.is_action_pressed("ui_cancel") and _bag == null and _talk == null and _trade == null and _papers == null and _intro < 0:
@@ -559,6 +567,8 @@ func _open_trade() -> void:
 		return
 	walker.frozen = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_tag.hide()
+	_todo.hide()
 	_trade = TradeScreen.new()
 	_screen.add_child(_trade)
 	_trade.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
@@ -567,6 +577,8 @@ func _open_trade() -> void:
 	_trade.closed.connect(func() -> void:
 		_trade.queue_free()
 		_trade = null
+		_todo.show()
+		_show_day()
 		walker.frozen = false
 		_grab_mouse())
 
@@ -598,17 +610,26 @@ func _show_story() -> void:
 		_gun_on_wall.visible = not _gun.visible
 		if _gun.visible:
 			_badge_shells()
-	var book := "JOURNAL\n\n"
-	var short := ""
-	for id: String in _quests:
+	var open := ""
+	var done: PackedStringArray = []
+	var short: PackedStringArray = []
+	var order := _quests.keys().filter(func(id: String) -> bool: return id != "night")
+	order.push_front("night")                                              # the main story always comes first
+	for id: String in order:
 		var stage := str(World.flag(id))
-		if (_quests[id]["stages"] as Dictionary).has(stage):
-			book += "%s%s\n%s\n\n" % [_quests[id]["title"], "  (done)" if stage == "9" else "", _quests[id]["stages"][stage]]
-			if stage != "9":
-				short += str(_quests[id]["title"]) + "\n"
-	_journal_text.text = book if book.length() > 12 else book + "Nothing yet. Talk to people. They need things."
+		if not (_quests[id]["stages"] as Dictionary).has(stage):
+			continue
+		if stage == "9":
+			done.append("%s. %s" % [_quests[id]["title"], _quests[id]["stages"][stage]])
+		else:
+			short.append(_quests[id]["title"])
+			open += "%s\n%s\n\n" % [str(_quests[id]["title"]).to_upper(), _quests[id]["stages"][stage]]
+	if World.flag("night") == 0:
+		short.insert(0, "Day one  [J]")
+		open = "DAY ONE\nYour heart is in a jar behind the cashier's bars, and nobody will say why you bet it. Win a few things. Have a walk. You live two doors down from the House: there's a kettle, a mirror for sewing things back on, and a bed. Sleep on it. People remember more in the morning.\n\n" + open
+	_journal_text.text = open + ("" if done.is_empty() else "OVER AND DONE WITH\n" + "\n".join(done))
 	var law := "" if World.heat < 15 else ("The police are curious." if World.heat < 35 else ("The police are taking notes." if World.heat < 50 else "The police are putting their boots on."))
-	_todo.text = "" if table != null and table.get("sitting") else (law + "\n" + short).strip_edges()
+	_todo.text = "" if table != null and table.get("sitting") else (law + "\n" + "\n".join(short.slice(0, 4)) + ("\n%d more in the journal  [J]" % (short.size() - 4) if short.size() > 4 else "")).strip_edges()
 	if World.flag("line") == 1:
 		var skins := get_tree().get_nodes_in_group("washing")
 		if not skins.is_empty():
@@ -1250,13 +1271,19 @@ func _make_screen() -> void:
 	_journal.add_theme_stylebox_override("panel", GameHud.sheet(Color(0.84, 0.78, 0.63), 38))
 	_journal.rotation = -0.012
 	_journal_text = Label.new()
-	_journal_text.custom_minimum_size = Vector2(860, 420)
+	_journal_text.custom_minimum_size = Vector2(860, 0)
 	_journal_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_journal_text.add_theme_font_size_override("font_size", 22)
 	_journal_text.add_theme_font_override("font", GameHud.font("special-elite"))
 	_journal_text.add_theme_color_override("font_color", GameHud.INK)
-	_journal.add_child(_journal_text)
+	var pages := ScrollContainer.new()
+	pages.custom_minimum_size = Vector2(900, 720)
+	pages.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_journal.add_child(pages)
+	pages.add_child(_journal_text)
 	_journal.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_journal.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_journal.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_journal.hide()
 	_make_pause()
 	_pause.hide()
@@ -1300,6 +1327,9 @@ func _show_day() -> void:
 
 
 func subtitle(text: String) -> void:
+	if table != null and table.get("sitting") and text != "":             # the table has its own place for words
+		(table.get("hud") as GameHud).tell_player(text)
+		return
 	_fade(_subtitle, text, 4.5)
 
 

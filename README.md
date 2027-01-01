@@ -42,7 +42,7 @@ Story secrets are in `docs/SPOILERS.md`; the look is described in `docs/ART_GUID
 At the table everything is done with the mouse; **Rules** explains the game. The mirror in your flat (the building on the same side as the House, green door) is where you take parts off and sew others on.
 
 ## Playing with friends
-One person picks **Host for friends**, the others type that person's address and pick **Join a friend**. UDP port 24500 must be open on the host's router, or use a VPN such as Tailscale or ZeroTier. Room codes would need a relay or Steam (later decision).
+Pick **Play with friends** on the start screen. One person hosts (a saved game can be carried on, everybody gets their own body back), the others type that person's address and pick **Join them**. UDP port 24500 must be open on the host's router, or use a VPN such as Tailscale or ZeroTier. Room codes would need a relay or Steam (later decision).
 Use **E** on a friend to climb on them, pick up their head, or give and take parts. Taking only works from a bag, never from a body, and the host sets it: not allowed, ask first (usual) or chaos.
 The **Marrow Games** noticeboard beside the House starts a side mode for everybody: limb hunt, wheelchair derby, three-legged getaway, competitive surgery, capture the kidney. Alone, you play against locals.
 In a friend's trial, walk into the court room and pick a side: lawyer, prosecutor, juror, or somebody who shouts from the gallery.

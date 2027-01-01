@@ -18,6 +18,7 @@ var chosen: Array[StringName] = []
 var card_pick := -1
 var _root: Control
 var _cards: Control
+var _dusk: TextureRect
 var _slab: HBoxContainer
 var _chart: BodyChart
 var _pot: HBoxContainer
@@ -194,7 +195,7 @@ static func part_card(b: Button, kind: String, words: String) -> Button:
 	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b.custom_minimum_size = Vector2(158, 190)
+	b.custom_minimum_size = Vector2(158, 208)
 	b.add_theme_font_size_override("font_size", 18)
 	return b
 
@@ -270,6 +271,7 @@ func _ready() -> void:
 	_root.add_child(_dark)
 	shade(_root, SIDE_LEFT, 0.34, 0.9)
 	shade(_root, SIDE_BOTTOM, 0.36)
+	_dusk = shade(_root, SIDE_BOTTOM, 0.62, 1.0)
 	shade(_root, SIDE_TOP, 0.17, 0.75)
 	_plates_at = Control.new()
 	_plates_at.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -639,11 +641,14 @@ func _small(words: String) -> Label:
 
 func _fill_between(body: Body) -> void:
 	_between.visible = not playing() and _sewing == null
+	_dusk.visible = _between.visible                                       # words over a bright heap of limbs need a dark ground
 	if not _between.visible:
 		return
 	_empty(_between)
 	var title := Label.new()
 	heading(title, 46)
+	title.add_theme_constant_override("outline_size", 12)
+	title.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.text = "Flesh Poker" if view.is_empty() else ("You won. That's all yours now." if view["winner"] == Link.me else "%s takes the table." % World.person_name(view["winner"]))
 	_between.add_child(title)
@@ -660,12 +665,14 @@ func _fill_between(body: Body) -> void:
 	if not bag.is_empty() and not gone.is_empty():
 		info.text += " These are in your bag. Sew something on?"
 		var scroll := ScrollContainer.new()
-		scroll.custom_minimum_size.y = 206
+		scroll.custom_minimum_size.y = 218
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		_between.add_child(scroll)
 		var row := HBoxContainer.new()
 		scroll.add_child(row)
 		bag_menus(row, body, open_sewing, nice)
+	elif not gone.is_empty():
+		info.text += "\nNothing's gone for good. Win it back, or get up and swap for another one at Pawl's."
 	var go := primary(button(_between, "Waiting for the others..." if _waiting else "Deal me in", func() -> void: deal_me_in.emit()))
 	go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	go.disabled = _waiting

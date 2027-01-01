@@ -50,7 +50,7 @@ func put(k: String, to: int) -> void:
 func _apply() -> void:
 	AudioServer.set_bus_volume_db(0, [-80.0, -14.0, 0.0, 6.0][values["volume"]])
 	AudioServer.set_bus_volume_db(1, [-80.0, -12.0, 0.0, 6.0][values["voices"]])
-	BackRoom.blood().albedo_color = Color(0.33, 0.012, 0.016) if values["blood"] == 0 else Color(0.93, 0.74, 0.25)
+	BackRoom.blood().albedo_color = Color(0.16, 0.005, 0.008) if values["blood"] == 0 else Color(0.93, 0.74, 0.25)
 	var v := get_viewport()
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][values["graphics"]]
 	v.scaling_3d_scale = [0.75, 1.0, 1.0][values["graphics"]]
