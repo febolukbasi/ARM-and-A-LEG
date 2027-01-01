@@ -197,6 +197,8 @@ Done tonight: six more shops, seven more gambling games, and stage 5: 38 quests,
 - Stage 7 is done: last night's story, the stairs, the Other You, six endings (see SPOILERS.md), a settings screen, five side modes ("The Marrow Games" noticeboard), and friends can talk, gesture, climb on, throw, give and take.
 - The playtest is done: every automatic test, online with 2, 3 and 6 copies, and pictures of every area. Fixed: guests could not play the side games, a bin in Doctor Oops's doorway, shop floors flickering with the pavement.
 - Added after that, from the brief: quick repairs anywhere (staples, tape, gum, fork), throwing an eye, sending a hand, swinging on your insides, slippery spills, the radio, the fridge and a jar at home, wallpaper, small daily comforts, a pet hand (`antics.gd`, `home_host.gd`, `data/stories/hand.txt`), heads on the bonnet, friends shouting in court, stacks of three.
-- Still missing from the brief: voice chat and room codes (need a relay or Steam, so an account: owner decides), friends as full prosecutor or jury, fist fights with somebody's arm, vents, lockpicking, and furniture to buy.
+- Drawing work (simple renderer, standing still): about 2,000 draw calls and under 1.1 million triangles in the busiest street view. Small objects are not drawn from far away (`_hide_small_things_far_away`). Real frame rates still need a PC.
+- A spare arm in the bag can be swung with the left mouse button.
+- Still missing from the brief: voice chat and room codes (need a relay or Steam, so an account: owner decides), friends as full prosecutor or jury, blocking with somebody's face, vents, lockpicking, and furniture to buy.
 - Next: voices once the owner has approved a sample, then the Windows version, then fixes from playing on a real PC.
 - Voices: waiting for the owner to allow `us.aws.cdn.hf.co` in the environment's network settings; no new sample yet.

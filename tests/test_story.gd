@@ -474,6 +474,11 @@ func _antics() -> void:
 	town._open_mirror(true)
 	check(town._bag.outside, "the bag opens in the street")
 	town._bag.closed.emit()
+	# an arm in the bag is a club
+	var hit := 0
+	world.touch(world.ledger.create("plain_arm", "barry", "bag:p1"))
+	hit = town.powers.get_script().mine("boxer_arm") as int
+	check(hit == 0 and town.powers.strike(""), "you can swing a spare arm")
 	# a stack of three, and no more
 	var f: Node = town.get_children().filter(func(n: Node) -> bool: return n.get_script() == load("res://scripts/game/friends_host.gd"))[0]
 	f.on = {"p2": "p1", "p3": "p2"}

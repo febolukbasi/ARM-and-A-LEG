@@ -191,11 +191,22 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 				story.night.add(person, -6.0)
 
 
+## An arm in the bag is an arm in the hand.
+static func spare_arm(person: String) -> int:
+	if World.body(person).hands() <= 0.0:
+		return 0
+	for id in World.bag(person):
+		if PartCatalog.get_kind(World.ledger.kind_of(id))["slot"] == "arm":
+			return id
+	return 0
+
+
 func _shove(person: String, what: String) -> void:
-	var arm := has(person, "boxer_arm")
+	var club := spare_arm(person)
+	var arm := has(person, "boxer_arm") or club != 0
 	if not (arm or has(person, "huge_foot")) or not _ready_again(person, "shove", 0.8) or person in story._riders():
 		return
-	Link.to_all("event", {"type": "swing", "who": person, "foot": not arm})
+	Link.to_all("event", {"type": "swing", "who": person, "foot": not arm, "club": World.person_name(World.ledger.part(club)["owner"]) if club != 0 and not has(person, "boxer_arm") else ""})
 	if what.begins_with("ped"):
 		if (streets.people.place(what.trim_prefix("ped").to_int()) as Vector3).distance_to(story.where(person)) < SHOVE_REACH:
 			story.heat(4)

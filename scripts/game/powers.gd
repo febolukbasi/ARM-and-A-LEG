@@ -118,7 +118,7 @@ func _through_a_door(from: String, to: String) -> void:
 
 ## Your left mouse button, when you are not holding a gun. True if something happened.
 func strike(target: String) -> bool:
-	if not (mine("boxer_arm") or mine("huge_foot")):
+	if not (mine("boxer_arm") or mine("huge_foot") or PowersHost.spare_arm(Link.me) != 0):
 		return false
 	Link.to_host("power", {"do": "shove", "what": target})
 	return true
@@ -144,6 +144,8 @@ func struck_by(e: Dictionary) -> void:
 			Sounds.play("thud", 0.7)
 			if e["who"] == Link.me:
 				walker.kick()
+				if e.get("club", "") != "" and randf() < 0.5:
+					town.subtitle("You swing %s's arm. It %s." % [e["club"], ["makes a fist, to help", "covers its eyes, and hasn't any", "would like it known that it's a pianist", "slaps them again on the way back"].pick_random()])
 		"song":
 			var far := (e["at"] as Vector3).distance_to(walker.global_position)
 			Sounds.play("band_horn", 0.5, -2.0 - far * 0.4)

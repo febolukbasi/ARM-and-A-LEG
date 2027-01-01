@@ -169,6 +169,7 @@ func _ready() -> void:
 	friends.walker = walker
 	friends.screen = _screen
 	add_child(friends)
+	_hide_small_things_far_away()
 	antics = Antics.new()
 	antics.town = self
 	antics.walker = walker
@@ -1063,6 +1064,16 @@ func _make_mirror() -> void:
 	glass.rotation.y = PI / 2
 	add_child(glass)
 	BackRoom.bulb(self, MIRROR + Vector3(0.45, 0.95, 0), Color(1.0, 0.86, 0.70), 0.9, 3.2)
+
+
+## Cups, bolts and door handles aren't drawn from across the road.
+func _hide_small_things_far_away() -> void:
+	for m: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if m.visibility_range_end == 0.0 and m.skin == null:
+			var size := m.get_aabb().size * m.global_basis.get_scale()
+			var big := maxf(size.x, maxf(size.y, size.z))
+			if big < 0.9:
+				m.visibility_range_end = maxf(14.0, big * 45.0)
 
 
 ## Rooms, the square and the mirror cost nothing while nobody can see them.
