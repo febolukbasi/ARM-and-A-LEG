@@ -2,14 +2,14 @@
 
 A first-person 3D game about gambling with body parts, for solo play or 2-6 friends online. Made in Godot 4.
 
-**Status: early but playable.** You wake up at the casino table, play Flesh Poker with your own body parts, then walk or drive around one block with a casino, your apartment, a diner and a courthouse, help people, work, sell parts, stand trial, and avoid the police. Works alone or online.
+**Status: playable from the first hand to six endings.** You wake up at a casino table without your heart. Gamble, work, steal, stand trial and find out what happened last night, alone or online. Not yet tried on a real Windows PC, and the characters have no voices yet.
 
 - [Brief](docs/BRIEF.md): what the game should be
 - [Plan](docs/PLAN.md): timeline, architecture, performance, new ideas
 - [Sewing, smuggling and black market](docs/BLACK_MARKET.md): added features
 - [Reference images](docs/reference)
 
-Newest: four more shops with real see-through windows, Vein Alley, a train you can ride, weather, daylight and animals. Picture: `docs/city.jpg`. Before that: painted signs and proper lettering, fuller rooms, a working mirror, and Marrow Square (Wet Market, chapel, harbour) through the arch at the east end. Picture: `docs/square.jpg`. Fonts in `assets/fonts` are open-licensed, with each licence next to its font. Sign pictures are our own, made by `tools/signs/make_signs.py`.
+Story secrets are in `docs/SPOILERS.md`; the look is described in `docs/ART_GUIDE.md`. Fonts in `assets/fonts` are open-licensed, with each licence next to its font. Sign pictures are our own, made by `tools/signs/make_signs.py`.
 
 ## Setup
 1. Install Godot 4.8 (standard version). Blender is not needed.
@@ -29,16 +29,22 @@ Newest: four more shops with real see-through windows, Vein Alley, a train you c
 | Left mouse, right trigger | shoot (once you have taken the shotgun in your flat) |
 | R, controller Y | load the shotgun with teeth |
 | J, controller Back | journal |
-| Esc | pause, volume, save and leave |
+| 1 to 6 | wave, point, be rude, bow, clap, laugh |
+| T, d-pad left | type to your friends |
+| G, d-pad right | get down from a friend, or throw the one you carry |
+| Y / N | answer a friend who wants a part |
+| Esc | pause, settings, save and leave |
 
 At the table everything is done with the mouse; **Rules** explains the game. The mirror in your flat (the building on the same side as the House, green door) is where you take parts off and sew others on.
 
 ## Playing with friends
 One person picks **Host for friends**, the others type that person's address and pick **Join a friend**. UDP port 24500 must be open on the host's router, or use a VPN such as Tailscale or ZeroTier. Room codes would need a relay or Steam (later decision).
+Use **E** on a friend to climb on them, pick up their head, or give and take parts. Taking only works from a bag, never from a body, and the host sets it: not allowed, ask first (usual) or chaos.
+The **Marrow Games** noticeboard beside the House starts a side mode for everybody: limb hunt, wheelchair derby, three-legged getaway, competitive surgery, capture the kidney. Alone, you play against locals.
 If somebody drops out they can rejoin, and their parts are kept.
 
 ## Tests
-Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town). With `--fixed-fps 60` added: `tests/test_story.gd` (every conversation, quests, raids, the trial, a diner shift, the market, two laps in the car, the Fever features), `tests/test_square.gd` and `tests/test_city.gd` (walk to every place), and `tests/test_trial.gd` (4,500 simulated trials) and `tests/test_dentist.gd` (are the shown odds true).
+Run each with `godot --headless --path . -s FILE`: `tests/check_scripts.gd` (loads everything), `tests/test_core.gd` (rules, 700 poker games), `tests/run_tests.gd` (models, every missing-part combination), `tests/test_town.gd` (the town). With `--fixed-fps 60` added: `tests/test_story.gd` (every conversation, quests, raids, the trial, a diner shift, the market, the car, Fever, side modes, crime, every ending; add `-- NAME` for one section), `tests/test_square.gd` and `tests/test_city.gd` (walk to every place), and `tests/test_trial.gd` (4,500 simulated trials) and `tests/test_dentist.gd` (are the shown odds true).
 Network: `tests/run_net_test.sh GODOT` (3 players, one drops mid-bet) and `tests/run_town_net.sh GODOT 6` (any number from 2 to 6).
 Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 
@@ -69,6 +75,12 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M5b: courtroom and first trial, a shift (and smuggling) at Soup of the Day, cooking, night market, "Break a leg"
 - [x] M5c: signs, fuller rooms, Marrow Square; teeth shotgun, Skin Laundry, Fever and Fever Night, the Russian Dentist; online for 2-6
 - [x] M6: Windows version (preset "Windows" in `export_presets.cfg`; needs the Godot 4.8 export templates; never yet started on a real Windows PC)
-- [ ] M7: 45+ people, more outfits, working part powers (started: 12 outfits built, see `docs/NEXT_PEOPLE_AND_POWERS.md`)
+- [x] M7-M8: 45+ people with conversations, special part powers, the city (shops you walk into, train, weather, animals)
+- [x] M9: seven more gambling games
+- [x] M10: 43 quests, jobs, dark market, the diner storyline, city events
+- [x] M11: eleven trials, police station, the Collectors, the Face Swapper, the plane
+- [x] M12: main story, six endings, settings, five side modes, playing together
+- [ ] Voices (waiting for a sample the owner likes)
+- [ ] Final Windows version, then fixes from playing it on a real PC
 
-Known gaps: buildings other than the House, the flats, the diner, the court and the chapel are fronts only. Most special part powers in `data/parts.json` are descriptions; working so far: stats, accountant's eye (exact odds), luck, and hearing/seeing/moving losses. The bandits only shake hands.
+Known gaps: see "What's next" at the end of `docs/PLAN.md`.

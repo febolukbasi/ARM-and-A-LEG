@@ -375,7 +375,7 @@ const LINTEL := 2.20
 static func room(into: Node3D, at: Vector3, size: Vector3, door_x: float, door_w: float, paper: Material, floor_: Material, front: Material, window := Vector2.ZERO, back := Vector2.ZERO) -> void:      # window: middle and width, a real hole
 	var hx := size.x * 0.5
 	var hz := size.z * 0.5
-	solid(into, Vector3(size.x, 0.2, size.z), at + Vector3(0, -0.1, 0), floor_)
+	solid(into, Vector3(size.x, 0.2, size.z), at + Vector3(0, -0.098, 0), floor_)      # 2 mm up, or the pavement below shows through
 	solid(into, Vector3(size.x, 0.2, size.z), at + Vector3(0, size.y + 0.1, 0), inside(3, Color(0.42, 0.39, 0.33), Color.BLACK, 0.9))
 	var spans: Array = [[-hx, hx]] if back.y <= 0.0 else [[-hx, back.x - back.y * 0.5], [back.x + back.y * 0.5, hx]]      # a way out at the back
 	for span: Array in spans:
