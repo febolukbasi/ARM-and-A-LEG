@@ -122,7 +122,7 @@ func _run() -> void:
 			await _shot("trial")
 			var v: Dictionary = story.trial.view()
 			v.merge({"defendant": "p2", "name": "Your friend", "roles": {}})
-			(town._papers as CourtScreen).show_trial(v)
+			town._papers.show_trial(v)
 			await _wait(0.1)
 			await _shot("gallery")
 			story._close_court()
