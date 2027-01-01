@@ -222,6 +222,45 @@ func _city() -> void:
 
 func _crime() -> void:
 	_go(Vector3(27, 0.15, 12))
+	# a friend takes sides
+	for p: String in ["p2", "p3"]:
+		link.roster[p] = {"name": p, "here": true}
+		story.town.where[p] = Vector3(27, 0.15, 11)
+	story._open_trial("p1", "hand")
+	story._court("p2", {"do": "juror", "i": 0})
+	check(story.trial.jurors.is_empty(), "a friend who just watches can't run the case")
+	story._court("p2", {"do": "role", "role": "lawyer"})
+	story._court("p3", {"do": "role", "role": "lawyer"})
+	check(story.roles == {"p2": "lawyer"}, "one lawyer at a time")
+	for i in 3:
+		story._court("p2", {"do": "juror", "i": i})
+	check(story.trial.phase == "witness", "the lawyer picks the jury")
+	story._court("p2", {"do": "leave"})
+	check(story.trial != null, "the lawyer can't end it")
+	story._court("p3", {"do": "role", "role": "prosecutor"})
+	story.trial.favour = 50.0
+	var swing: float = story.trial.current()["swing"]
+	story._court("p3", {"do": "lead"})
+	story._court("p3", {"do": "lead"})
+	check(story.trial.leads == 3 and story.trial.led, "one leading question per answer")
+	story._court("p2", {"do": "next"})
+	check(absf(50.0 - story.trial.favour - swing * 1.8) < 0.01 and not story.trial.led, "a led witness hurts more")
+	story._court("p1", {"do": "fire"})
+	check(not story.roles.has("p2"), "a lawyer can be fired")
+	story._court("p2", {"do": "role", "role": "juror"})
+	story.trial.phase = "closing"
+	var without: float = story.trial.favour
+	story.trial.votes = {}
+	story._court("p2", {"do": "vote", "for": true})
+	story._court("p1", {"do": "close", "i": 0})
+	var t: Object = story.trial
+	var gain: float = (t.taste(t.data["closings"][0]["style"]) - 0.7) * 14.0 + float(t.stats.get(t.data["closings"][0]["style"], t.stats.get("focus", 0.0))) * 1.5
+	check(absf(t.favour - without - gain - 7.0) < 0.01, "a friend on the jury counts")
+	story._close_court()
+	for p: String in ["p2", "p3"]:
+		link.roster.erase(p)
+		story.town.where.erase(p)
+	await _wait(0.1)
 	for id: String in story.trials:
 		if id == "hand":
 			continue

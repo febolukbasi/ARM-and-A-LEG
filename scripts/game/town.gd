@@ -393,7 +393,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		next_intro()
 	elif event.is_action_pressed("ui_cancel") and _bag == null and _talk == null and _trade == null and _papers == null and _intro < 0:
 		toggle_pause()
-	elif event.is_action_pressed("ui_cancel") and _papers is CourtScreen and story == null:
+	elif event.is_action_pressed("ui_cancel") and _papers is CourtScreen and not (_papers as CourtScreen).mine:
 		_close_papers()
 
 

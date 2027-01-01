@@ -31,6 +31,7 @@ var trial: Trial
 var defendant := ""
 var _screened := false
 var _nudges: Dictionary = {}
+var roles: Dictionary = {}                                                     # friends in court: lawyer, prosecutor, juror
 var modes: ModesHost
 var home: HomeHost
 var _spare: Array = []
@@ -1063,6 +1064,8 @@ func _open_trial(person: String, which: String) -> void:
 		l["press"] = (l["press"] as String).replace("\"Fifty-three,\" he says.", "\"Fifty-three,\" he says. \"It bends.\"")
 	trial = Trial.new(which, all, found, {"charm": body.stat("charm"), "nerve": body.stat("nerve"), "focus": body.stat("focus")}, body.part_in(&"tongue") == 0)
 	defendant = person
+	_nudges.clear()
+	roles.clear()
 	_open.erase(person)
 	Link.to_person(person, "talk", {})
 	_share_trial()
@@ -1072,6 +1075,10 @@ func _share_trial() -> void:
 	var v := trial.view()
 	v["defendant"] = defendant
 	v["name"] = World.person_name(defendant)
+	for p: String in roles.keys():                                         # somebody's connection fell out of the window
+		if not Link.here(p):
+			roles.erase(p)
+	v["roles"] = roles.duplicate()
 	for p in players():                                                    # friends in the room can watch
 		if p == defendant or Ways.room(where(p)) == "court":
 			Link.to_person(p, "court", v)
@@ -1099,7 +1106,39 @@ func _witnesses(also: String) -> Array:
 	return out
 
 
+## A friend in the court room takes a part in it. One lawyer, one prosecutor, any number of jurors.
+func _court_role(person: String, data: Dictionary) -> void:
+	match str(data.get("do", "")):
+		"role":
+			var role := str(data.get("role", ""))
+			if trial.phase == "done" or role not in ["lawyer", "prosecutor", "juror"] or roles.has(person) or (role != "juror" and roles.values().has(role)):
+				return
+			roles[person] = role
+			trial.said = World.person_name(person) + {"lawyer": " puts on a wig and is now a lawyer. That's the whole exam.", "prosecutor": " takes the prosecutor's chair. It's still warm. He's under it.", "juror": " squeezes into the jury box, onto somebody's lap."}[role]
+		"lead":
+			if roles.get(person, "") != "prosecutor" or not trial.lead():
+				return
+			trial.said = "%s, for the prosecution: \"%s\" The witness warms to it." % [World.person_name(person), ["And was it WORSE than that?", "Show the jury where it hurt. Show them again.", "Would you call it the worst thing you've ever seen? Would you like to?"].pick_random()]
+		"vote":
+			if roles.get(person, "") != "juror" or trial.phase == "done":
+				return
+			trial.votes[person] = bool(data.get("for", true))
+		_:
+			return
+	_share_trial()
+
+
 func _court(person: String, data: Dictionary) -> void:
+	if trial != null and person != defendant and Ways.room(where(person)) == "court" and data.get("do", "") in ["role", "lead", "vote"]:
+		_court_role(person, data)
+		return
+	if trial != null and person == defendant and data.get("do", "") == "fire":
+		for p: String in roles.keys():
+			if roles[p] == "lawyer":
+				roles.erase(p)
+				trial.said = "%s is fired, and has to give the wig back." % World.person_name(p)
+		_share_trial()
+		return
 	if trial != null and person != defendant and data.get("do", "") == "nudge" and Ways.room(where(person)) == "court":
 		var key := "%s:%s:%d" % [person, trial.phase, trial.witness]            # one word per friend per witness
 		if trial.phase in ["witness", "closing"] and not _nudges.has(key):
@@ -1110,7 +1149,7 @@ func _court(person: String, data: Dictionary) -> void:
 			trial.said = "%s, from the gallery: \"%s\" %s" % [World.person_name(person), ["I'd trust that hand with my life!", "That's my friend! Most of them!"].pick_random() if kind else ["GUILTY! Is it time yet?", "I've seen what's in the fridge!"].pick_random(), "The jury nods." if good else "The jury would rather they hadn't."]
 			_share_trial()
 		return
-	if trial == null or person != defendant:
+	if trial == null or (person != defendant and (roles.get(person, "") != "lawyer" or Ways.room(where(person)) != "court" or data.get("do", "") == "leave")):
 		return
 	if data.get("do", "") == "leave":
 		if trial.phase == "done":

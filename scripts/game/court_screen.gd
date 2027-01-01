@@ -4,6 +4,7 @@ extends PanelContainer
 
 signal act(data: Dictionary)
 
+var mine := true
 var _box := VBoxContainer.new()
 
 
@@ -17,7 +18,9 @@ func show_trial(v: Dictionary) -> void:
 	for c in _box.get_children():
 		_box.remove_child(c)
 		c.queue_free()
-	var mine: bool = v["defendant"] == Link.me
+	mine = v["defendant"] == Link.me
+	var role := str((v.get("roles", {}) as Dictionary).get(Link.me, ""))
+	var acting := mine or role == "lawyer"
 	_text(v["title"] + ("" if mine else "   (watching %s)" % v["name"]), 22, GameHud.PINK)
 	GameHud.heading(_box.get_child(0), 30)
 	var row := HBoxContainer.new()
@@ -34,7 +37,11 @@ func show_trial(v: Dictionary) -> void:
 	row.add_child(l)
 	if v["said"] != "":
 		_text(v["said"], 22, GameHud.PAPER)
-	if not mine and v["phase"] in ["witness", "closing"]:
+	if not mine and v["phase"] != "done":
+		_friend(v, role)
+	elif mine and (v.get("roles", {}) as Dictionary).values().has("lawyer") and v["phase"] != "done":
+		GameHud.button(_box, "Fire your lawyer", func() -> void: act.emit({"do": "fire"}))
+	if not mine and role == "" and v["phase"] in ["witness", "closing"]:
 		var shout := HBoxContainer.new()
 		_box.add_child(shout)
 		GameHud.button(shout, "Speak up for %s" % v["name"], func() -> void: act.emit({"do": "nudge", "for": true}))
@@ -48,12 +55,12 @@ func show_trial(v: Dictionary) -> void:
 			for i in (v["all_jurors"] as Array).size():
 				var j: Dictionary = v["all_jurors"][i]
 				var b := GameHud.button(grid, "%s\n%s Likes %s." % [j["name"], j["about"], {"proof": "proof", "charm": "a good cry", "nerve": "nerve"}[j["likes"]]], func() -> void: act.emit({"do": "juror", "i": i}))
-				b.disabled = not mine or (v["jurors"] as Array).has(i)
+				b.disabled = not acting or (v["jurors"] as Array).has(i)
 				b.custom_minimum_size.x = 570
 				GameHud.paper(b, Color(0.80, 0.82, 0.76))
 		"witness":
 			_text("%s: \"%s\"" % [v["who"], v["line"]], 26, Color.WHITE)
-			if mine:
+			if acting:
 				var acts := HBoxContainer.new()
 				acts.add_theme_constant_override("separation", 10)
 				_box.add_child(acts)
@@ -73,11 +80,30 @@ func show_trial(v: Dictionary) -> void:
 		"closing":
 			for i in (v["closings"] as Array).size():
 				var b := GameHud.button(_box, v["closings"][i], func() -> void: act.emit({"do": "close", "i": i}))
-				b.disabled = not mine
+				b.disabled = not acting
 		"done":
 			if mine:
 				GameHud.button(_box, "Leave the dock", func() -> void: act.emit({"do": "leave"}))
 	reset_size()
+
+
+## What a friend can be in somebody else's trial.
+func _friend(v: Dictionary, role: String) -> void:
+	var row := HBoxContainer.new()
+	_box.add_child(row)
+	match role:
+		"":
+			var taken: Array = (v.get("roles", {}) as Dictionary).values()
+			for r: Array in [["lawyer", "Be their lawyer"], ["prosecutor", "Be the prosecutor"], ["juror", "Join the jury"]]:
+				if r[0] == "juror" or not taken.has(r[0]):
+					GameHud.button(row, r[1], func() -> void: act.emit({"do": "role", "role": r[0]}))
+		"prosecutor":
+			var b := GameHud.button(row, "Lead the witness (%d left). Hurts more, unless they can disprove it." % v["leads"], func() -> void: act.emit({"do": "lead"}))
+			b.disabled = v["led"] or int(v["leads"]) <= 0 or v["phase"] != "witness"
+		"juror":
+			for yes: bool in [true, false]:
+				var b := GameHud.button(row, "Vote innocent" if yes else "Vote guilty", func() -> void: act.emit({"do": "vote", "for": yes}))
+				b.disabled = (v["votes"] as Dictionary).get(Link.me) == yes
 
 
 func _text(t: String, size: int, colour: Color) -> void:
