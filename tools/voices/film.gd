@@ -43,6 +43,8 @@ func _run() -> void:
 	var cues: Array = show["cues"]
 	var part := int(OS.get_cmdline_user_args()[1])
 	for f in range(frames * part / 4, frames * (part + 1) / 4):
+		if FileAccess.file_exists(dir + "/fr/%05d.jpg" % f):             # so a stopped run can go on
+			continue
 		var t := f / FPS
 		while i_cue < cues.size() - 1 and t > float(cues[i_cue + 1]["start"]) - minf(0.3, float(cues[i_cue]["gap"]) * 0.5):
 			i_cue += 1

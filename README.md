@@ -45,6 +45,7 @@ At the table everything is done with the mouse; **Rules** explains the game. The
 One person picks **Host for friends**, the others type that person's address and pick **Join a friend**. UDP port 24500 must be open on the host's router, or use a VPN such as Tailscale or ZeroTier. Room codes would need a relay or Steam (later decision).
 Use **E** on a friend to climb on them, pick up their head, or give and take parts. Taking only works from a bag, never from a body, and the host sets it: not allowed, ask first (usual) or chaos.
 The **Marrow Games** noticeboard beside the House starts a side mode for everybody: limb hunt, wheelchair derby, three-legged getaway, competitive surgery, capture the kidney. Alone, you play against locals.
+In a friend's trial, walk into the court room and pick a side: lawyer, prosecutor, juror, or somebody who shouts from the gallery.
 If somebody drops out they can rejoin, and their parts are kept.
 
 ## Tests
@@ -81,7 +82,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M6: Windows version (preset "Windows" in `export_presets.cfg`; needs the Godot 4.8 export templates; never yet started on a real Windows PC)
 - [x] M7-M8: 45+ people with conversations, special part powers, the city (shops you walk into, train, weather, animals)
 - [x] M9: seven more gambling games
-- [x] M10: 43 quests, jobs, dark market, the diner storyline, city events
+- [x] M10: 45 quests, jobs, dark market, the diner storyline, city events
 - [x] M11: eleven trials, police station, the Collectors, the Face Swapper, the plane
 - [x] M12: main story, six endings, settings, five side modes, playing together
 - [ ] Voices (waiting for a sample the owner likes)

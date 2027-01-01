@@ -9,7 +9,7 @@ WHO = {
  'barry': ('m1', 1.0, '', "Oh, hello! Don't get up. [chuckle] I can't. I've stuck to the chair."),
  'elbows': ('f9', .80, 'shake', "Come here, dear, give us a hug. [cough] Mind the elbows. No, the other ones. No. The other ones."),
  'desmond': ('m1', 1.14, '', "[laugh] He asked what's in the soup! [laugh] And I said, [laugh] where's your brother?"),
- 'nigel': ('m3', 1.08, '', "[gasp] A customer! Oh no. Hello. It's all stolen. [groan] Why did I say that? I always say that!"),
+ 'nigel': ('m3', 1.08, 'high', "[gasp] A customer! Oh no. Hello. It's all stolen. [groan] Why did I say that? I always say that!"),
  'mikel': ('m8', .94, 'low', "Tell him I'm not talking to him."),
  'miker': ('m7', 1.06, '', "Tell him he just did."),
  'pim': ('m4', .76, 'bath', "[sigh] Occupied. Still occupied. It's been eleven years, love. [chuckle] Use the sink."),
@@ -78,7 +78,7 @@ if __name__ == '__main__':
                 best = (score, a)
         a = shake(best[1], act.sr) if fx == 'shake' else best[1]
         sf.write(D + k + '_raw.wav', a, act.sr)
-        ffmpeg(D + k + '_raw.wav', D + k + '.wav', ('aecho=0.8:0.6:45|80|130:0.3|0.2|0.12,' if fx == 'bath' else 'agate=threshold=0.01:ratio=9,') + (LOW if fx == 'low' else '') + 'loudnorm=I=-17:TP=-2')
+        ffmpeg(D + k + '_raw.wav', D + k + '.wav', ('aecho=0.8:0.6:45|80|130:0.3|0.2|0.12,' if fx == 'bath' else 'agate=threshold=0.01:ratio=9,') + {'low': LOW, 'high': LOW.replace('0.82', '1.14')}.get(fx, '') + 'loudnorm=I=-17:TP=-2')
         loud = librosa.feature.rms(y=a, frame_length=2048, hop_length=512)[0]
         f0 = librosa.pyin(a, fmin=60, fmax=400, sr=act.sr)[0]
         f0 = f0[loud[:len(f0)] > loud.max() * .1]                 # the speakers hum a little in their pauses
