@@ -32,6 +32,7 @@ CAST = {
  'ida': ('f_ru', 1, .96, '', 'sigh', .2), 'grounded': ('m0', .9, .9, '', 'sigh', .3), 'other': ('m8', .95, .97, 'double', '', 0),
  'street_old': ('f9', .88, .96, 'shake', '', 0), 'street_lady': ('f_it2', 1.02, 1.03, '', '', 0), 'street_lass': ('f_pl', 1.06, 1.08, '', '', 0),
  'street_deep': ('m_ru', .95, .9, '', '', 0), 'street_light': ('m_it', 1.05, 1.06, '', '', 0), 'thought': ('m0', 1, 1, 'hall', '', 0),
+ 'delphine': ('f_pl', .93, .95, '', 'sniff', .25), 'reg': ('m7', .95, .98, '', 'gasp', .3),
  'trevor': ('m3', 1.15, 1.18, '', '', 0), 'mikes': ('m8', .94, .84, '', '', 0),
 }
 FX = {'': 'agate=threshold=0.01:ratio=9,', 'shake': 'agate=threshold=0.01:ratio=9,', 'bath': 'aecho=0.8:0.6:45|80|130:0.3|0.2|0.12,',

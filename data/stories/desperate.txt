@@ -1,0 +1,209 @@
+// Two people with a bad plan each, and a plate of free samples.
+
+// ------------------------------------------------------------ the nose
+? nose | Led by it
+1 Delphine has sold you her nose, and bought Marrowdust with the proceeds. Marrowdust goes up the nose. She'd like one back. Any nose.
+9 Delphine has a nose again. Whether it's the right one is between her and the nose.
+# delphine
+^ flag nose 9 -> well
+^ flag nose 1 -> dose
+^ -> hello
+= hello
+You look like somebody who could use a nose. This one's hardly been anywhere. I need something for a bag of Marrowdust, and I need it by about now.
+I'm not desperate. I'm punctual.
+> I'll take the nose. (Give her something from your bag.) [if: bag any] [do: give_any delphine; take_from delphine nose; set nose 1] -> sold
+> What does Marrowdust do? -> does
+> How do you take it? -> how
+> Keep your nose, Delphine. ->
+= does
+Everything goes slow and golden, and you understand furniture. Then it's Thursday and you've apologised to a wardrobe.
+> How do you take it? -> how
+> I'd hang on to the nose. ->
+= how
+Oh, it's ever so simple. You just get a little bit on your finger, and then you... Hm.
+> And then you what? -> think
+> (Say nothing. Let her get there.) -> think
+= think
+You put it... No, hang on. There's another way. There's bound to be another way. Could you come back in a minute? I've got to look at a diagram.
+> Take your time. [do: set nose_knew 1] ->
+> I'll still buy it. (Give her something from your bag.) [if: bag any] [do: give_any delphine; take_from delphine nose; set nose 1] -> sold
+> Would you rather have a cup of tea? [if: tea; flag nose_knew 1] [do: set nose 9; give smoker_lungs delphine] -> tea
+= sold
+Lovely doing business. Right. I've got the dust, I've got the evening off, I've got my little spoon. Now all I do is... Oh.
+> ...Oh. -> oh
+= oh
+Oh, for heaven's sake.
+> I'll keep an eye out for a nose. ->
+= dose
+I've dot do dose. I've got a whole bag of it, and do dose. Do dot laugh.
+I tried by ear. I can hear colours, but they're all beige.
+> Here. It's a nose. (Give her one from your bag.) [if: bag nose] [do: wear_from_bag delphine nose; set nose 9; give gold_teeth delphine] -> back
+> What if you didn't take it at all? [check: charm 45 quit dope] -> quit
+> I'm working on it. ->
+= dope
+That's a very dice thought. Do.
+> Worth a try. ->
+= quit
+Dot take it. Huh. I've had it three hours, and all it's done is sit there. By dother used to do that. Here. You have the bag, I'll have a sit down.
+> (Pour it down a drain. The drain sighs.) [do: set nose 9; set nose_quit 1; fever 6; give gold_teeth delphine] ->
+= back
+Oh, that's better. That's... Whose is this? It smells of somebody else's kitchen. They were happy. I don't think I want the dust now. I think I want soup.
+> Go and get soup, Delphine. ->
+= tea
+Do you know, I think I would. I nearly sold the thing you smell it with. Here, have my spare lungs. They were for the dust as well. I hadn't thought that through either.
+> Two sugars? ->
+= well
+I've taken up soup. It's the same people, but they sit down.
+Eleven days. I sold the little spoon. Somebody's stirring tea with it, and has no idea.
+> You look well. ->
+
+// ------------------------------------------------------------ one kidney, three owners
+? kidney | One careful owner. And two more
+1 Reg has sold the same kidney to three people: Kneeless Denise, Madam Suds and Mr. Filament. They'd all like it by tonight. Get each of them off his back. A story, a spare kidney, or the truth. Then tell Reg.
+9 Reg's kidney has been dealt with. Reg is still at large, about as large as he was.
+# reg
+^ flag ki_rat 1 -> caught
+^ flag kidney 9 -> after
+^ flag ki_a 1; flag ki_b 1; flag ki_c 1 -> clear
+^ flag kidney 1 -> waiting
+^ -> hello
+= hello
+Stand there. No, there. Left a bit. Perfect. You're a wall now. Has anybody been round asking about a kidney?
+> Which kidney? -> which
+> Should they have been? -> which
+> I'm not a wall. ->
+= which
+Beautiful kidney. One careful owner. I've sold it, you see. It went so well that I sold it again. And then a lady came in with a towel, and I got carried away.
+> You sold one kidney to three people? -> three
+= three
+I know how it sounds. But none of them ever asked. Not one of them said, "Reg, is this kidney seeing anybody else?"
+> I'll talk to them. [do: set kidney 1] -> deal
+> Why not sell them your other one? -> other
+> Good luck, Reg. ->
+= other
+That's a very personal question to ask a man who's hiding. Also I've sold that one.
+> I'll talk to them. [do: set kidney 1] -> deal
+> Good luck, Reg. ->
+= deal
+Denise by the quay, Suds at the Spa, Filament with the lamps. I don't mind what you say. Tell them I'm dead. Tell them I'm dead and it's catching.
+> Stay there, Reg. ->
+= waiting
+Is that them? It's you. You walk like three people.
+Don't look at me. Look at something else, and describe it loudly.
+> Still working on it. ->
+= clear
+All three? Really? So whose is it?
+> It's a timeshare now. You get it at weekends. [do: set kidney 9; give plain_kidney reg; give boxer_arm reg] -> share
+> Mine. I'll take it off your hands. [do: set kidney 9; give plain_kidney reg; give plain_kidney reg] -> mine
+= share
+Weekends. I've never had a kidney at weekends. I'm going to go to the seaside. Here, have this one to be going on with, and an arm. Don't ask who else has paid for the arm.
+> Who else has paid for the arm? ->
+= mine
+Take it. Take them both. I've never felt so light. Is that normal? I've gone a bit yellow, but I've gone yellow before.
+> Sit down, Reg. ->
+= after
+I've gone straight. I've got one customer now, and she only thinks she's two.
+I'm in lamps now. Well. I'm behind one.
+> Mind how you go, Reg. ->
+= caught
+They found me. All three, at once. They got talking. They've started a book club. They've got my kidney in the middle of the table, and I'm not invited.
+> Sorry, Reg. ->
+> What are they reading? -> book
+= book
+The receipt.
+> Ah. ->
+# denise
++ hello
+> It's about Reg's kidney. [if: flag kidney 1; flag ki_a 0; flag ki_rat 0] -> ki_d
+= ki_d
+I paid for that kidney with a very good elbow. He said it was resting. Where is he?
+> Here's a kidney. (Give her one from your bag.) [if: bag kidney] [do: give_slot denise kidney; set ki_a 1] -> ki_d2
+> He's dead. It's catching. [check: nerve 50 ki_d3 ki_d4] -> ki_d3
+> Would you share it? Mondays and Tuesdays? [check: charm 55 ki_d5 ki_d4] -> ki_d5
+> He's hiding behind a lamp post on the main street. [do: set ki_rat 1; set kidney 9; give plain_arm denise] -> ki_rat
+> Let me ask around. ->
+= ki_d2
+Ooh. It's heavier than he said. Tell him we're square. Tell him I still bend both ways, and I can reach him from either.
+> I'll tell him. [do: set ki_a 1] ->
+= ki_d3
+Dead? He only owed me a kidney. Oh, now I feel awful. Did he suffer? Could he have?
+> He went peacefully. Twice. [do: set ki_a 1] ->
+= ki_d4
+Pull the other one. It bends.
+> I'll come back. ->
+= ki_d5
+Mondays and Tuesdays. I do most of my drinking on a Friday. Go on, then. It can have a lie-in.
+> Very wise. [do: set ki_a 1] ->
+= ki_rat
+Behind a lamp post. He's wider than a lamp post. Here, have an arm, I'm going to go and fetch some people.
+> (Oh, Reg.) ->
+# suds
++ hello
+> It's about Reg's kidney. [if: flag kidney 1; flag ki_b 0; flag ki_rat 0] -> ki_s
+= ki_s
+It was going in the bath. People like a bit of something in the bath. He promised me it was single.
+> Here's a kidney. (Give her one from your bag.) [if: bag kidney] [do: give_slot suds kidney; set ki_b 1] -> ki_s2
+> It's got a fear of water. [check: nerve 50 ki_s3 ki_s4] -> ki_s3
+> Would you share it? Wednesdays and Thursdays? [check: charm 55 ki_s5 ki_s4] -> ki_s5
+> Let me ask around. ->
+= ki_s2
+That'll do nicely. Look at it go. It's doing lengths.
+> Mind the deep end. [do: set ki_b 1] ->
+= ki_s3
+The poor thing. And there I was with the tap running. Tell it there's no rush. Tell it there's a shallow bit.
+> I'll tell it. [do: set ki_b 1] ->
+= ki_s4
+I've been lied to by people with no clothes on, dear. You're not even trying.
+> I'll come back. ->
+= ki_s5
+Midweek's quiet. It can have the bath to itself. I'll put a little towel out.
+> That's kind. [do: set ki_b 1] ->
+# filament
++ hello
+> It's about Reg's kidney. [if: flag kidney 1; flag ki_c 0; flag ki_rat 0] -> ki_f
+= ki_f
+Ah, the kidney. I was going to put a bulb in it. A warm sort of glow, for a hallway. I've told the customer. I've told the hallway.
+> Here's a kidney. (Give him one from your bag.) [if: bag kidney] [do: give_slot filament kidney; set ki_c 1] -> ki_f2
+> It's the wrong voltage. [check: nerve 50 ki_f3 ki_f4] -> ki_f3
+> Would you share it? Fridays? [check: charm 55 ki_f5 ki_f4] -> ki_f5
+> Let me ask around. ->
+= ki_f2
+Hold it up. Hold it up to the light. Oh, yes. That's sixty watts, if it's a day.
+> Happy to help. [do: set ki_c 1] ->
+= ki_f3
+Wrong voltage! And he looked me in the eye. I could've lost a hallway.
+> You're welcome. [do: set ki_c 1] ->
+= ki_f4
+I've been in kidneys for nineteen years. Don't talk to me about voltage.
+> I'll come back. ->
+= ki_f5
+Fridays. Well. Nobody needs a hallway every day.
+> Exactly. [do: set ki_c 1] ->
+
+// ------------------------------------------------------------ the Wet Market's free samples
+@ samples | The sample plate | 68.3 1.0 -53.1 0 | tongue 0.16 0 | Have a free sample
+# samples
+^ fresh samples -> plate
+^ -> empty
+= plate
+FREE SAMPLES. ONE EACH. WE KNOW WHAT YOU LOOK LIKE. There are three cubes of something on a plate, with little flags in.
+> (The one with the red flag.) [do: today samples; calm 8] -> red
+> (The one with the blue flag.) [do: today samples; fever 8] -> blue
+> (The one with the flag that says SORRY.) [do: today samples; give_odd] -> sorry
+> (Leave it for somebody who needs it.) ->
+= red
+It tastes like a Sunday at your grandmother's. You don't know if it's the flavour, or if it's her.
+> (Put the flag back.) ->
+= blue
+It tastes of a long argument, and you can tell who was winning. Your ears go hot.
+> (Put the flag back.) ->
+= sorry
+It isn't a cube. It's the corner of something. You pull, and it keeps coming. The trader looks the other way, like a gentleman.
+> (Put it in your bag.) ->
+= empty
+The plate's empty. Somebody has written ONE EACH on it again, larger.
+> (Lick the plate.) -> lick
+> (Walk on.) ->
+= lick
+It says ONE EACH on your tongue now.
+> (Worth it.) ->

@@ -53,7 +53,7 @@ static func dress(rig: CharacterRig, body: Body, worn: Dictionary) -> void:
 		var slot: String = kind["slot"]
 		var wants: String = Body.SOCKETS[socket]
 		var look := World.look(part["owner"] if part["owner"] != "house" else "tony")
-		var outfit: String = kind.get("outfit", look["outfit"])
+		var outfit: String = kind.get("outfit", (look.get("wear", {}) as Dictionary).get(String(socket), look["outfit"]))
 		if slot == wants and not (kind.has("visual") and slot in ["hand", "foot"]):
 			rig.attach(socket, look["head"] if slot == "head" else outfit)
 		elif wants in ["hand", "foot"] and slot in ["hand", "foot"] and not kind.has("visual"):

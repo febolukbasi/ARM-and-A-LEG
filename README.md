@@ -83,7 +83,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M6: Windows version (preset "Windows" in `export_presets.cfg`; needs the Godot 4.8 export templates; never yet started on a real Windows PC)
 - [x] M7-M8: 45+ people with conversations, special part powers, the city (shops you walk into, train, weather, animals)
 - [x] M9: seven more gambling games
-- [x] M10: 45 quests, jobs, dark market, the diner storyline, city events
+- [x] M10: 46 quests, jobs, dark market, the diner storyline, city events
 - [x] M11: eleven trials, police station, the Collectors, the Face Swapper, the plane
 - [x] M12: main story, six endings, settings, five side modes, playing together
 - [x] Voices for everybody (made by computer; the owner has yet to judge them)

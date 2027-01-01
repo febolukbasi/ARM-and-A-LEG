@@ -578,7 +578,27 @@ func _jobs() -> void:
 	check(story.appetite(id) < first, "the fourth ear is worth less than the first")
 
 
+func _near(who: String) -> void:
+	var at: Array = world.people[who]["place"]
+	_go(Vector3(at[0], at[1], at[2] + (-1.2 if at[2] > 0 else 1.2)))
+
+
 func _quests() -> void:
+	for who: String in ["barry", "roland", "delphine", "palm"]:
+		check(world.body(who).part_in(&"head") != 0, "%s has a real body to work on" % who)
+	# one kidney, three owners; and the nose
+	for f: String in ["ki_a", "ki_b", "ki_c"]:
+		world.flags[f] = 1
+	world.flags["kidney"] = 1
+	_near("reg")
+	link.to_host("talk", {"who": "reg"})
+	check(_say("It's a timeshare") and world.flag("kidney") == 9, "Reg's kidney is shared out")
+	_near("delphine")
+	world.touch(world.ledger.create("gold_teeth", "house", "bag:p1"))
+	link.to_host("talk", {"who": "delphine"})
+	check(_say("I'll take the nose") and world.body("delphine").part_in(&"nose") == 0 and world.body("delphine").part_in(&"tongue") != 0 and world.bag("p1").any(func(id: int) -> bool: return world.ledger.part(id)["owner"] == "delphine"), "Delphine sells her own nose")
+	link.to_host("talk", {"who": "delphine"})
+	check(_say("Here. It's a nose") and world.body("delphine").part_in(&"nose") != 0 and world.flag("nose") == 9, "and gets one back")
 	# Barry's date
 	_go(Vector3(0, 0.15, 9.0))
 	link.to_host("talk", {"who": "barry"})

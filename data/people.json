@@ -1460,5 +1460,42 @@
 				3.4
 			]
 		]
+	},
+	"delphine": {
+		"name": "Delphine",
+		"outfit": "glamour",
+		"head": "driver",
+		"nerves": 0.5,
+		"gait": {
+			"sway": 0.06
+		},
+		"lines": [
+			"I'm not desperate. I'm punctual."
+		],
+		"place": [
+			-25.2,
+			0.15,
+			5.35,
+			3.14159
+		]
+	},
+	"reg": {
+		"name": "Reg",
+		"outfit": "knit",
+		"head": "baker",
+		"nerves": 0.9,
+		"gait": {
+			"stoop": 0.3,
+			"shiver": 0.3
+		},
+		"lines": [
+			"I'm not here. You're a wall."
+		],
+		"place": [
+			27.0,
+			0.15,
+			-4.55,
+			0
+		]
 	}
 }
