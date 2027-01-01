@@ -208,3 +208,4 @@ Done tonight: six more shops, seven more gambling games, and stage 5: 38 quests,
 - New look for every screen (1 Jan, the owner disliked the old one): start screen with the live table behind it, `BodyChart` (your body laid out, click to bet), part pictures in `assets/ui/parts` (made by `tools/parts/bake_icons.gd`, rerun it for a new kind of part), one pink main button per screen, no boxes in boxes, Esc closes the top screen (`GameHud.way_out`). Shared pieces are static functions in `game_hud.gd`: use those for anything new.
 - The journal scrolls, puts the main story first and has a lead for day one. Co-op saves can be carried on by the host (`Link.recall`).
 - Windows version v4 (1 Jan, 15:30) has all of this; v3 is out of date. Next: what the owner finds in the one playtest.
+- **First playtest done (v4): the owner's feedback is in `docs/FEEDBACK_1.md`. Do not act on it until they say so.**
