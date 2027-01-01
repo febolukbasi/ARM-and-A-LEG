@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs|crime|end]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs|crime|end|sports]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs", "crime", "end"]:
+	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs", "crime", "end", "sports"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -350,6 +350,55 @@ func _end() -> void:
 func _lose_some() -> void:
 	for s: StringName in [&"ear_l", &"foot_l", &"kidney_r"]:
 		world.body("p1").lose(s, "bag:tony")
+
+
+func _sports() -> void:
+	# every message a player can send is one the network lets through
+	var find := RegEx.create_from_string("Link\\.to_host\\(\"([a-z_]+)\"")
+	for f: String in DirAccess.get_files_at("res://scripts/game"):
+		if f.ends_with(".gd"):
+			for m in find.search_all(FileAccess.get_file_as_string("res://scripts/game/" + f)):
+				check(link.KINDS.has(m.get_string(1)), "%s sends %s, which guests may send" % [f, m.get_string(1)])
+	var w: CharacterBody3D = town.walker
+	for which: String in story.modes.SECONDS:
+		_go(Vector3(0, 0.1, 1.5))
+		await _wait(0.1)
+		var bag: int = world.bag("p1").size()
+		story._do("p1", "sports", "mode " + which)
+		check(story.modes.mode == which, which + " starts")
+		check(story.modes.begin("race") != "", "only one game at a time")
+		await _wait(0.3)
+		if which == "race":
+			check(w.wheels, "you get wheels")
+		for i in 3500:
+			if story.modes.mode == "":
+				break
+			if which == "surgery":
+				if i == 3:
+					var ear: int = world.bag("p1").filter(func(id: int) -> bool: return world.ledger.kind_of(id) == "plain_ear")[0]
+					link.to_host("sew", {"part": ear, "socket": &"ear_l", "stitches": [Vector2(0.1, 0.5), Vector2(0.3, 0.5), Vector2(0.5, 0.5), Vector2(0.7, 0.5), Vector2(0.9, 0.5)]})
+					story.modes.left = 0.3
+			else:
+				var to: Vector3 = story.modes._target("p1")
+				var here: Vector3 = story.where("p1")
+				if which == "tied" and story.modes.flat(story.modes._at("@kev"), here) > 1.5:
+					to = here                                                       # waits for his cousin
+				_go(here + (Vector3(to.x, 0.1, to.z) - here).limit_length(0.25 if which == "tied" else 2.0))
+			await _wait(0.03)
+		check(story.modes.mode == "" and world.bag("p1").size() > bag - (1 if which == "surgery" else 0), which + " can be won")
+		check(not w.wheels and story.actors.is_empty(), which + " tidies up")
+	# left alone, every game ends by itself
+	for which: String in story.modes.SECONDS:
+		_go(Vector3(0, 0.1, 30))
+		story.modes.begin(which)
+		story.modes.left = 0.1
+		await _wait(0.3)
+		check(story.modes.mode == "", which + " ends when the time is up")
+	var b: Body = world.body("p1")
+	for n in 6:
+		check(story.modes.get_script() != null and load("res://scripts/game/friends_host.gd").emote(b, n) != "", "gesture %d" % n)
+	w.fly(0.0, true)
+	check(w.velocity.length() > 8.0, "people fly when thrown")
 
 
 func _jobs() -> void:

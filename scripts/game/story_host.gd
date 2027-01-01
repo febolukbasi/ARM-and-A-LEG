@@ -30,6 +30,7 @@ var trials: Dictionary = {}
 var trial: Trial
 var defendant := ""
 var _screened := false
+var modes: ModesHost
 var _spare: Array = []
 var shifts: Dictionary = {}
 var night: NightHost
@@ -322,6 +323,10 @@ func _do(person: String, who: String, what: String) -> void:
 			set_flag("hours", World.flag("hours") + 1)
 			if World.flag("night") < 3:
 				set_flag("night", 2 if World.flag("hours") >= 4 else 1)
+		"mode":
+			var no := modes.begin(w[1])
+			if no != "":
+				tell(person, no)
 		"build_other": _build_other()
 		"final":
 			if World.flag("chase") == 1 or not (poker as PokerHost).between_hands():

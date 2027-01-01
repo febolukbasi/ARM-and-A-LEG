@@ -10,6 +10,8 @@ var camera := Camera3D.new()
 var rig: CharacterRig
 var worn: Dictionary = {}
 var frozen := false
+var wheels := false
+var carried_by: Node3D                                               # on a friend's shoulders, or under their arm
 var riding := false                                                  # in the car, which moves for you
 var _pitch := 0.0
 var _eye := 1.6
@@ -21,6 +23,7 @@ var _step_side := false
 var _push := Vector3.ZERO
 var _stun := 0.0
 var _kick := 0.0
+var _flying := 0.0
 
 
 func _ready() -> void:
@@ -81,6 +84,16 @@ static func body_has(kind: String) -> bool:
 	return World.body(Link.me).has_kind(kind)
 
 
+## Off your friend: set down gently, or thrown the way they were facing.
+func fly(turn: float, thrown: bool) -> void:
+	carried_by = null
+	floor_snap_length = 0.0
+	if thrown:
+		_flying = 2.5
+		velocity = Basis(Vector3.UP, turn) * Vector3(0, 4.6, -9.5)
+		global_position += Vector3(0, 0.35, 0)
+
+
 func push(by: Vector3) -> void:
 	_push = by
 
@@ -110,6 +123,19 @@ func jump(roll := randf()) -> void:
 func _physics_process(delta: float) -> void:
 	if riding:
 		return
+	if carried_by != null and is_instance_valid(carried_by):
+		var small := World.body(Link.me).movement() == "roll"
+		global_position = carried_by.global_position + carried_by.global_basis * (Vector3(0.34, 0.95, 0.25) if small else Vector3(0, 1.05, -0.12))
+		velocity = Vector3.ZERO
+		if not frozen:
+			var turn := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+			rotation.y -= turn.x * delta * 2.6
+			_pitch = clampf(_pitch - turn.y * delta * 2.0, -1.35, 1.35)
+		_bob(World.body(Link.me).movement(), 0.0, delta)
+		rig.speed = 0.0
+		_look_for_things()
+		_tell_others(delta, 0.0)
+		return
 	var body := World.body(Link.me)
 	var way := body.movement()
 	var wish := Vector2.ZERO
@@ -122,8 +148,14 @@ func _physics_process(delta: float) -> void:
 		_pitch = clampf(_pitch - turn.y * delta * 2.0, -1.35, 1.35)
 	var top := 3.0 * body.pace() * (1.55 if Input.is_action_pressed("run") and way in ["walk", "hop"] else 1.0)
 	var goal := basis * Vector3(wish.x, 0, wish.y) * top
-	velocity.x = move_toward(velocity.x, goal.x, delta * 14.0)
-	velocity.z = move_toward(velocity.z, goal.z, delta * 14.0)
+	if wheels:                                                               # quick, and bad at corners
+		goal = basis * Vector3(wish.x * 0.25, 0, wish.y) * 5.8
+	var hold := 14.0 if not wheels else 5.0
+	if _flying > 0.0:
+		_flying = maxf(0.0, _flying - delta) if not is_on_floor() else 0.0
+		hold = 0.5
+	velocity.x = move_toward(velocity.x, goal.x, delta * hold)
+	velocity.z = move_toward(velocity.z, goal.z, delta * hold)
 	if body_has("dancer_leg") and wish.length() > 0.1:                      # it refuses to simply walk
 		var beat := sin(_phase * 0.5)
 		velocity += basis.x * beat * delta * 16.0
@@ -140,6 +172,10 @@ func _physics_process(delta: float) -> void:
 	_bob(way, speed, delta)
 	rig.speed = speed
 	_look_for_things()
+	_tell_others(delta, speed)
+
+
+func _tell_others(delta: float, speed: float) -> void:
 	_sent += delta
 	if _sent > 0.06:
 		_sent = 0.0

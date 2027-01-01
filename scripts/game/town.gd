@@ -11,6 +11,7 @@ const INTRO: Array[String] = ["Tick.", "Tick. That isn't your heart.", "Your hea
 
 var walker: Walker
 var table: Node3D
+var friends: Friends
 var host: TownHost
 var people: Pedestrians
 var _others: Dictionary = {}
@@ -141,6 +142,12 @@ func _ready() -> void:
 		story.jobs = JobsHost.new()
 		story.jobs.story = story
 		add_child(story.jobs)
+		story.modes = ModesHost.new()
+		story.modes.story = story
+		add_child(story.modes)
+		var together := FriendsHost.new()
+		together.story = story
+		add_child(together)
 		story.city = CityHost.new()
 		story.city.story = story
 		add_child(story.city)
@@ -153,6 +160,11 @@ func _ready() -> void:
 	table.connect("stood_up", _stood_up)
 	_make_uses()
 	_make_night_things()
+	friends = Friends.new()
+	friends.town = self
+	friends.walker = walker
+	friends.screen = _screen
+	add_child(friends)
 	powers = Powers.new()
 	powers.town = self
 	powers.walker = walker
@@ -715,6 +727,8 @@ func _event(e: Dictionary) -> void:
 				_others.erase(e["who"])
 		"job":
 			_things.job(e)
+		"say", "asked", "ride", "trip", "wheels":
+			friends.event(e, _others)
 		"subtitle":
 			subtitle(e["text"])
 		"cards":
@@ -813,6 +827,9 @@ func _on_stream(person: String, data: Array) -> void:
 		tag.pixel_size = 0.002
 		tag.outline_size = 10
 		rig.add_child(tag)
+		Usable.make(rig, Vector3(0, 0.9, 0), Vector3(0.7, 1.8, 0.7), World.person_name(person), func() -> void:
+			_open_papers(friends.menu(person))
+			_place_papers())
 		_others[person] = {"rig": rig, "worn": {}, "to": data[0], "turn": 0.0}
 		PartModel.dress(rig, World.body(person), _others[person]["worn"])
 	var o: Dictionary = _others[person]
@@ -1138,7 +1155,7 @@ func _make_screen() -> void:
 	_pause.add_child(box)
 	GameHud.button(box, "Carry on", toggle_pause)
 	var l := Label.new()
-	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only)\nMouse or right stick: look"
+	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only)\nWith friends: " + Friends.KEYS + "\nMouse or right stick: look"
 	box.add_child(l)
 	var two := GridContainer.new()
 	two.columns = 2

@@ -154,6 +154,45 @@ func _alone() -> void:
 
 
 ## role: "host", "join1", "join2"... many: how many people should turn up.
+## join1 talks, climbs on the host, is thrown, and a part changes bags.
+func _friends(role: String, many: int) -> void:
+	if role == "join1":
+		link.to_host("say", {"text": "Hello"})
+		link.to_host("emote", {"n": 0})
+	check(await _until(func() -> bool: return town.friends._lines.size() >= 1, 10), role + " hears people talk")
+	await _wait(0.5)
+	var p1 := "p1"
+	if role == "host":
+		for p: String in link.roster:
+			if link.roster[p]["name"] == "join1":
+				p1 = p
+		var id: int = world.ledger.create("plain_nose", "p1", "bag:p1")
+		world.touch(id)
+		town.walker.global_position = Vector3(20, 0.2, 1.0)
+		await _until(func() -> bool: return town._others[p1]["to"].distance_to(town.walker.global_position) < 1.6 and town.friends._load == p1, 15)
+		check(town.friends._load == p1, "the host is carrying join1")
+		town.walker.global_position = Vector3(28, 0.2, 1.0)
+		await _until(func() -> bool: return (town._others[p1]["to"] as Vector3).distance_to(Vector3(28, 1.2, 1.0)) < 1.2, 8)
+		check((town._others[p1]["to"] as Vector3).distance_to(Vector3(28, 1.2, 1.0)) < 1.2, "join1 comes along")
+		link.to_host("give", {"who": p1, "part": id})
+		check(world.ledger.place_of(id) == "bag:" + p1, "a part is lent")
+		link.to_host("throw", {"turn": 0.0})
+		await _until(func() -> bool: return (town._others[p1]["to"] as Vector3).z < -1.5, 8)
+		check((town._others[p1]["to"] as Vector3).z < -1.5 and town.friends._load == "", "join1 is thrown")
+		link.to_host("swipe", {"who": p1})
+		await _until(func() -> bool: return world.ledger.place_of(id) == "bag:p1", 8)
+		check(world.ledger.place_of(id) == "bag:" + p1 or world.ledger.place_of(id) == "bag:p1", "nothing is lost")
+	elif role == "join1":
+		await _until(func() -> bool: return (town._others["p1"]["to"] as Vector3).x > 19.0, 15)
+		town.walker.global_position = Vector3(20.8, 0.2, 1.0)
+		await _wait(0.6)
+		link.to_host("ride", {"who": "p1"})
+		check(await _until(func() -> bool: return town.walker.carried_by != null, 8), "join1 climbs on")
+		check(await _until(func() -> bool: return town.walker.carried_by == null, 20), "and comes off again")
+		await _wait(2.5)
+	await _wait(1.0)
+
+
 func _together(role: String, many: int) -> void:
 	link.my_name = role
 	link.set_token("town-test-" + role)
@@ -175,6 +214,7 @@ func _together(role: String, many: int) -> void:
 	for friend: String in people:
 		check(absf((town._others[friend]["rig"] as Node3D).position.x - (place.call(friend) as float)) < 0.3, "%s sees %s in the right place" % [role, friend])
 		check(world.ledger.parts_at("body:%s/" % friend).size() == 27, "%s knows what %s is made of" % [role, friend])
+	await _friends(role, many)
 	town._sit()
 	if role == "host":
 		town.table.get_node("Host").quick = true

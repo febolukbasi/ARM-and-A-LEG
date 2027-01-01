@@ -277,6 +277,21 @@ func _run() -> void:
 				await _shot("x_%s_out" % shop)
 				await _look(Vector3(mid - 2.0, 0.15, -6.9), Vector3(mid + 1.0, 1.15, -11.6), 0.6)
 				await _shot("x_" + shop)
+		"z":
+			world.clock = 60.0
+			await _look(Vector3(-5.3, 0.15, 3.6), Vector3(-5.6, 1.4, 5.4), 0.5)
+			await _shot("z_sports")
+			_others_shot()
+			await _look(Vector3(2, 0.1, 1.5), Vector3(0, 0.9, -1.2), 1.0)
+			await _shot("z_wheels")
+			town.toggle_pause()
+			await _wait(0.3)
+			await _shot("z_settings")
+			town.toggle_pause()
+			link.to_host("say", {"text": "Is this your leg?"})
+			story.modes.begin("hunt")
+			await _wait(0.6)
+			await _shot("z_hunt")
 		"x":
 			world.clock = 60.0
 			for a: Array in [["rope", Vector3(0.6, 0.15, 12.9), Vector3(-0.15, 1.4, 17)]]:
@@ -329,3 +344,10 @@ func _run() -> void:
 					await _look(f + Vector3(2.4, 0, 1.6), f + Vector3(0, 0.9, 0), 0.2)
 					await _shot("p_street%d" % i)
 	quit()
+
+
+func _others_shot() -> void:
+	town._on_stream("p2", [Vector3(0, 0.1, -1.2), 0.4, 0.0, 1])
+	town.friends.event({"type": "wheels", "who": "p2", "on": true}, town._others)
+	town._on_stream("p3", [Vector3(-1.5, 1.15, -1.3), 0.4, 0.0, 1])
+	town._on_stream("p4", [Vector3(-1.5, 0.1, -1.2), 0.4, 0.0, 1])

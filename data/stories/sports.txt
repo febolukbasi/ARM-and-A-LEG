@@ -1,0 +1,12 @@
+// The Marrow Games: side modes for one to six. They run in scripts/game/modes_host.gd.
+@ sports | The Marrow Games | -3.7 0.15 5.3 3.1416 | board 1 0 | Read the noticeboard | flag never 0
+# sports
+^ -> list
+= list
+THE MARROW GAMES! Everybody in town plays. Bring what you've got. You may not leave with it.
+> The Great Limb Hunt. [do: mode hunt] ->
+> Wheelchair Derby. [do: mode race] ->
+> Three-Legged Getaway. [do: mode tied] ->
+> Competitive Surgery. [do: mode surgery] ->
+> Capture the Kidney. [do: mode kidney] ->
+> (Walk on.) ->

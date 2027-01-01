@@ -14,6 +14,7 @@ const CHOICES: Dictionary = {                                         # name: [t
 	"blood": ["Blood", ["Red", "Custard"], 0, "Custard is yellow, and there's less of it."],
 	"calm": ["Wobble", ["Yes", "No"], 0, "Fever bending the picture, and your head bobbing as you walk."],
 	"flash": ["Flashing lights", ["Yes", "No"], 0, ""],
+	"friends": ["Friends taking parts", ["Not allowed", "Ask first", "Chaos"], 1, "Only from your bag, never off your body. The host's choice counts."],
 	"rivals": ["Opponents", ["Kind", "Usual", "Cruel"], 1, "How well they hide their faces, and how often they cheat. The host's choice counts."]}
 
 var values: Dictionary = {}

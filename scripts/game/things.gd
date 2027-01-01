@@ -51,7 +51,7 @@ func show_all() -> void:
 func job(e: Dictionary) -> void:
 	_text = e["text"]
 	_left = e["left"]
-	_finger.visible = _text != ""
+	_finger.visible = _text != "" and e.get("point", true)
 	_finger.position = (e["at"] as Vector3) + Vector3(0, 2.6, 0)
 	_job.visible = _text != ""
 
