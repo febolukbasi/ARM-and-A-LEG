@@ -40,7 +40,7 @@ func moves() -> Array:
 func act(d: Dictionary) -> void:
 	if over != "":
 		return
-	var harder := randf_range(4.5, 9.0)
+	var harder := randf_range(4.0, 8.0)
 	match str(d.get("do", "")):
 		"stare": dry += stare()
 		"squint":

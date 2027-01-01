@@ -634,6 +634,12 @@ func _quests() -> void:
 	# Ferris
 	_go(Vector3(-7.6, 0.15, -3.4))
 	link.to_host("talk", {"who": "ferris"})
+	await _wait(0.5)
+	var jaw := 0.0
+	for k in 40:
+		await process_frame
+		jaw = maxf(jaw, town._speaker.face.get_shape(&"jaw_open"))
+	check(town._speaker.find_children("*", "AudioStreamPlayer3D", true, false).size() == 1 and jaw > 0.1, "Ferris is heard, and his mouth moves (%.2f)" % jaw)
 	check(_say("Would a cup") and _say("I'll put"), "Ferris would like tea")
 	link.to_host("tea")
 	link.to_host("talk", {"who": "ferris"})

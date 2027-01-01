@@ -304,9 +304,13 @@ func _tell(who: String) -> void:
 func _caption(who: String, text: String, seconds: float) -> void:
 	var l: Label3D = _captions[who]
 	l.text = text
-	get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if is_instance_valid(l) and l.text == text:
-			l.text = "")
+	get_tree().create_timer(seconds).timeout.connect(_uncaption.bind(who, text))
+
+
+func _uncaption(who: String, text: String) -> void:
+	var l: Variant = _captions.get(who)
+	if is_instance_valid(l) and l.text == text:
+		l.text = ""
 
 
 func _bark(who: String, about: String, chance: float) -> void:

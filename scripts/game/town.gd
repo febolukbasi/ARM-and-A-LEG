@@ -1255,6 +1255,9 @@ func note(text: String) -> void:
 
 func _fade(l: Label, text: String, seconds: float) -> void:
 	l.text = text
-	get_tree().create_timer(seconds).timeout.connect(func() -> void:
-		if is_instance_valid(l) and l.text == text and _intro < 0:
-			l.text = "")
+	get_tree().create_timer(seconds).timeout.connect(_faded.bind(l, text))
+
+
+func _faded(l: Label, text: String) -> void:
+	if l.text == text and _intro < 0:
+		l.text = ""
