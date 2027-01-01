@@ -25,7 +25,9 @@ func _ready() -> void:
 	for i in CAST.size():
 		var gary: bool = CAST[i][0] == "gary"
 		var look := {"outfit": CAST[i][1], "head": CAST[i][0], "tint": DYES[i % DYES.size()] if i % 3 == 0 else Color.WHITE, "nerves": 0.1,
-			"gait": {"sway": rng.randf_range(0.0, 0.10), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.22), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)}}
+			"gait": {"sway": rng.randf_range(0.0, 0.10), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.22), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)},
+			"size": rng.randf_range(0.90, 1.10), "build": {"width": rng.randf_range(0.86, 1.18), "depth": rng.randf_range(0.84, 1.45), "limbs": rng.randf_range(0.84, 1.18)},
+			"pose": ["", "", "crossed", "hips", "one_hip", "behind", "clasped"].pick_random(), "ease": ["", "l", "r"].pick_random()}
 		if i > 0:                                                            # one a frame, so nobody's screen freezes
 			await get_tree().process_frame
 			if not is_inside_tree():
@@ -57,7 +59,9 @@ func _ready() -> void:
 		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + FAMILY[i][2], func() -> void: chat(id))
 	for i in SQUARE.size():                                                 # the square has its own regulars, walking round the Kneecap
 		var look := {"outfit": SQUARE[i][1], "head": SQUARE[i][0], "tint": DYES[(i + 3) % DYES.size()] if i % 3 == 0 else Color.WHITE, "nerves": 0.1,
-			"gait": {"sway": rng.randf_range(0.0, 0.12), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.25), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)}}
+			"gait": {"sway": rng.randf_range(0.0, 0.12), "bounce": rng.randf_range(0.5, 1.6), "stoop": rng.randf_range(-0.05, 0.25), "swing": rng.randf_range(0.5, 1.2), "pace": rng.randf_range(0.9, 1.1)},
+			"size": rng.randf_range(0.90, 1.10), "build": {"width": rng.randf_range(0.86, 1.18), "depth": rng.randf_range(0.84, 1.45), "limbs": rng.randf_range(0.84, 1.18)},
+			"pose": ["", "", "crossed", "hips", "one_hip", "behind", "clasped"].pick_random(), "ease": ["", "l", "r"].pick_random()}
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return

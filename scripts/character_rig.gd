@@ -16,6 +16,17 @@ const SOLE := 0.085
 const HEAD_SCALE := 1.12
 const GAIT: Dictionary = {"sway": 0.04, "bounce": 1.0, "swing": 1.0, "stoop": 0.0, "pace": 1.0, "shiver": 0.0, "noodle": 0.0}
 
+## How people stand when nothing's happening: left shoulder, left elbow, right shoulder, right elbow.
+const POSES: Dictionary = {
+	"crossed": [Vector3(-0.62, 0, 0.10), Vector3(-1.52, -1.25, 0), Vector3(-0.50, 0, 0.10), Vector3(-1.62, -1.20, 0)],
+	"hips": [Vector3(0.12, 0, 0.72), Vector3(-1.45, -1.75, 0), Vector3(0.12, 0, 0.72), Vector3(-1.45, -1.75, 0)],
+	"one_hip": [Vector3(0.12, 0, 0.72), Vector3(-1.45, -1.75, 0), Vector3(-0.05, 0, 0.12), Vector3(-0.22, 0, 0)],
+	"behind": [Vector3(0.24, 0, 0.18), Vector3(-0.75, -2.05, 0), Vector3(0.24, 0, 0.18), Vector3(-0.70, -2.05, 0)],
+	"clasped": [Vector3(-0.28, 0, 0.10), Vector3(-0.72, -1.00, 0), Vector3(-0.28, 0, 0.10), Vector3(-0.78, -1.00, 0)],
+	"chin": [Vector3(-0.50, 0, 0.06), Vector3(-1.55, -1.20, 0), Vector3(-0.72, 0, 0.05), Vector3(-2.20, -0.35, 0)],
+	"ready": [Vector3(-0.05, 0, 0.42), Vector3(-0.55, -0.20, 0), Vector3(-0.05, 0, 0.42), Vector3(-0.55, -0.20, 0)],
+}
+
 ## Metres per second. The animation follows this; the owner moves the node.
 var speed := 0.0
 ## 0 is fine, 1 is a bad limp on that side.
@@ -28,6 +39,10 @@ var seat := 0.62
 var hold_l := false
 var hold_r := false
 var _tell := 0.0
+## One of POSES, or nothing. "ease" is the leg that's having a rest.
+var pose := ""
+var ease_leg := ""
+var build: Dictionary = {"width": 1.0, "depth": 1.0, "limbs": 1.0}
 var gait: Dictionary = GAIT.duplicate()
 var face: FaceRig
 var hips: Node3D
@@ -55,6 +70,9 @@ static func create(person: Dictionary) -> CharacterRig:
 
 func dress(person: Dictionary) -> void:
 	gait.merge(person.get("gait", {}) as Dictionary, true)
+	pose = person.get("pose", "")
+	ease_leg = person.get("ease", "")
+	build.merge(person.get("build", {}) as Dictionary, true)
 	var outfit: String = person["outfit"]
 	var dye: Variant = person.get("tint", Color.WHITE)
 	_tint = dye if dye is Color else Color(dye[0], dye[1], dye[2])                # data files have no colours, only numbers
@@ -70,10 +88,10 @@ func dress(person: Dictionary) -> void:
 		if side == "r":
 			up_half.scale.x = -1.0
 			low_half.scale.x = -1.0
-		var shoulder := _joint(up_half, "shoulder_" + side, Vector3(0.198, 0.395, -0.004))
+		var shoulder := _joint(up_half, "shoulder_" + side, Vector3(0.198 * float(build["width"]), 0.395, -0.004))
 		var elbow := _joint(shoulder, "elbow_" + side, Vector3(0, -0.285, -0.003))
 		_joint(elbow, "wrist_" + side, Vector3(0, -HAND_AT, 0.002))
-		var hip := _joint(low_half, "hip_" + side, Vector3(0.098, -0.095, -0.004))
+		var hip := _joint(low_half, "hip_" + side, Vector3(0.098 * float(build["width"]), -0.095, -0.004))
 		var knee := _joint(hip, "knee_" + side, Vector3(0, -THIGH, 0))
 		_joint(knee, "ankle_" + side, Vector3(0, -SHIN, -0.006))
 	for socket in SOCKETS:
@@ -315,6 +333,9 @@ func _pose_arms(moving: float, legs: int, ease_in: float) -> void:
 		if gait["shiver"] > 0.0 and _gesture < 0.5 and legs > 0:          # hugging himself against the cold
 			goal_s = Vector3(-0.50 + 0.04 * sin(ph) * moving, 0.0, -0.02)
 			goal_e = Vector3(-1.75 + 0.05 * sin(_time * 40.0 + i), -0.75, 0.0)
+		if pose != "" and moving < 0.05:
+			goal_s = (POSES[pose][i * 2] as Vector3) + Vector3(0.012 * sin(_time * 1.7), 0, 0)
+			goal_e = POSES[pose][i * 2 + 1]
 		if legs == 0 and not sitting:                                        # pulling along the floor
 			goal_s = Vector3(-1.9 - 0.45 * sin(ph) * minf(moving, 1.0), 0.0, 0.30)
 			goal_e = Vector3(-0.7 + 0.4 * sin(ph) * minf(moving, 1.0), 0.0, 0.0)
@@ -356,6 +377,10 @@ func _pose_leg(side: String, ph: float, moving: float, legs: int, hurt: float, e
 	var noodle: float = gait["noodle"]
 	if noodle > 0.0:
 		k = lerpf(k, sin(ph * 1.0 + 0.6) * 0.9 * minf(moving, 1.0) + 0.25 * sin(_time * 1.9), noodle)
+	if ease_leg == side and legs == 2 and moving < 0.05:
+		h = -0.20
+		k = 0.36
+		spread = 0.09
 	if sitting:
 		h = -1.50
 		k = 1.45
@@ -408,6 +433,10 @@ func _joint(parent: Node3D, joint_name: String, at: Vector3) -> Node3D:
 
 func _piece(kind: String, piece: String) -> Node3D:
 	var node := (load(PIECES % [kind, piece]) as PackedScene).instantiate() as Node3D
+	if piece in ["torso", "pelvis"]:                                         # thickness only, so the joints still meet
+		node.scale = Vector3(build["width"], 1.0, build["depth"])
+	elif piece.begins_with("arm") or piece.begins_with("leg"):
+		node.scale = Vector3(build["limbs"], 1.0, build["limbs"])
 	if _tint != Color.WHITE and piece != "hand" and piece != "foot":        # dyed clothes, one material per colour
 		for m: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 			var key := "%s_%s_%s" % [kind, piece, _tint.to_html()]

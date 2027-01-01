@@ -155,6 +155,14 @@ static func street(into: Node3D) -> void:
 	_wardrobe(into, Vector3(5.2, FLOOR, 14.6))
 	for i in 6:
 		_lamp_post(into, Vector3(-27.0 + i * 10.8, FLOOR, 3.75 if i % 2 == 0 else -3.75), 1.0 if i % 2 == 0 else -1.0, i)
+	var boss := BackRoom.bulb(into, Vector3(5.9, 2.5, -56.9), Color(1.0, 0.45, 0.35), 1.5, 4.5)      # Mama Femur likes it low and red
+	boss.distance_fade_enabled = true
+	boss.distance_fade_begin = 28.0
+	for x: float in [-19.2, 8.5, -25.2]:                                      # so the people who stand here can be seen
+		Dressing.sconce(into, Vector3(x, 2.55, 5.86), PI, Color(1.0, 0.72, 0.42), false)
+		var l := BackRoom.bulb(into, Vector3(x, 2.6, 5.0), Color(1.0, 0.72, 0.42), 1.6, 5.0)
+		l.distance_fade_enabled = true
+		l.distance_fade_begin = 28.0
 	_clutter(into)
 	_papers(into)
 	crown(into, Vector3(0, 8.9, 11.4), Vector3(11.96, 10, 10.9), 1)
