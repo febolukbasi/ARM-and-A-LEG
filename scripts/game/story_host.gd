@@ -1101,7 +1101,7 @@ func _share_trial() -> void:
 			Link.to_person(p, "court", v)
 	var on_stand := ""
 	if trial.phase == "witness":
-		on_stand = "@" + str(trial.data["witnesses"][trial.witness].get("body", ["crumb", "dave"][mini(trial.witness, 1)]))
+		on_stand = "@" + trial.body()
 	if trial.id == "clive" and trial.witness == 1 and trial.line == 1 and not _screened:     # somebody has to look
 		_screened = true
 		var watching := players().filter(func(p: String) -> bool: return p != defendant and Ways.room(where(p)) == "court")

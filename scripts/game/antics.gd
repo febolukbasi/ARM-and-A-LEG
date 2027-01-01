@@ -251,8 +251,15 @@ func recall() -> void:
 	Sounds.play("squelch_2", 1.1)
 
 
+func _in_the_vent() -> bool:
+	return _kind == "hand" and Shops.VENT_INSIDE.has_point(scout.global_position)
+
+
 func _grab() -> void:
 	if _kind != "hand":
+		return
+	if _in_the_vent():
+		Link.to_host("power", {"do": "hand_club"})
 		return
 	for id in World.ledger.parts_at("ground:"):
 		if TownHost.spot(World.ledger.place_of(id)).distance_to(scout.global_position) < 1.2:
@@ -290,6 +297,11 @@ func _physics_process(delta: float) -> void:
 		scout.velocity.y -= 9.0 * delta
 		if scout.is_on_floor():
 			scout.velocity = scout.velocity.move_toward(Vector3.ZERO, delta * 14.0)
+	var was := scout.collision_mask
+	scout.collision_mask = Shops.VENT_LAYER if _in_the_vent() else 1              # the room is inside a solid wall
+	if scout.collision_mask == Shops.VENT_LAYER and was == 1:
+		_left = maxf(_left, 25.0)
+		town.call("subtitle", "Five hands look up from their cards. One of them pulls out a stool. E to be dealt in.")
 	scout.move_and_slide()
 	_eye.rotation.x = _pitch
 	if _left <= 0.0 or scout.global_position.y < -4.0:

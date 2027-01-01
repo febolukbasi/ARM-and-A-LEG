@@ -321,6 +321,14 @@ func _run() -> void:
 			town.antics.send("hand")
 			await _wait(0.5)
 			await _shot("1_hand")
+			town.antics.recall()
+			await _look(Vector3(24.0, 0.2, -19.4), Vector3(25.6, 0.3, -20.7), 0.6)
+			await _shot("1_vent")
+			town.antics.send("hand")
+			town.antics.scout.global_position = Vector3(27.1, 0.5, -19.7)
+			town.antics.scout.rotation.y = -PI / 2 - 0.55
+			await _wait(0.4)
+			await _shot("1_club")
 		"2":
 			await _look(Vector3(24.0, 0.05, -15.6), Vector3(25.1, 0.4, -18.0), 0.4)
 			await _shot("2_box")

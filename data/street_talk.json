@@ -60,5 +60,31 @@
 		"I clapped at the wrong bit and now it's part of the show.",
 		"I told my landlord I was two people. Then we moved in.",
 		"I'm frightened of that very large foot, and I love him."
+	],
+	"gary": [
+		"Evening.",
+		"I'm fine, thanks. Just off home.",
+		"Bit of rain. Never mind."
+	],
+	"leaning": [
+		"We'd stop, but then we'd all stop.",
+		"Left! ...Sorry. Right! Always right.",
+		"Uncle had the other kind of leg. We don't speak of Uncle.",
+		"Hold hands, everyone. There's a kerb."
+	],
+	"bumped": [
+		"That's my good side!",
+		"Oi! I've only just had that sewn on!",
+		"You could have killed me! You couldn't, but you could have!",
+		"Mind the paintwork. On me."
+	],
+	"shot": [
+		"Ow! Is that a molar?",
+		"I've been bitten from over there!",
+		"Those had better be clean!",
+		"One of these has a filling. Are you all right?"
+	],
+	"gary_bumped": [
+		"No harm done. I should have looked."
 	]
 }

@@ -8,6 +8,10 @@ const HAT_ROOM := Vector3(76.25, FLOOR, 10.3)
 const SPA := Vector3(84.75, FLOOR, 10.3)
 const BUTCHER := Vector3(93.5, FLOOR, 10.3)
 const ALLEY := Rect2(23.0, -47.6, 2.6, 41.8)
+## A vent at ankle height in Vein Alley. Only a hand fits. Behind it, inside the solid wall, is a room you'll never see yourself.
+const VENT := Vector3(25.6, FLOOR, -20.6)
+const VENT_INSIDE := AABB(Vector3(25.46, 0.0, -22.4), Vector3(4.6, 2.2, 3.6))
+const VENT_LAYER := 8
 ## Things in the shops across the street that are worth a look: where, how big, what it says, sound, what you find.
 const LOOKS: Array = [
 	[Vector3(-27.6, 1.3, -9.2), Vector3(0.7, 1.0, 0.7), "Pull the lamp's wisdom tooth", "card", ["It goes out. It comes back on, offended.", "Brighter. It was a dimmer.", "\"Ow,\" says the lamp."]],
@@ -529,6 +533,40 @@ static func _eels(town: Node3D) -> void:
 
 # ---------------------------------------------------------------- Vein Alley
 
+static func _hand_club(n: Node3D) -> void:
+	var at := VENT
+	BackRoom.box(n, Vector3(0.012, 0.36, 0.40), at + Vector3(-0.008, 0.18, 0), Dressing.glow(Color(0.30, 0.13, 0.04), 0.8))      # light from somewhere further in
+	for y: float in [0.0, 0.38]:
+		BackRoom.box(n, Vector3(0.05, 0.035, 0.50), at + Vector3(-0.02, y, 0), Dressing.mat("tin"))
+	for z: float in [-0.23, 0.23]:
+		BackRoom.box(n, Vector3(0.05, 0.40, 0.035), at + Vector3(-0.02, 0.19, z), Dressing.mat("tin"))
+	var grille := BackRoom.box(n, Vector3(0.02, 0.38, 0.42), at + Vector3(-0.05, 0.03, 0.47), Dressing.mat("iron"))               # taken off, leant beside it
+	grille.rotation = Vector3(0.9, 0, 0.1)
+	var inside: Array = [                                                    # a duct, then the room: size, middle
+		[Vector3(1.3, 0.1, 0.5), Vector3(0.65, -0.05, 0)], [Vector3(1.3, 0.1, 0.5), Vector3(0.65, 0.43, 0)],
+		[Vector3(1.3, 0.6, 0.1), Vector3(0.65, 0.2, -0.26)], [Vector3(1.3, 0.6, 0.1), Vector3(0.65, 0.2, 0.26)],
+		[Vector3(2.8, 0.1, 3.2), Vector3(2.7, -0.05, 0)], [Vector3(2.8, 0.1, 3.2), Vector3(2.7, 1.65, 0)], [Vector3(0.1, 1.7, 3.2), Vector3(4.05, 0.8, 0)],
+		[Vector3(2.8, 1.7, 0.1), Vector3(2.7, 0.8, -1.55)], [Vector3(2.8, 1.7, 0.1), Vector3(2.7, 0.8, 1.55)],
+		[Vector3(0.1, 1.7, 1.3), Vector3(1.33, 0.8, -0.87)], [Vector3(0.1, 1.7, 1.3), Vector3(1.33, 0.8, 0.87)], [Vector3(0.1, 1.25, 0.5), Vector3(1.33, 1.03, 0)],
+		[Vector3(0.9, 0.34, 0.9), Vector3(2.8, 0.17, 0)]]
+	for i in inside.size():
+		TownBuilder.solid(n, inside[i][0], at + inside[i][1], Dressing.mat("tin" if i < 4 else ("pine" if i in [4, 12] else "red"))).collision_layer = VENT_LAYER
+	var hands: Array = ["hand_dark", "hand_old", "hand_painted", "hand_four", "hand"]
+	for i in hands.size():                                                    # round the crate, on their wrists, holding cards
+		var a := 0.6 + i * TAU / 5.6
+		var p := at + Vector3(2.8 + cos(a) * 0.66, 0.0, sin(a) * 0.66)
+		BackRoom.tube(n, 0.10, 0.12, 0.20, p + Vector3(0, 0.10, 0), Dressing.mat("wood"), 14)
+		TownBuilder._model(n, hands[i], p + Vector3(0, 0.33, 0), 0.25).rotation.y = -a - PI / 2
+		for k in 3:
+			BackRoom.box(n, Vector3(0.05, 0.002, 0.07), at + Vector3(2.8 + cos(a + k * 0.16 - 0.16) * 0.34, 0.345, sin(a + k * 0.16 - 0.16) * 0.34), Dressing.mat("enamel")).rotation.y = -a + k * 0.3
+	BackRoom.tube(n, 0.02, 0.02, 0.10, at + Vector3(2.8, 0.39, 0), Dressing.mat("enamel"), 10)
+	BackRoom.tube(n, 0.002, 0.008, 0.03, at + Vector3(2.8, 0.455, 0), Dressing.glow(Color(1.0, 0.7, 0.3), 5.0), 8)
+	var l := BackRoom.bulb(n, at + Vector3(2.8, 0.75, 0), Color(1.0, 0.66, 0.34), 1.3, 3.2)
+	l.distance_fade_enabled = true
+	l.distance_fade_begin = 20.0
+	Signs.put(n, "p_survey", at + Vector3(3.98, 0.95, 0), 0.45, -PI / 2)
+
+
 static func _alley(town: Node3D) -> void:
 	var n := Node3D.new()
 	n.name = "alley"
@@ -599,5 +637,6 @@ static func _alley(town: Node3D) -> void:
 		for k in 8:
 			BackRoom.box(n, Vector3(0.025, 0.8, 0.025), Vector3(x1 - 0.88, y + 0.4, z - 0.95 + k * 0.27), Dressing.mat("iron"))
 		BackRoom.box(n, Vector3(0.03, 0.03, 2.0), Vector3(x1 - 0.88, y + 0.8, z), Dressing.mat("iron"))
+	_hand_club(n)
 	Dressing.litter(n, Vector3(mid, FLOOR + 0.004, -26.5), Vector2(2.2, 38), 80, 307)
 	Dressing.gather(n)

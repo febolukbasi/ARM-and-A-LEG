@@ -8,6 +8,7 @@ const CAST: Array[Array] = [["granny", "sunny", "A grandmother"], ["boss", "wido
 const SQUARE: Array[Array] = [["elder", "ferris", "A pilgrim"], ["ruth", "widow", "A shopper"], ["pirate", "sailor", "A docker"], ["magician", "whole", "A gentleman"], ["clive", "tony", "An off-duty waiter"], ["teen", "biker", "Somebody's nephew"], ["scarface", "collector", "A quiet man in a suit"], ["baker", "workman", "A porter"], ["denise", "rosa", "A woman with eels"], ["singer", "glamour", "A woman humming"]]
 ## The Leaning Family: everyone is missing the same leg, so they walk as one.
 const FAMILY: Array[Array] = [["henderson", "rosa", "Mother Leaning"], ["phil", "ferris", "Father Leaning"], ["linda", "knit", "Cousin Leaning"]]
+const VOICES: Dictionary = {"street_old": ["granny", "ruth", "henderson"], "street_lady": ["heiress", "singer", "boss"], "street_lass": ["punk", "denise", "linda", "driver"]}
 const DYES: Array[Color] = [Color(0.75, 0.85, 1.0), Color(0.60, 0.75, 0.55), Color(0.95, 0.75, 0.55), Color(0.55, 0.55, 0.62), Color(0.80, 0.55, 0.62), Color(0.92, 0.88, 0.70)]
 const LENGTH := 64.0
 
@@ -41,7 +42,7 @@ func _ready() -> void:
 		var hop := not rig.has_part(&"leg_l") or not rig.has_part(&"leg_r")
 		var id := i
 		var person := {"rig": rig, "speed": rng.randf_range(0.55, 0.8) if hop else rng.randf_range(0.8, 1.35), "offset": rng.randf() * LENGTH * 2.0,
-			"lane": (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(3.9, 4.35), "name": CAST[i][2], "hold": 0.0, "outfit": look["outfit"]}
+			"lane": (1.0 if i % 2 == 0 else -1.0) * rng.randf_range(3.9, 4.35), "name": CAST[i][2], "head": CAST[i][0], "hold": 0.0, "outfit": look["outfit"]}
 		_all.append(person)
 		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + _called(CAST[i][2]), func() -> void: chat(id))
 
@@ -52,7 +53,7 @@ func _ready() -> void:
 		var rig := CharacterRig.create({"outfit": FAMILY[i][1], "head": FAMILY[i][0], "without": ["leg_l"], "size": [1.0, 1.05, 0.95][i], "tint": Color(0.8, 0.95, 0.8)})
 		add_child(rig)
 		var id := _all.size()
-		_all.append({"rig": rig, "speed": 0.62, "offset": 40.0 + i * 0.72, "lane": 4.1, "name": FAMILY[i][2], "hold": 0.0, "outfit": FAMILY[i][1], "family": true})
+		_all.append({"rig": rig, "speed": 0.62, "offset": 40.0 + i * 0.72, "lane": 4.1, "name": FAMILY[i][2], "head": FAMILY[i][0], "hold": 0.0, "outfit": FAMILY[i][1], "family": true})
 		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + FAMILY[i][2], func() -> void: chat(id))
 	for i in SQUARE.size():                                                 # the square has its own regulars, walking round the Kneecap
 		var look := {"outfit": SQUARE[i][1], "head": SQUARE[i][0], "tint": DYES[(i + 3) % DYES.size()] if i % 3 == 0 else Color.WHITE, "nerves": 0.1,
@@ -65,7 +66,7 @@ func _ready() -> void:
 		if i % 3 == 0:
 			rig.detach([&"arm_l", &"hand_r", &"arm_r", &"hand_l"][i / 3])
 		var id := _all.size()
-		_all.append({"rig": rig, "speed": rng.randf_range(0.8, 1.3), "offset": rng.randf() * 100.0, "ring": rng.randf_range(10.5, 17.0) * (1.0 if i % 2 else -1.0), "name": SQUARE[i][2], "hold": 0.0, "outfit": look["outfit"]})
+		_all.append({"rig": rig, "speed": rng.randf_range(0.8, 1.3), "offset": rng.randf() * 100.0, "ring": rng.randf_range(10.5, 17.0) * (1.0 if i % 2 else -1.0), "name": SQUARE[i][2], "head": SQUARE[i][0], "hold": 0.0, "outfit": look["outfit"]})
 		Usable.make(rig, Vector3(0, 1.1, 0), Vector3(0.6, 1.9, 0.6), "Talk to " + _called(SQUARE[i][2]), func() -> void: chat(id))
 
 
@@ -96,6 +97,17 @@ func _process(delta: float) -> void:
 		rig.speed = p["speed"]
 
 
+## Passers-by share five voices, by face. Gary has his own.
+static func voice_of(p: Dictionary) -> String:
+	if p["name"] == "Gary":
+		return "gary"
+	var head: String = p["head"]
+	for v: String in VOICES:
+		if (VOICES[v] as Array).has(head):
+			return v
+	return "street_deep" if head.length() % 2 == 0 else "street_light"
+
+
 static func _called(who: String) -> String:
 	return who if who == "Gary" else who.left(1).to_lower() + who.substr(1)
 
@@ -110,16 +122,16 @@ func chat(i: int) -> void:
 	p["hold"] = 4.5
 	rig.look_at_node(get_viewport().get_camera_3d())
 	var line := line_for(World.body(Link.me), p["name"])
-	rig.say(line)
+	rig.say(line, Sounds.voice(voice_of(p), line, rig))
 	spoke.emit(p["name"], line)
 
 
 ## What people say depends on the state of you.
 func line_for(body: Body, who: String) -> String:
 	if who == "Gary":
-		return ["Evening.", "I'm fine, thanks. Just off home.", "Bit of rain. Never mind."].pick_random()
+		return (talk["gary"] as Array).pick_random()
 	if who.ends_with("Leaning"):
-		return ["We'd stop, but then we'd all stop.", "Left! ...Sorry. Right! Always right.", "Uncle had the other kind of leg. We don't speak of Uncle.", "Hold hands, everyone. There's a kerb."].pick_random()
+		return (talk["leaning"] as Array).pick_random()
 	var pool: Array = []
 	if body.part_in(&"nose") == 0: pool.append_array(talk["no_nose"])
 	if body.part_in(&"eye_l") == 0 or body.part_in(&"eye_r") == 0: pool.append_array(talk["no_eye"])
@@ -139,11 +151,9 @@ func bump(i: int, shot := false) -> void:
 	var rig: CharacterRig = p["rig"]
 	p["hold"] = 5.0
 	var has := [&"arm_l", &"arm_r", &"leg_l", &"hand_r", &"foot_l"].filter(func(s: StringName) -> bool: return rig.has_part(s))
-	var line: String = ["That's my good side!", "Oi! I've only just had that sewn on!", "You could have killed me! You couldn't, but you could have!", "Mind the paintwork. On me."].pick_random()
-	if shot:
-		line = ["Ow! Is that a molar?", "I've been bitten from over there!", "Those had better be clean!", "One of these has a filling. Are you all right?"].pick_random()
+	var line: String = (talk["shot" if shot else "bumped"] as Array).pick_random()
 	if p["name"] == "Gary":
-		line = "No harm done. I should have looked."
+		line = talk["gary_bumped"][0]
 	elif not has.is_empty():
 		var socket: StringName = has.pick_random()
 		var off := rig.detach(socket, get_parent(), Vector3(randf_range(-2, 2), 3.5, randf_range(-2, 2)))
@@ -152,7 +162,7 @@ func bump(i: int, shot := false) -> void:
 				off.queue_free()
 			if is_instance_valid(rig):
 				rig.attach(socket, p["outfit"]))
-	rig.say(line)
+	rig.say(line, Sounds.voice(voice_of(p), line, rig))
 	spoke.emit(p["name"], line)
 
 

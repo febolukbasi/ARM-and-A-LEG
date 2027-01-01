@@ -153,11 +153,17 @@ func _move(by: float) -> void:
 	favour = clampf(favour + by, 0.0, 100.0)
 
 
+## Who stands in for the witness.
+func body() -> String:
+	return data["witnesses"][witness].get("body", ["crumb", "dave"][mini(witness, 1)])
+
+
 func view() -> Dictionary:
 	var out := {"role": data.get("role", "defend"), "title": data["title"], "phase": phase, "favour": roundi(favour), "said": said, "objections": objections, "mime": mime, "jurors": jurors.duplicate(), "all_jurors": data["jurors"], "led": led, "leads": leads, "votes": votes.duplicate()}
 	if phase == "witness":
 		out["who"] = data["witnesses"][witness]["name"]
 		out["line"] = current()["text"]
+		out["body"] = body()
 		out["pressed"] = pressed
 	if phase == "closing":
 		out["closings"] = (data["closings"] as Array).map(func(c: Dictionary) -> String: return c["say"])

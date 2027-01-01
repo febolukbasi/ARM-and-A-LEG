@@ -4,6 +4,7 @@ extends Node
 const PATH := "res://assets/audio/%s.wav"
 var _room: AudioStreamPlayer
 var _heart: AudioStreamPlayer
+var _voices: Dictionary = {}                                            # mouth: the player that speaks out of it
 
 
 func play(sound: String, pitch := 1.0, volume := 0.0) -> void:
@@ -14,6 +15,44 @@ func play(sound: String, pitch := 1.0, volume := 0.0) -> void:
 	p.finished.connect(p.queue_free)
 	add_child(p)
 	p.play()
+
+
+## Somebody says a recorded line (tools/voices), out of their own mouth if they have one here. Returns how long it takes, 0 if nobody recorded it.
+func voice(who: String, line: String, mouth: Node3D = null) -> float:
+	hush(mouth)
+	var file := "res://assets/voices/%s_%s.ogg" % [who, line.md5_text().left(10)]
+	if not ResourceLoader.exists(file):
+		return 0.0
+	var stream := load(file) as AudioStream
+	var p: Node
+	if mouth != null:
+		var out := AudioStreamPlayer3D.new()
+		out.stream = stream
+		out.bus = &"Voices"
+		out.unit_size = 5.0
+		out.max_distance = 30.0
+		out.position.y = 1.55
+		out.finished.connect(out.queue_free)
+		mouth.add_child(out)
+		out.play()
+		p = out
+	else:
+		var out := AudioStreamPlayer.new()
+		out.stream = stream
+		out.bus = &"Voices"
+		out.finished.connect(out.queue_free)
+		add_child(out)
+		out.play()
+		p = out
+	_voices[mouth] = p
+	return stream.get_length()
+
+
+func hush(mouth: Node3D = null) -> void:
+	var p: Variant = _voices.get(mouth)
+	if is_instance_valid(p):
+		(p as Node).queue_free()
+	_voices.erase(mouth)
 
 
 func squelch() -> void:

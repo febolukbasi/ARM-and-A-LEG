@@ -253,12 +253,12 @@ func tell() -> void:
 		face._blink = 0.0
 
 
-func say(line: String) -> void:
+func say(line: String, seconds := 0.0) -> void:
 	if second != null and randf() < 0.5:
-		second.say(line)
+		second.say(line, seconds)
 		return
 	if face != null:
-		face.say(line)
+		face.say(line, seconds)
 
 
 func _process(delta: float) -> void:

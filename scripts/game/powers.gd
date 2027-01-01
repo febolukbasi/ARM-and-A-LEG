@@ -101,6 +101,7 @@ func overhear() -> String:
 	if near == "":
 		return ""
 	var line: String = _lines.pick_random()
+	Sounds.voice("thought", line)
 	town.subtitle("The priest's ear hears %s think: \"%s\"" % [near, line])
 	return line
 

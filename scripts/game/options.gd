@@ -8,6 +8,7 @@ const FILE := "user://settings.cfg"
 const CHOICES: Dictionary = {                                         # name: [title, the choices, the usual one, hint]
 	"graphics": ["Picture", ["Plain", "Nice", "Lavish"], 2, "Plain switches off reflections, fog and soft shadows."],
 	"volume": ["Sound", ["Off", "Quiet", "Usual", "Loud"], 2, ""],
+	"voices": ["Voices", ["Off", "Quiet", "Usual", "Loud"], 2, "The words stay on the screen either way."],
 	"mouse": ["Looking about", ["Slow", "Usual", "Quick"], 1, ""],
 	"fov": ["Width of view", ["Narrow", "Usual", "Wide"], 1, ""],
 	"text": ["Words", ["Usual", "Large", "Enormous"], 0, "Subtitles and notes."],
@@ -23,6 +24,8 @@ var values: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	AudioServer.add_bus()
+	AudioServer.set_bus_name(1, "Voices")
 	var c := ConfigFile.new()
 	c.load(FILE)
 	for k: String in CHOICES:
@@ -46,6 +49,7 @@ func put(k: String, to: int) -> void:
 
 func _apply() -> void:
 	AudioServer.set_bus_volume_db(0, [-80.0, -14.0, 0.0, 6.0][values["volume"]])
+	AudioServer.set_bus_volume_db(1, [-80.0, -12.0, 0.0, 6.0][values["voices"]])
 	BackRoom.blood().albedo_color = Color(0.33, 0.012, 0.016) if values["blood"] == 0 else Color(0.93, 0.74, 0.25)
 	var v := get_viewport()
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][values["graphics"]]

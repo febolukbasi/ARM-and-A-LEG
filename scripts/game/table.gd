@@ -316,7 +316,7 @@ func _bark(who: String, about: String, chance: float) -> void:
 			_caption(who, "mmf. mmf mmf.", 2.0)
 		return
 	var line: String = lines[_rng.randi() % lines.size()]
-	(rigs[who] as CharacterRig).say(line)
+	(rigs[who] as CharacterRig).say(line, Sounds.voice(who, line, rigs[who]))
 	hud.tell_player("%s: \"%s\"" % [World.person_name(who), line])
 	_quiet = 9.0
 
@@ -424,5 +424,5 @@ func _process(delta: float) -> void:
 			var who: String = talkers[_rng.randi() % talkers.size()]
 			var lines: Array = World.people[who]["lines"]
 			var line: String = lines[_rng.randi() % lines.size()]
-			(rigs[who] as CharacterRig).say(line)
+			(rigs[who] as CharacterRig).say(line, Sounds.voice(who, line, rigs[who]))
 			hud.tell_player("%s: \"%s\"" % [World.person_name(who), line])

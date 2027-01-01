@@ -5,6 +5,8 @@ extends PanelContainer
 signal act(data: Dictionary)
 
 var mine := true
+var mouth: CharacterRig
+var _heard := ""
 var _box := VBoxContainer.new()
 
 
@@ -14,7 +16,28 @@ func _ready() -> void:
 	add_child(_box)
 
 
+## Reads out whatever is new: the charge, the answer, or else the next statement.
+func _read_out(v: Dictionary) -> void:
+	for t: String in Array((v["said"] as String).split("\n\n")) + [v.get("line", "")]:
+		if t == "" or _heard.contains(t):
+			continue
+		var judge := t.begins_with("Judge Mandible: ")
+		var seconds := Sounds.voice("court", t, null if judge else mouth)
+		if seconds > 0.0:
+			if mouth != null and not judge:
+				mouth.say(t, seconds)
+			break
+	_heard = v["said"] + "\n\n" + v.get("line", "")
+
+
+func _exit_tree() -> void:
+	Sounds.hush()
+	if is_instance_valid(mouth):
+		Sounds.hush(mouth)
+
+
 func show_trial(v: Dictionary) -> void:
+	_read_out(v)
 	for c in _box.get_children():
 		_box.remove_child(c)
 		c.queue_free()

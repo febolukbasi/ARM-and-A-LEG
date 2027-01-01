@@ -35,6 +35,8 @@ var story: StoryHost
 var actors: Actors
 var car: Car
 var _talk: TalkScreen
+var _speaker: CharacterRig                                             # who you are talking to
+var _locals: Locals
 var _trade: TradeScreen
 var _papers: Control                                                  # court, kitchen or market: one at a time
 var _stall: Node3D
@@ -115,9 +117,9 @@ func _ready() -> void:
 	actors = Actors.new()
 	add_child(actors)
 	actors.use.connect(func(who: String) -> void: Link.to_host("grab", {"what": who.trim_prefix("@").get_slice("#", 0)}))
-	var locals := Locals.new()
-	add_child(locals)
-	locals.talk_to.connect(func(who: String) -> void: Link.to_host("talk", {"who": who}))
+	_locals = Locals.new()
+	add_child(_locals)
+	_locals.talk_to.connect(func(who: String) -> void: Link.to_host("talk", {"who": who}))
 	_make_car()
 	if host != null:
 		story = StoryHost.new()
@@ -462,7 +464,15 @@ func _show_cards(lines: Array) -> void:
 	Sounds.play("loaner_heart")
 
 
+func _quiet_please() -> void:
+	if is_instance_valid(_speaker) and _speaker.face != null:
+		_speaker.face.shut_up()
+	Sounds.hush(_speaker if is_instance_valid(_speaker) else null)
+	_speaker = null
+
+
 func _show_talk(data: Dictionary) -> void:
+	_quiet_please()
 	if data.is_empty():
 		if _talk != null:
 			_talk.queue_free()
@@ -480,6 +490,12 @@ func _show_talk(data: Dictionary) -> void:
 	walker.frozen = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var who: String = data["who"]
+	_speaker = _locals.rigs.get(who)
+	if _speaker == null or not _speaker.visible:
+		_speaker = actors.rig(who)
+	var seconds := Sounds.voice(who, data["text"], _speaker)
+	if _speaker != null:
+		_speaker.say(data["text"], seconds)
 	_talk.show_line("Your buttocks" if who == "seat" else World.person_name(who), data["text"], data["options"], float(data.get("time", 0.0)), data.get("mash", []))
 	_talk.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40)
 	_talk.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -672,6 +688,7 @@ func _on_host(kind: String, data: Dictionary) -> void:
 					walker.face_towards(Vector3(27.0, 1.35, 14.6))
 				else:                                                       # onlookers can close it with Escape
 					walker.frozen = false
+			(_papers as CourtScreen).mouth = actors.rig(data.get("body", ""))
 			(_papers as CourtScreen).show_trial(data)
 			_place_papers(true)
 	elif kind == "kitchen":

@@ -30,9 +30,16 @@ func gone(who: String) -> void:
 		_all.erase(who)
 
 
+func rig(who: String) -> CharacterRig:
+	for w: String in _all:
+		if _all[w]["kind"] == who and _all[w]["node"] is CharacterRig:
+			return _all[w]["node"]
+	return null
+
+
 func say(who: String, line: String) -> void:
 	if _all.has(who) and _all[who]["node"] is CharacterRig:
-		(_all[who]["node"] as CharacterRig).say(line)
+		(_all[who]["node"] as CharacterRig).say(line, Sounds.voice(_all[who]["kind"], line, _all[who]["node"]))
 
 
 func _on_stream(who: String, data: Array) -> void:

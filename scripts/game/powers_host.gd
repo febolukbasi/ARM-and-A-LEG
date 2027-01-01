@@ -181,6 +181,7 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 		"autograph": _autograph(person)
 		"hat": _hat(person, int(data.get("n", 0)))
 		"soak": _soak(person)
+		"hand_club": _hand_club(person)
 		"weigh": _weigh(person)
 		"scoop": _scoop(person, int(data.get("i", -1)))
 		"pet":
@@ -189,6 +190,21 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 			if World.flag("cat_" + person) != World.day:
 				World.flags["cat_" + person] = World.day
 				story.night.add(person, -6.0)
+
+
+## Hands playing cards behind a wall, where nobody can see who's holding them. One game a day.
+func _hand_club(person: String) -> void:
+	if World.body(person).hands() <= 0.0 or story.where(person).distance_to(Shops.VENT) > 40.0:
+		return
+	if World.flag("club_" + person) == World.day:
+		story.tell(person, "The hands have seen yours today. They're very polite about it. They wave it out.")
+		return
+	World.flags["club_" + person] = World.day
+	if randf() < 0.3:
+		story.tell(person, "Your hand lost. It won't say what at. It's been made to wash up, and it comes back smelling of lemons.")
+		return
+	story._do(person, "stamp", "give_odd")
+	story.tell(person, "Your hand comes home late, a bit warm, with its winnings. Nobody in there could bluff. They've no faces.")
 
 
 ## An arm in the bag is an arm in the hand.

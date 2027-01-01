@@ -34,6 +34,7 @@ var _gaze_goal := Vector2.ZERO
 var _gaze_in := 0.5
 var _line := ""
 var _said := 0.0
+var _pace := LETTERS_PER_SECOND
 var _mouth := Vector3.ZERO
 var _brows := 0.0
 
@@ -54,9 +55,11 @@ func _ready() -> void:
 			eyes.append(eye)
 
 
-func say(line: String) -> void:
+## With a recorded voice, the mouth takes as long as the voice does.
+func say(line: String, seconds := 0.0) -> void:
 	_line = line.to_lower()
 	_said = 0.0
+	_pace = line.length() / seconds if seconds > 0.0 else LETTERS_PER_SECOND
 
 
 func is_talking() -> bool:
@@ -119,7 +122,7 @@ func _update_mouth(delta: float) -> void:
 	var goal := Vector3.ZERO
 	var brow_goal := 0.0
 	if is_talking():
-		_said += delta * LETTERS_PER_SECOND
+		_said += delta * _pace
 		var i := int(_said)
 		if i >= _line.length():
 			shut_up()
