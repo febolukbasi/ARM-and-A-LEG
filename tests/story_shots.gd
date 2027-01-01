@@ -54,7 +54,7 @@ func _run() -> void:
 			await _shot("rosa")
 			await _look(Vector3(-16.4, 0.15, -3.2), Vector3(-17.4, 1.35, -5.1))
 			await _shot("elbows")
-			await _look(Vector3(3.6, 0.15, -3.0), Vector3(2.9, 1.4, -5.1))
+			await _look(Vector3(1.6, 0.15, -8.6), Vector3(1.0, 1.4, -11.9))
 			await _shot("pawl")
 		"b":
 			await _look(Vector3(18.5, 0.0, -0.8), Vector3(22, 0.8, 2.3))
@@ -90,7 +90,7 @@ func _run() -> void:
 			await _shot("seat")
 			story.actors.erase("@seat")
 			world.touch(world.ledger.create("gold_teeth", "p1", "bag:p1"))
-			await _look(Vector3(2.9, 0.15, -3.6), Vector3(2.9, 1.3, -5.1))
+			await _look(Vector3(1.0, 0.15, -9.0), Vector3(1.0, 1.3, -11.9))
 			town._open_trade()
 			await _wait(0.2)
 			await _shot("trade")
@@ -253,6 +253,15 @@ func _run() -> void:
 			await _wait(0.8)
 			await _shot("c_scatter")
 			link.to_host("power", {"do": "hat", "n": 0})
+		"r", "s":
+			world.clock = 60.0
+			for shop: String in (["teeth_lamps", "laundry", "moi"] if args[1] == "r" else ["pawl", "oops", "eels"]):
+				var plot: Array = load("res://scripts/core/ways.gd").ACROSS[shop]
+				var mid: float = plot[0] + plot[1] * 0.5
+				await _look(Vector3(mid + 0.6, 0.0, -2.6), Vector3(mid + 0.5, 1.9, -7.0), 0.8)
+				await _shot("x_%s_out" % shop)
+				await _look(Vector3(mid - 2.0, 0.15, -6.9), Vector3(mid + 1.0, 1.15, -11.6), 0.6)
+				await _shot("x_" + shop)
 		"k", "l", "m":
 			var who: Array = {"k": ["denise", "vince", "palm", "phil", "oops", "mikes", "linda", "oliver", "mrh", "collective"], "l": ["ruth", "foot", "fandango", "loaf", "sedge", "pinch", "nick", "shanks", "vesper", "stamp"], "m": ["dolores", "moss", "plenty", "kev", "mrsh"]}[args[1]]
 			for w: String in who:

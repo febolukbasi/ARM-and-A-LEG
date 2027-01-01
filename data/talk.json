@@ -2771,6 +2771,13 @@
 				"text": "Leftover pieces. If there's anything over at the end, I put it in the pocket. If the pocket's full, I take a holiday.",
 				"options": [
 					{
+						"say": "Could I have one?",
+						"if": [
+							"fresh oopsbin"
+						],
+						"to": "bin"
+					},
+					{
 						"say": "How's the pocket?",
 						"to": "full"
 					}
@@ -2820,6 +2827,22 @@
 				"options": [
 					{
 						"say": "Right you are.",
+						"to": ""
+					}
+				]
+			},
+			"bin": {
+				"text": "Help yourself, it's in the bin. I don't know whose it is. Nobody's come back short. Well. They've come back shorter.",
+				"options": [
+					{
+						"say": "(Reach into the bin.)",
+						"if": [
+							"fresh oopsbin"
+						],
+						"do": [
+							"today oopsbin",
+							"give plain_nose oops"
+						],
 						"to": ""
 					}
 				]
@@ -4929,6 +4952,381 @@
 				"options": [
 					{
 						"say": "Thank you both.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"filament": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Teeth and lamps. People ask why both. I say, have you ever tried to floss in the dark?",
+					"Come in, come in. Smile. Thank you. That's forty watts."
+				],
+				"options": [
+					{
+						"say": "I've got a set of teeth here.",
+						"if": [
+							"bag teeth",
+							"fresh filament"
+						],
+						"to": "fit"
+					},
+					{
+						"say": "Why does that one flicker?",
+						"to": "flicker"
+					},
+					{
+						"say": "Are they comfortable?",
+						"to": "comfy"
+					},
+					{
+						"say": "I'm just looking.",
+						"to": ""
+					}
+				]
+			},
+			"flicker": {
+				"text": "Nerves. It was a best man.",
+				"options": [
+					{
+						"say": "Will it settle?",
+						"to": "settle"
+					}
+				]
+			},
+			"settle": {
+				"text": "Once he's done the speech.",
+				"options": [
+					{
+						"say": "I'll leave him to it.",
+						"to": ""
+					}
+				]
+			},
+			"comfy": {
+				"text": "In the mouth or on the ceiling?",
+				"options": [
+					{
+						"say": "The mouth.",
+						"to": "mouth"
+					},
+					{
+						"say": "The ceiling.",
+						"to": "ceiling"
+					}
+				]
+			},
+			"mouth": {
+				"text": "No.",
+				"options": [
+					{
+						"say": "I see.",
+						"to": ""
+					}
+				]
+			},
+			"ceiling": {
+				"text": "Very. Nobody's ever come back down to complain.",
+				"options": [
+					{
+						"say": "Good evening.",
+						"to": ""
+					}
+				]
+			},
+			"fit": {
+				"text": "Let's see. Oh, they've been about. I'll take them off you, and I'll give you an eye. Glass. I had it in the window, but it kept reading people's letters.",
+				"options": [
+					{
+						"say": "Done. (Give him the teeth.)",
+						"if": [
+							"bag teeth"
+						],
+						"do": [
+							"today filament",
+							"give_slot filament teeth",
+							"give glass_eye filament"
+						],
+						"to": "done"
+					},
+					{
+						"say": "I'll keep them in the bag.",
+						"to": ""
+					}
+				]
+			},
+			"done": {
+				"text": "Lovely. These'll go in the hallway. You never want a clever smile in a hallway.",
+				"options": [
+					{
+						"say": "Of course.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"moi": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Welcome to Moi. Tonight there is the chef, pan-fried. Or there is the chef.",
+					"Sit, sit. I would take your coat, but I served that arm on Tuesday."
+				],
+				"options": [
+					{
+						"say": "I'll have the tasting menu.",
+						"if": [
+							"fresh moi"
+						],
+						"to": "taste"
+					},
+					{
+						"say": "How long can you keep this up?",
+						"to": "long"
+					},
+					{
+						"say": "Do you ever eat here?",
+						"to": "eat"
+					},
+					{
+						"say": "Just the bill.",
+						"to": ""
+					}
+				]
+			},
+			"long": {
+				"text": "I have done the sums. At two covers a night, I close in spring. With sauce, in summer.",
+				"options": [
+					{
+						"say": "And then?",
+						"to": "then"
+					},
+					{
+						"say": "Lay off the sauce.",
+						"to": ""
+					}
+				]
+			},
+			"then": {
+				"text": "A farewell service. One table. They will have to carry the plate out to themselves.",
+				"options": [
+					{
+						"say": "I'd like to book.",
+						"to": "book"
+					}
+				]
+			},
+			"book": {
+				"text": "You are the forty-first. I have told everyone they're the last table. In a way, they are.",
+				"options": [
+					{
+						"say": "Pencil me in.",
+						"to": ""
+					}
+				]
+			},
+			"eat": {
+				"text": "Once. I sent it back.",
+				"options": [
+					{
+						"say": "Was it the chef?",
+						"to": "chef"
+					}
+				]
+			},
+			"chef": {
+				"text": "It is always the chef.",
+				"options": [
+					{
+						"say": "Bon appétit.",
+						"to": ""
+					}
+				]
+			},
+			"taste": {
+				"text": "A thin slice of calf, mine, in butter, mine. Look at me while you chew. I like to see my face when I'm enjoyed.",
+				"options": [
+					{
+						"say": "(Chew, and hold his gaze.) {check nerve 55}",
+						"do": [
+							"today moi",
+							"calm 25"
+						],
+						"check": [
+							"nerve",
+							55,
+							"proud",
+							"coughed"
+						],
+						"to": ""
+					},
+					{
+						"say": "Actually, have you got soup?",
+						"to": "soup"
+					}
+				]
+			},
+			"proud": {
+				"text": "You did not blink. Nobody doesn't blink! Take some home. The ear. I was saving it for a critic, but he would only listen to it.",
+				"options": [
+					{
+						"say": "(Take the ear.)",
+						"do": [
+							"give plain_ear moi"
+						],
+						"to": ""
+					}
+				]
+			},
+			"coughed": {
+				"text": "A cough. It is the knee, it's a dry knee. I will not charge for the cough.",
+				"options": [
+					{
+						"say": "It was delicious.",
+						"to": ""
+					}
+				]
+			},
+			"soup": {
+				"text": "Soup is for people with secrets.",
+				"options": [
+					{
+						"say": "I know the man.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"conger": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Eels. Fresh, smoked or confided in.",
+					"Evening. Keep your fingers in your pockets, and your pockets buttoned."
+				],
+				"options": [
+					{
+						"say": "What if I put my hand in the tank?",
+						"if": [
+							"fresh conger"
+						],
+						"to": "tank"
+					},
+					{
+						"say": "Is that one an eel?",
+						"to": "that"
+					},
+					{
+						"say": "Where's Moira?",
+						"to": "moira"
+					},
+					{
+						"say": "I'll stick to bread.",
+						"to": ""
+					}
+				]
+			},
+			"that": {
+				"text": "Number four? That's an intestine. Came in with a batch in the autumn. He's the only one who does as he's told.",
+				"options": [
+					{
+						"say": "Do the others know?",
+						"to": "know"
+					}
+				]
+			},
+			"know": {
+				"text": "They voted him chairman.",
+				"options": [
+					{
+						"say": "Good for him.",
+						"to": ""
+					}
+				]
+			},
+			"moira": {
+				"text": "On the stall at the Wet Market. She's got the smile for it. I've got the forearms.",
+				"options": [
+					{
+						"say": "They're good forearms.",
+						"to": "arms"
+					}
+				]
+			},
+			"arms": {
+				"text": "They should be. I had to beat four other women to them.",
+				"options": [
+					{
+						"say": "Right you are.",
+						"to": ""
+					}
+				]
+			},
+			"tank": {
+				"text": "There's a pocketful of things at the bottom that customers lost. Reach in slow. If it kisses you, that's fine. If it nods, pull out.",
+				"options": [
+					{
+						"say": "(Reach in, slowly.) {check steady 50}",
+						"do": [
+							"today conger"
+						],
+						"check": [
+							"steady",
+							50,
+							"found",
+							"bitten"
+						],
+						"to": ""
+					},
+					{
+						"say": "I'll keep the set.",
+						"to": ""
+					}
+				]
+			},
+			"found": {
+				"text": "Well, look at that. A kidney stone with the kidney still on. They let you have it. They must think you're poorly.",
+				"options": [
+					{
+						"say": "(Take it, dripping.)",
+						"do": [
+							"give plain_kidney conger"
+						],
+						"to": ""
+					}
+				]
+			},
+			"bitten": {
+				"text": "He nodded. I said, if he nods. Here, run it under the tap. You'll see things for a bit, that's just the eel's opinion.",
+				"options": [
+					{
+						"say": "He's very persuasive.",
+						"do": [
+							"calm -12"
+						],
 						"to": ""
 					}
 				]

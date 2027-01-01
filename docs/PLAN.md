@@ -177,8 +177,7 @@ Still open from M0: art guide and SPOILERS.md.
 ### Stage 3, the full city (31 Dec, 23:40)
 - **Done:** hat shop, Gutter Spa, butcher and Lost Limb Office to walk into (`shops.gd`); Vein Alley through the block; the Meat Train as a real ride with lifts (`railway.gd`); rain, fog, dry and a hail of teeth, plus day and night (`weather.gd`); dog, cat and pigeons (`animals.gd`); brighter harbour; the car reaches the square. `tests/test_city.gd` does all of it on foot.
 - **Owner rule:** shops are entered by walking in with W, never by teleport or loading, and you can look in and out live. Shop windows are real holes with see-through glass, rooms behind windows are drawn from the street, and rain keeps falling outside while you are in. `test_city.gd` fails if the player ever jumps more than half a metre in a frame. Every new shop must follow this (`TownBuilder.room(..., window)`).
-- Fronts only, not enterable: the remaining shops across the street and the police building (comes with crime and court).
-- **Next: stage 4, the other gambling games.**
+- All seven shops across the front street are rooms now (1 Jan): `Shops._across()` makes the shell, `Ways.ACROSS` holds where they stand. Only the police building is still a front.
 
 ### Voices (asked by the owner, 1 Jan; scheduled after the six shops)
 - **Everyone gets a voice**, the important characters the most care. Write the best lines for being heard: short, deadpan, one joke each. Add spoken barks (greeting, leaving, winning, losing, bumped into, sees a missing part) for people who only have dialogue now.
@@ -189,3 +188,8 @@ Still open from M0: art guide and SPOILERS.md.
 - Size now: 49 talkers, 374 dialogue lines, about 5,700 words, roughly 40 minutes of speech.
 - Sound cannot be listened to in the cloud session. Check length, loudness and silence automatically, turn samples back into text if a tool allows it, and send the owner samples to judge.
 - First sample made on 1 Jan (`tools/voices/sample.py`, filmed with `tools/voices/film.gd`): ten people, waiting for the owner's verdict. Kokoro model and voices are Apache 2.0, kokoro-onnx is MIT, so the audio may ship. Avoid ffmpeg's `vibrato` filter, it made one voice silent; `shake()` does it safely.
+
+
+## What's next (kept up to date during the night of 1 Jan)
+- Done: six shops. Now: new voice sample (in the background) and stage 4, the 7 other gambling games.
+- Then: quests and jobs, crime and court, ending and polish, playtest, and only then the Windows version. Crime and everything after it has not been started.

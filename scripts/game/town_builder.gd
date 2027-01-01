@@ -96,25 +96,6 @@ static func street(into: Node3D) -> void:
 	var line := BackRoom.mat(Color(0.42, 0.38, 0.26), 0.6, 0.6, 2.0)
 	for i in 13:
 		BackRoom.box(into, Vector3(1.6, 0.006, 0.11), Vector3(-30 + i * 5, 0.003, 0.05 * sin(i * 2.0)), line)
-	# far side: shops, each with a lettered board and something hanging outside
-	var x := -34.0                                                          # Vein Alley runs between the last two
-	var shops: Array = [["teeth_lamps", 9.0, 11.5, Color(0.29, 0.16, 0.12), Color(1.0, 0.75, 0.3), "tooth_gold"], ["laundry", 10.5, 9.0, Color(0.20, 0.22, 0.21), Color(0.45, 0.9, 1.0), "skin"],
-		["moi", 9.5, 13.0, Color(0.33, 0.13, 0.10), Color(1.0, 0.35, 0.35), "tongue_long"], ["pawl", 11.0, 10.0, Color(0.25, 0.20, 0.15), Color(0.6, 1.0, 0.5), "hand_big"],
-		["lost_limb", 9.0, 12.0, Color(0.24, 0.24, 0.28), Color(1.0, 0.95, 0.7), "arm_pale"], ["oops", 8.0, 8.5, Color(0.30, 0.19, 0.17), Color(0.4, 1.0, 0.75), "heart"], ["eels", 10.4, 10.5, Color(0.19, 0.14, 0.12), Color(1.0, 0.55, 0.85), "intestine"]]
-	for i in shops.size():
-		var s: Array = shops[i]
-		var w: float = s[1]
-		if s[0] == "eels":
-			x += Shops.ALLEY.size.x
-		if s[0] == "lost_limb":                                              # you can go into this one (shops.gd)
-			crown(into, Vector3(x + w * 0.5, (s[2] as float) * 0.5, -9.95), Vector3(w, s[2], 8.0), i)
-			x += w
-			continue
-		var b := solid(into, Vector3(w - 0.05, s[2], 8.0), Vector3(x + w * 0.5, (s[2] as float) * 0.5, -9.95), facade(s[3], i + 1.0, 0.36))
-		b.rotation.z = sin(i * 2.3) * 0.012
-		crown(into, b.position, Vector3(w, s[2], 8.0), i)
-		_shopfront(into, Vector3(x + w * 0.5, FLOOR, -5.9), w * 0.72, "%s:%s" % [s[0], s[5]], s[4], 1.0, i)
-		x += w
 	# our side, around the two open buildings
 	for plot: Array in [[-34.0, -17.0, 11.0, Color(0.23, 0.17, 0.14)], [6.0, 11.0, 12.5, Color(0.21, 0.19, 0.17)]]:
 		var w: float = plot[1] - plot[0]

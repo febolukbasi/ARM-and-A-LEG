@@ -83,9 +83,12 @@ func _run() -> void:
 
 func _feet() -> void:
 	_go(Vector3(0, 0.2, 3.0))
-	for s: Array in [["the lost limb office", Vector3(8.6, 0.2, -8.6)], ["out again", Vector3(4, 0.2, -4.0)], ["into the alley", Vector3(24.3, 0.2, -20)], ["the back street", Vector3(18, 0.2, -52)],
+	for s: Array in [["teeth and lamps", Vector3(-31, 0.2, -8.6)], ["the laundry", Vector3(-21.4, 0.2, -8.2)], ["Moi", Vector3(-11.6, 0.2, -8.2)], ["the pawnshop", Vector3(-1.2, 0.2, -8.4)], ["Doctor Oops", Vector3(17.2, 0.2, -8.2)], ["the eels", Vector3(28.9, 0.2, -8.4)], ["the lost limb office", Vector3(8.6, 0.2, -8.6)], ["out again", Vector3(4, 0.2, -4.0)], ["into the alley", Vector3(24.3, 0.2, -20)], ["the back street", Vector3(18, 0.2, -52)],
 		["the front street through the alley", Vector3(28, 0.2, 3.5)], ["the square", Vector3(79, 0.2, -8)], ["the hat shop", Vector3(76, 0.2, 7.9)], ["the spa", Vector3(86, 0.2, 9.0)], ["the butcher", Vector3(93, 0.2, 9.4)], ["the casino", Vector3(0, 0.2, 9.0)]]:
 		await _walk(s[0], s[1])
+	for shop: String in ways.ACROSS:
+		var mid: float = ways.ACROSS[shop][0] + ways.ACROSS[shop][1] * 0.5
+		check(ways.room(Vector3(mid, 0.2, -9)) == shop, shop + " is its own room")
 	# a pane you can see through, but not walk through
 	for eye: Array in [["hats", Vector3(74.67, 1.6, 5.0), Vector3(74.67, 1.6, 8.0)], ["lost", Vector3(12.1, 1.6, -5.0), Vector3(12.1, 1.6, -8.0)], ["diner", Vector3(-13.1, 1.6, 5.0), Vector3(-13.1, 1.6, 7.0)]]:
 		var hit: Dictionary = w.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye[1], eye[2]))

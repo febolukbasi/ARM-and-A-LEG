@@ -178,7 +178,7 @@ func _quests() -> void:
 	link.to_host("talk", {"who": "ferris"})
 	check(_say("Here. Two") and world.flag("ferris") == 9, "Ferris gets tea")
 	# the shop
-	_go(Vector3(2.9, 0.15, -4.0))
+	_go(Vector3(1.0, 0.15, -9.0))
 	for id: int in world.bag("p1"):
 		world.ledger.move(id, "city")
 	var want: int = world.ledger.parts_at("shop:pawl")[0]

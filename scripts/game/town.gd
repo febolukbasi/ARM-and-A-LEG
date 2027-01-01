@@ -5,7 +5,7 @@ const TABLE_AT := Vector3(0, 0.15, 12.4)
 const MIRROR := Vector3(11.292, 1.50, 11.0)
 const BED := Vector3(17.2, 0.2, 11.2)
 ## Shops with a real shop window: you can look in from the street and out from the counter.
-const WINDOWS: Array[String] = ["diner", "hats", "spa", "butcher", "lost"]
+const WINDOWS: Array[String] = ["diner", "hats", "spa", "butcher", "lost", "teeth_lamps", "laundry", "moi", "pawl", "oops", "eels"]
 const INTRO: Array[String] = ["Tick.", "Tick. That isn't your heart.", "Your heart is in a jar, on a shelf, behind a man called Tony. You bet it last night. You don't remember last night.", "The House has lent you another one. It's due back in thirty days.", "Tony is shuffling. He'd like to know if you're in."]
 
 var walker: Walker
@@ -238,6 +238,10 @@ func _make_shop_uses() -> void:
 	Usable.make(self, Vector3(7.1, 1.2, -8.0), Vector3(0.6, 1.3, 0.6), "Take a number", func() -> void:
 		Sounds.play("card", 1.2, -6)
 		subtitle(["It licks your thumb and gives you number 9,114.", "Number 407. You're next. You've been next since Thursday.", "The ticket says: YOU ARE HERE. It doesn't say why."].pick_random()))
+	for look: Array in Shops.LOOKS:
+		Usable.make(self, look[0], look[1], look[2], func() -> void:
+			Sounds.play(look[3], 1.1, -10)
+			subtitle((look[4] as Array).pick_random()))
 	Usable.make(self, Vector3(23.1, 0.8, -27.5), Vector3(0.4, 1.2, 0.8), "Knock on the small door", func() -> void:
 		Sounds.play("thud", 1.5, -8)
 		subtitle(["A slot opens. An eye looks out. \"Password?\" You don't know it. \"Correct,\" says the eye, and shuts the slot.", "\"We're full,\" says the door. It's a very small door.", "Somebody knocks back. You both wait. This could go on.", "\"Is it raining?\" asks the eye. You tell it. \"Thought so.\""].pick_random()))
@@ -829,7 +833,9 @@ func _make_doors() -> void:
 	var red := BackRoom.mat(Color(0.35, 0.05, 0.07), 0.4, 0.4, 1.5)
 	var green := BackRoom.mat(Color(0.12, 0.20, 0.15), 0.5, 0.4, 1.5)
 	for d: Array in [[Vector3(-0.95, 0.15, 6.0), 0.94, red, 1.0], [Vector3(0.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(12.55, 0.15, 6.0), 1.08, green, 1.0], [Vector3(-9.94, 0.15, 6.0), 1.08, green, 1.0], [Vector3(27.05, 0.15, 6.0), 0.94, red, 1.0], [Vector3(28.95, 0.15, 6.0), -0.94, red, 1.0], [Vector3(65.05, 0.15, 6.2), 0.94, red, 1.0], [Vector3(66.95, 0.15, 6.2), -0.94, red, 1.0],
-		[Vector3(77.61, 0.15, 6.1), 1.08, red, 1.0], [Vector3(86.11, 0.15, 6.1), 1.08, green, 1.0], [Vector3(95.06, 0.15, 6.1), 1.08, red, 1.0], [Vector3(7.96, 0.15, -6.0), 1.08, green, -1.0]]:
+		[Vector3(77.61, 0.15, 6.1), 1.08, red, 1.0], [Vector3(86.11, 0.15, 6.1), 1.08, green, 1.0], [Vector3(95.06, 0.15, 6.1), 1.08, red, 1.0], [Vector3(7.96, 0.15, -6.0), 1.08, green, -1.0],
+		[Vector3(-32.04, 0.15, -6.0), 1.08, red, -1.0], [Vector3(-22.29, 0.15, -6.0), 1.08, green, -1.0], [Vector3(-12.29, 0.15, -6.0), 1.08, red, -1.0],
+		[Vector3(-2.04, 0.15, -6.0), 1.08, green, -1.0], [Vector3(16.46, 0.15, -6.0), 1.08, green, -1.0], [Vector3(28.26, 0.15, -6.0), 1.08, red, -1.0]]:
 		var hinge := Node3D.new()
 		add_child(hinge)
 		hinge.position = d[0]
@@ -995,7 +1001,7 @@ func _look_after_details() -> void:
 	var looking_out := _inside == "" or _inside in WINDOWS or (Ways.DOORS[_inside] as Vector3).distance_to(p) < 7.0
 	for r in _rooms:
 		var place := String(r.name).trim_prefix("room_")
-		r.visible = _inside == place or (looking_out and (Ways.DOORS[place] as Vector3).distance_to(p) < (30.0 if place in WINDOWS else 13.0))
+		r.visible = _inside == place or (looking_out and (Ways.DOORS[place] as Vector3).distance_to(p) < (20.0 if place in WINDOWS else 13.0))
 	_district.visible = _inside in ["", "chapel", "hats", "spa", "butcher"] and (p.x > -12.0 or p.y > 8.0)
 	var near := _inside == "flat" and p.x - MIRROR.x > 0.06
 	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if near else SubViewport.UPDATE_DISABLED

@@ -7,8 +7,15 @@ const FLOOR := 0.15
 const HAT_ROOM := Vector3(76.25, FLOOR, 10.3)
 const SPA := Vector3(84.75, FLOOR, 10.3)
 const BUTCHER := Vector3(93.5, FLOOR, 10.3)
-const OFFICE := Vector3(10.5, FLOOR, -9.9)
 const ALLEY := Rect2(23.0, -47.6, 2.6, 41.8)
+## Things in the shops across the street that are worth a look: where, how big, what it says, sound, what you find.
+const LOOKS: Array = [
+	[Vector3(-27.6, 1.3, -9.2), Vector3(0.7, 1.0, 0.7), "Pull the lamp's wisdom tooth", "card", ["It goes out. It comes back on, offended.", "Brighter. It was a dimmer.", "\"Ow,\" says the lamp."]],
+	[Vector3(-16.1, 0.9, -12.9), Vector3(4.0, 1.4, 0.8), "Look in the machine", "squelch_2", ["A face goes round. It mouths something. It goes round again. \"Towels.\"", "Somebody's back, on a gentle spin. It looks relaxed.", "One sock. It's the only thing in here that used to be a sock."]],
+	[Vector3(-7.4, 1.1, -8.2), Vector3(1.1, 0.8, 1.1), "Lift the silver lid", "door", ["An elbow, in butter. It points at the wine list.", "A very small portion of the chef. There's a flag in it.", "Empty. A card says: BACK ON THURSDAY, ONCE IT HEALS."]],
+	[Vector3(3.6, 1.2, -9.4), Vector3(0.9, 1.2, 1.4), "Rattle the glass cabinet", "thud", ["Nine hands wave. One of them is waving goodbye.", "A jaw in there says, \"Three months' rent, he lent me. On ME.\"", "Everything in the cabinet pretends to be worth less."]],
+	[Vector3(20.6, 1.0, -9.4), Vector3(1.0, 1.0, 2.0), "Lie down on the table", "thud", ["It's still warm. It says THIS WAY UP on the ceiling.", "You lie down. The hands come over at once. You get up.", "Comfortable. There's a dent shaped like somebody you know."]],
+	[Vector3(30.8, 1.1, -12.9), Vector3(5.0, 1.4, 0.8), "Tap on the tank", "squelch_1", ["An eel taps back. It's better at it.", "One of them is an intestine. They know. They've been very kind about it.", "They all turn to look at your fingers. They all turn to look at each other."]]]
 const HATS: Array[String] = ["", "bowler", "cone", "lampshade", "sailor"]
 const HAT_WORDS: Array[String] = ["", "bowler hat", "traffic cone", "lampshade", "sailor's cap"]
 
@@ -50,6 +57,12 @@ static func build(town: Node3D, district: Node3D) -> void:
 	_spa(district)
 	_butcher(district)
 	_office(town)
+	_teeth_lamps(town)
+	_laundry(town)
+	_moi(town)
+	_pawl(town)
+	_oops(town)
+	_eels(town)
 	_alley(town)
 
 
@@ -277,21 +290,36 @@ static func _butcher(d: Node3D) -> void:
 
 # ---------------------------------------------------------------- the Lost Limb Office
 
-static func _office(town: Node3D) -> void:
-	var turned := Node3D.new()                                                # its door faces the other way
+## One shop on the far side of the street. Everything in it is placed as if the street were at -z, like our own side; the
+## holder is turned round. Returns the node for what's inside.
+static func _across(town: Node3D, name_: String, sign_: String, emblem: String, high: float, colour: Color, glow: Color, paper: Material, floor_: Material, kind: String) -> Node3D:
+	var plot: Array = Ways.ACROSS[name_]
+	var w: float = plot[1]
+	var turned := Node3D.new()
 	town.add_child(turned)
-	turned.position = OFFICE
+	turned.position = Vector3(plot[0] + w * 0.5, FLOOR, -9.9)
 	turned.rotation.y = PI
-	var brick := TownBuilder.facade(Color(0.24, 0.24, 0.28), 5.0, 0.36)
-	var at := Vector3.ZERO
-	var size := Vector3(8.4, 3.2, 7.8)
-	TownBuilder.room(turned, at, size, 2.0, 1.1, TownBuilder.inside(3, Color(0.36, 0.36, 0.28), Color.BLACK, 0.8), TownBuilder.inside(2, Color(0.30, 0.31, 0.29), Color(0.16, 0.17, 0.16), 0.8), brick, Vector2(-1.6, 3.6))
-	TownBuilder.solid(turned, Vector3(8.95, 8.45, 8.0), Vector3(0, 7.65, 0), brick)
+	var brick := TownBuilder.facade(colour, w + high, 0.36)
+	var size := Vector3(w - 0.6, 3.2, 7.8)
+	TownBuilder.room(turned, Vector3.ZERO, size, 2.0, 1.1, paper, floor_, brick, Vector2(-1.6, 3.4))
+	TownBuilder.solid(turned, Vector3(w - 0.05, high - 3.55, 8.0), Vector3(0, 3.4 + (high - 3.55) * 0.5, 0), brick)
 	for s: float in [-1.0, 1.0]:
-		TownBuilder.solid(turned, Vector3(0.10, 3.5, 7.9), Vector3(s * 4.42, 1.75, 0), brick)
-	TownBuilder._open_front(turned, "lost_limb", Vector3(0, 3.0, -4.05), Vector3(-1.6, 1.45, -3.98), 3.6, Color(1.0, 0.95, 0.7))
-	var n := _open(turned, "lost")
-	Dressing.trim(n, at, size, 2.0, 1.1, "green")
+		TownBuilder.solid(turned, Vector3(0.10, 3.5, 7.9), Vector3(s * (w * 0.5 - 0.08), 1.75, 0), brick)
+	TownBuilder._open_front(turned, sign_, Vector3(0, 3.0, -4.05), Vector3(-1.6, 1.45, -3.98), 3.4, glow)
+	TownBuilder.crown(town, turned.position + Vector3(0, high * 0.5 - FLOOR, 0), Vector3(w, high, 8.0), int(w))
+	Signs.emblem(town, emblem, turned.position + Vector3(w * 0.42, 3.75, 4.0), 0.75, 0.0)
+	var n := _open(turned, name_)
+	Dressing.trim(n, Vector3.ZERO, size, 2.0, 1.1, kind)
+	return n
+
+
+static func _counter(n: Node3D, at: Vector3, w: float, body: String, top: String) -> void:
+	TownBuilder.solid(n, Vector3(w, 1.0, 0.6), at + Vector3(0, 0.5, 0), Dressing.mat(body))
+	BackRoom.box(n, Vector3(w + 0.1, 0.05, 0.72), at + Vector3(0, 1.02, 0), Dressing.mat(top))
+
+
+static func _office(town: Node3D) -> void:
+	var n := _across(town, "lost", "lost_limb", "arm_pale", 12.0, Color(0.24, 0.24, 0.28), Color(1.0, 0.95, 0.7), TownBuilder.inside(3, Color(0.36, 0.36, 0.28), Color.BLACK, 0.8), TownBuilder.inside(2, Color(0.30, 0.31, 0.29), Color(0.16, 0.17, 0.16), 0.8), "green")
 	for x: float in [-2.4, 1.4]:                                              # strip lights that have seen things
 		BackRoom.box(n, Vector3(1.5, 0.05, 0.18), Vector3(x, 3.12, -0.3), Dressing.mat("tin"))
 		BackRoom.box(n, Vector3(1.4, 0.03, 0.05), Vector3(x, 3.08, -0.3), Dressing.glow(Color(0.85, 1.0, 0.86), 2.2))
@@ -324,6 +352,178 @@ static func _office(town: Node3D) -> void:
 	Signs.framed(n, "p_survey", Vector3(4.12, 1.9, -0.6), 0.55, -PI / 2, -0.03)
 	Dressing.boxes(n, Vector3(3.3, 0, 2.6), 0.2, [Vector3(0.8, 0.6, 0.6), Vector3(0.6, 0.4, 0.5)])
 	Dressing.litter(n, Vector3(0, 0, -1.4), Vector2(7, 4), 34, 305)
+	Dressing.gather(n)
+
+
+# ---------------------------------------------------------------- teeth and lamps
+
+static func _teeth_lamps(town: Node3D) -> void:
+	var n := _across(town, "teeth_lamps", "teeth_lamps", "tooth_gold", 11.5, Color(0.29, 0.16, 0.12), Color(1.0, 0.75, 0.3), TownBuilder.inside(0, Color(0.40, 0.26, 0.10), Color(0.26, 0.14, 0.06), 0.7), TownBuilder.inside(1, Color(0.24, 0.15, 0.09), Color(0.14, 0.08, 0.05), 0.6), "gold")
+	_counter(n, Vector3(-1.0, 0, 1.3), 5.0, "dark", "wood")
+	BackRoom.bulb(n, Vector3(-1.8, 2.4, -0.6), Color(1.0, 0.70, 0.36), 2.8, 6.0)
+	BackRoom.bulb(n, Vector3(2.2, 2.4, 0.8), Color(1.0, 0.80, 0.50), 2.2, 5.5)
+	for i in 11:                                                             # a ceiling full of smiles, each with a bulb in it
+		var p := Vector3(-3.6 + (i % 4) * 2.3 + (i / 4) * 0.5, 2.55 - 0.25 * (i % 3), -2.9 + (i / 4) * 1.9)
+		BackRoom.tube(n, 0.006, 0.006, 3.15 - p.y, Vector3(p.x, (3.15 + p.y) * 0.5, p.z), Dressing.mat("black"), 5)
+		BackRoom.tube(n, 0.05, 0.05, 0.09, p - Vector3(0, 0.02, 0), Dressing.glow(Color(1.0, 0.72, 0.38), 3.0), 10)
+		TownBuilder._model(n, ["teeth", "teeth_gold", "teeth_perfect", "teeth_gappy", "teeth_rotten"][i % 5], p - Vector3(0, 0.08, 0), 0.30).rotation.y = i * 1.3
+	for i in 3:                                                              # standard lamps: a femur, a molar, a shade
+		var p := Vector3([-3.4, 2.1, 3.5][i], 0, [-0.8, -0.7, -2.4][i])
+		BackRoom.tube(n, 0.19, 0.22, 0.04, p + Vector3(0, 0.02, 0), Dressing.mat("gold"), 20)
+		TownBuilder._model(n, "femur_clean", p + Vector3(0, 0.66, 0), 1.25)
+		TownBuilder._model(n, "tooth_gold", p + Vector3(0, 1.38, 0), 0.24)
+		BackRoom.tube(n, 0.13, 0.26, 0.26, p + Vector3(0, 1.62, 0), Dressing.glow(Color(0.95, 0.62, 0.32), 0.8), 24)
+	for row in 3:
+		BackRoom.box(n, Vector3(7.8, 0.04, 0.40), Vector3(0, 0.8 + row * 0.7, 3.65), Dressing.mat("wood"))
+		for i in 9:
+			TownBuilder._model(n, ["tooth", "teeth_gold", "tooth_gold", "teeth", "tooth_rotten", "teeth_perfect"][(i + row) % 6], Vector3(-3.6 + i * 0.9, 0.96 + row * 0.7, 3.62), 0.24).rotation.y = PI + sin(i * 2.0 + row) * 0.4
+	Dressing.gather(n)
+
+
+# ---------------------------------------------------------------- Skin Laundry
+
+static func _laundry(town: Node3D) -> void:
+	var n := _across(town, "laundry", "laundry", "skin", 9.0, Color(0.20, 0.22, 0.21), Color(0.45, 0.9, 1.0), TownBuilder.inside(3, Color(0.34, 0.42, 0.44), Color.BLACK, 0.9), TownBuilder.inside(2, Color(0.40, 0.44, 0.44), Color(0.14, 0.24, 0.28), 0.7), "enamel")
+	_counter(n, Vector3(0.9, 0, 1.3), 3.2, "blue", "enamel")
+	BackRoom.bulb(n, Vector3(-2.4, 2.6, 0.2), Color(0.75, 0.95, 1.0), 3.0, 6.5)
+	BackRoom.bulb(n, Vector3(2.6, 2.5, -1.2), Color(1.0, 0.85, 0.66), 2.2, 5.5)
+	for i in 5:                                                              # five machines, each with somebody in it
+		var p := Vector3(-4.4 + i * 1.02, 0, 3.35)
+		TownBuilder.solid(n, Vector3(0.96, 1.15, 0.9), p + Vector3(0, 0.58, 0), Dressing.mat("enamel"))
+		BackRoom.tube(n, 0.34, 0.34, 0.05, p + Vector3(0, 0.56, -0.46), Dressing.mat("tin"), 28).rotation.x = PI / 2
+		BackRoom.tube(n, 0.28, 0.28, 0.06, p + Vector3(0, 0.56, -0.465), Dressing.mat("black"), 28).rotation.x = PI / 2
+		TownBuilder._model(n, ["face", "skin", "face_dark", "skin_sunburn", "face_brown"][i], p + Vector3(0, 0.56, -0.52), 0.42).rotation = Vector3(0, PI, 0.6 * i)
+		BackRoom.box(n, Vector3(0.7, 0.10, 0.02), p + Vector3(0, 1.05, -0.46), Dressing.mat("dark"))
+	for i in 7:                                                              # the rail. Ready by five.
+		var x := -4.2 + i * 0.75
+		TownBuilder._model(n, ["skin", "skin_dark", "skin_brown", "skin_sunburn"][i % 4], Vector3(x, 1.75, -0.9 + 0.1 * (i % 2)), 1.45).rotation.y = PI / 2 + 0.2 * sin(i * 2.0)
+	BackRoom.tube(n, 0.02, 0.02, 5.4, Vector3(-1.9, 2.55, -0.85), Dressing.mat("tin"), 8).rotation.z = PI / 2
+	TownBuilder.solid(n, Vector3(1.5, 0.08, 0.42), Vector3(3.7, 0.92, -0.9), Dressing.mat("cloth"))
+	for s: float in [-0.5, 0.5]:
+		BackRoom.box(n, Vector3(0.04, 0.95, 0.04), Vector3(3.7 + s, 0.45, -0.9), Dressing.mat("tin")).rotation.z = s * 0.7
+	TownBuilder._model(n, "face_brown", Vector3(3.5, 1.0, -0.9), 0.34).rotation.x = -PI / 2                # being ironed
+	BackRoom.box(n, Vector3(0.26, 0.10, 0.14), Vector3(3.95, 1.01, -0.9), Dressing.mat("iron"))
+	Signs.put(n, "stitch", Vector3(2.8, 2.1, 3.84), 0.9, PI)
+	Dressing.litter(n, Vector3.ZERO, Vector2(8, 5), 14, 311)
+	Dressing.gather(n)
+
+
+# ---------------------------------------------------------------- Restaurant Moi: one chef, one ingredient
+
+static func _moi(town: Node3D) -> void:
+	var n := _across(town, "moi", "moi", "tongue_long", 13.0, Color(0.33, 0.13, 0.10), Color(1.0, 0.35, 0.35), TownBuilder.inside(0, Color(0.34, 0.07, 0.10), Color(0.20, 0.03, 0.06), 0.4), TownBuilder.inside(1, Color(0.16, 0.09, 0.06), Color(0.09, 0.05, 0.03), 0.3), "gold")
+	BackRoom.bulb(n, Vector3(-1.2, 2.4, -1.2), Color(1.0, 0.60, 0.36), 2.6, 6.0)
+	BackRoom.bulb(n, Vector3(0.5, 2.5, 2.4), Color(1.0, 0.85, 0.66), 2.6, 5.0)
+	_counter(n, Vector3(-0.4, 0, 1.5), 5.6, "velvet", "stone")
+	for i in 3:                                                              # three tables. Booked until the chef runs out.
+		var p := Vector3([-3.3, -2.35, 3.4][i], 0, [-2.6, -0.5, -0.6][i])
+		if i == 1:
+			p = Vector3(-0.9, 0, -1.7)
+		TownBuilder._table(n, p, 0.48)
+		BackRoom.tube(n, 0.50, 0.56, 0.05, p + Vector3(0, 0.76, 0), Dressing.mat("enamel"), 28)
+		BackRoom.tube(n, 0.19, 0.19, 0.015, p + Vector3(0, 0.79, 0), Dressing.mat("china"), 24)
+		BackRoom.tube(n, 0.02, 0.03, 0.14, p + Vector3(0.28, 0.85, 0.1), Dressing.mat("gold"), 10)
+		BackRoom.tube(n, 0.012, 0.012, 0.05, p + Vector3(0.28, 0.94, 0.1), Dressing.glow(Color(1.0, 0.7, 0.3), 4.0), 8)
+		TownBuilder._model(n, ["ear", "finger_pale", "big_toe"][i], p + Vector3(0, 0.84, 0), 0.10)
+		Dressing.chair(n, p + Vector3(0, 0, 0.78), PI, "velvet")
+	var lid := MeshInstance3D.new()                                          # the silver lid, on the counter's end
+	var dome := SphereMesh.new()
+	dome.radius = 0.2
+	dome.height = 0.2
+	dome.is_hemisphere = true
+	dome.material = Dressing.mat("tin")
+	lid.mesh = dome
+	n.add_child(lid)
+	lid.position = Vector3(-2.35, 1.06, 1.45)
+	for i in 6:                                                              # portraits of the menu
+		TownBuilder._portrait(n, Vector3(-3.6 + i * 1.35, 2.15, 3.84), PI, ["ear", "foot", "kidney", "arm", "nose", "big_toe"][i], 0.0)
+	Dressing.bottles(n, Vector3(0, 1.15, 3.6), 6.0, 0.0, 41)
+	BackRoom.box(n, Vector3(6.4, 0.04, 0.36), Vector3(0, 1.13, 3.65), Dressing.mat("gold"))
+	Dressing.gather(n)
+
+
+# ---------------------------------------------------------------- Pawl's Paws, Claws and Pawn
+
+static func _pawl(town: Node3D) -> void:
+	var n := _across(town, "pawl", "pawl", "hand_big", 10.0, Color(0.25, 0.20, 0.15), Color(0.6, 1.0, 0.5), TownBuilder.inside(0, Color(0.18, 0.24, 0.15), Color(0.10, 0.14, 0.08), 0.9), TownBuilder.inside(1, Color(0.26, 0.17, 0.10), Color(0.14, 0.09, 0.05), 0.8), "wood")
+	_counter(n, Vector3(-0.6, 0, 1.3), 6.4, "wood", "green")
+	BackRoom.bulb(n, Vector3(-2.2, 2.4, -0.4), Color(0.85, 1.0, 0.65), 2.6, 6.0)
+	BackRoom.bulb(n, Vector3(2.6, 2.4, 0.4), Color(1.0, 0.75, 0.45), 2.4, 6.0)
+	var bits: Array[String] = ["hand", "foot_dark", "ear_long", "arm_brown", "nose_hook", "skull", "hand_old", "teeth_gold", "femur", "foot", "hand_painted", "kidney_stone", "brain_grey", "hand_big"]
+	for row in 4:
+		BackRoom.box(n, Vector3(9.6, 0.04, 0.42), Vector3(0, 0.5 + row * 0.68, 3.62), Dressing.mat("wood"))
+		for i in 11:
+			if (i * 5 + row) % 7 != 0:
+				TownBuilder._model(n, bits[(i * 3 + row) % bits.size()], Vector3(-4.5 + i * 0.9, 0.74 + row * 0.68, 3.58), 0.40).rotation.y = i * 1.9
+	TownBuilder.solid(n, Vector3(0.7, 1.9, 1.3), Vector3(-3.6, 0.95, -0.5), Dressing.glass(Color(0.6, 0.9, 0.8, 0.16)))      # the good stuff
+	BackRoom.box(n, Vector3(0.76, 0.5, 1.36), Vector3(-3.6, 0.25, -0.5), Dressing.mat("wood"))
+	for i in 6:
+		TownBuilder._model(n, ["hand_tony", "hand_palm", "hand", "teeth_perfect", "hand_six", "eye_amber"][i], Vector3(-3.6, 0.70 + (i / 2) * 0.48, -0.8 + (i % 2) * 0.6), 0.28).rotation.y = -PI / 2
+	BackRoom.tube(n, 0.55, 0.30, 2.6, Vector3(3.7, 1.5, -0.2), Dressing.mat("blue"), 14).rotation = Vector3(0.0, 0.0, 0.12)    # the boat he pawned to himself
+	BackRoom.box(n, Vector3(0.10, 2.9, 0.10), Vector3(3.2, 1.45, -0.2), Dressing.mat("wood"))
+	Dressing.boxes(n, Vector3(4.1, 0, 2.5), 0.3, [Vector3(0.9, 0.6, 0.7), Vector3(0.6, 0.5, 0.5)])
+	Signs.framed(n, "p_wanted", Vector3(4.42, 1.9, 1.6), 0.6, -PI / 2, 0.03)
+	Dressing.litter(n, Vector3.ZERO, Vector2(8, 5), 20, 313)
+	Dressing.gather(n)
+
+
+# ---------------------------------------------------------------- Doctor Oops
+
+static func _oops(town: Node3D) -> void:
+	var n := _across(town, "oops", "oops", "heart", 8.5, Color(0.30, 0.19, 0.17), Color(0.4, 1.0, 0.75), TownBuilder.inside(3, Color(0.40, 0.48, 0.42), Color.BLACK, 1.0), TownBuilder.inside(2, Color(0.42, 0.46, 0.42), Color(0.28, 0.07, 0.07), 0.9), "green")
+	BackRoom.bulb(n, Vector3(-1.6, 2.3, -0.5), Color(0.92, 1.0, 0.95), 3.4, 5.5)
+	BackRoom.bulb(n, Vector3(1.8, 2.5, 1.6), Color(0.80, 1.0, 0.88), 2.0, 5.0)
+	BackRoom.tube(n, 0.42, 0.50, 0.12, Vector3(-1.6, 2.62, -0.5), Dressing.mat("tin"), 28)
+	BackRoom.tube(n, 0.36, 0.36, 0.02, Vector3(-1.6, 2.55, -0.5), Dressing.glow(Color(0.95, 1.0, 0.95), 2.4), 28)
+	TownBuilder.solid(n, Vector3(0.85, 0.85, 1.95), Vector3(-1.6, 0.42, -0.5), Dressing.mat("tin"))
+	BackRoom.box(n, Vector3(0.80, 0.10, 1.90), Vector3(-1.6, 0.90, -0.5), Dressing.mat("green"))
+	for z: float in [-1.0, 0.1]:
+		BackRoom.box(n, Vector3(0.90, 0.02, 0.07), Vector3(-1.6, 0.96, z), Dressing.mat("dark"))
+	TownBuilder.solid(n, Vector3(6.6, 0.95, 0.55), Vector3(0, 0.48, 3.5), Dressing.mat("enamel"))
+	for i in 8:                                                              # jars of what was left over
+		Dressing.jar(n, ["kidney", "ear", "heart_small", "stomach", "nose", "finger", "liver", "big_toe"][i], Vector3(-3.0 + i * 0.82, 1.08, 3.5), 0.12, 0.30)
+	for i in 7:                                                              # tools, a fork among them
+		BackRoom.box(n, Vector3(0.02, 0.24 + 0.05 * (i % 3), 0.02), Vector3(-3.0 + i * 0.16, 1.85, 3.84), Dressing.mat("tin")).rotation.z = 0.05 * sin(i * 3.0)
+	TownBuilder._model(n, "ribcage_clean", Vector3(2.9, 1.25, 0.6), 0.6)
+	TownBuilder._model(n, "skull_clean", Vector3(2.9, 1.72, 0.6), 0.27)
+	TownBuilder._model(n, "spine_clean", Vector3(2.9, 0.85, 0.65), 0.7)
+	BackRoom.tube(n, 0.02, 0.02, 1.6, Vector3(2.9, 0.8, 0.75), Dressing.mat("tin"), 8)
+	TownBuilder.solid(n, Vector3(0.5, 0.7, 0.5), Vector3(0.4, 0.35, 2.3), Dressing.mat("tin")).get_child(0).visible = false
+	BackRoom.tube(n, 0.27, 0.22, 0.68, Vector3(0.4, 0.34, 2.3), Dressing.mat("tin"), 20)
+	TownBuilder._model(n, "foot_three", Vector3(0.4, 0.74, 2.3), 0.28).rotation.x = 0.9                     # the bin
+	Signs.put(n, "wash_hands", Vector3(1.9, 2.1, 3.84), 0.7, PI)
+	Dressing.chair(n, Vector3(3.1, 0, -1.6), -PI / 2, "green")
+	Dressing.chair(n, Vector3(3.1, 0, -0.9), -PI / 2, "green")
+	Dressing.gather(n)
+
+
+# ---------------------------------------------------------------- eels
+
+static func _eels(town: Node3D) -> void:
+	var n := _across(town, "eels", "eels", "intestine", 10.5, Color(0.19, 0.14, 0.12), Color(1.0, 0.55, 0.85), TownBuilder.inside(3, Color(0.20, 0.30, 0.32), Color.BLACK, 1.0), TownBuilder.inside(2, Color(0.28, 0.32, 0.32), Color(0.08, 0.12, 0.13), 1.0), "blue")
+	_counter(n, Vector3(1.0, 0, 1.2), 4.2, "blue", "tin")
+	BackRoom.bulb(n, Vector3(-1.0, 1.7, 2.6), Color(0.35, 0.95, 0.80), 2.6, 6.0)
+	BackRoom.bulb(n, Vector3(1.6, 2.5, -1.4), Color(1.0, 0.66, 0.80), 2.4, 6.0)
+	TownBuilder.solid(n, Vector3(9.0, 0.7, 0.8), Vector3(0, 0.35, 3.4), Dressing.mat("stone"))
+	TownBuilder.solid(n, Vector3(9.0, 1.2, 0.8), Vector3(0, 1.3, 3.4), Dressing.glass(Color(0.20, 0.75, 0.62, 0.34)))
+	for i in 9:                                                              # eels; number four isn't
+		var p := Vector3(-3.9 + i * 0.97, 1.05 + 0.5 * absf(sin(i * 1.9)), 3.35)
+		if i == 4:
+			TownBuilder._model(n, "intestine", p, 0.5)
+			continue
+		for k in 9:
+			var u := k / 8.0
+			BackRoom.tube(n, 0.045 * (1.0 - u * 0.6), 0.045 * (1.0 - u * 0.6), 0.13, p + Vector3(-0.42 + u * 0.84, 0.10 * sin(u * 7.0 + i), 0), Dressing.mat("black"), 8).rotation.z = PI / 2 + 0.7 * cos(u * 7.0 + i)
+	for i in 3:                                                              # barrels of today's
+		var p := Vector3(-3.9 + i * 0.85, 0, -0.2 - 0.5 * (i % 2))
+		TownBuilder.solid(n, Vector3(0.6, 0.8, 0.6), p + Vector3(0, 0.4, 0), Dressing.mat("wood")).get_child(0).visible = false
+		BackRoom.tube(n, 0.33, 0.30, 0.80, p + Vector3(0, 0.40, 0), Dressing.mat("wood"), 18)
+		BackRoom.tube(n, 0.30, 0.30, 0.02, p + Vector3(0, 0.79, 0), Dressing.glass(Color(0.1, 0.3, 0.26, 0.9)), 18)
+		for k in 4:
+			BackRoom.tube(n, 0.03, 0.04, 0.20, p + Vector3(0.12 * cos(k * 1.7), 0.86, 0.12 * sin(k * 1.7)), Dressing.mat("black"), 8).rotation = Vector3(0.5 * sin(k), 0, 0.5 * cos(k))
+	Signs.framed(n, "p_eel", Vector3(4.82, 1.9, -0.8), 0.7, -PI / 2, 0.02)
+	Signs.put(n, "neon_eels", Vector3(1.6, 2.45, 3.84), 1.6, PI)
+	Dressing.litter(n, Vector3.ZERO, Vector2(8, 5), 10, 315)
 	Dressing.gather(n)
 
 
