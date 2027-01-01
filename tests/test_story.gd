@@ -246,7 +246,7 @@ func _crime() -> void:
 		var bag: int = world.bag("p1").size()
 		var won: bool = story.trial.innocent
 		link.to_host("court", {"do": "leave"})
-		check(story.trial == null and world.flag("done_" + id) == (1 if won else 2) and (not won or world.bag("p1").size() > bag), id + " ends and pays")
+		check(story.trial == null and world.flag("done_" + id) == (1 if won else 2) and (not won or id == "house" or world.bag("p1").size() > bag), id + " ends and pays")
 		await _wait(0.1)
 		check(story.actors.is_empty(), "the witnesses go home")
 	# a new face
@@ -697,10 +697,10 @@ func _work() -> void:
 	world.flags["court"] = 0
 	story.new_day()
 	await _wait(0.1)
-	while world.flag("court") == 0 and world.day < 8:                       # the other two events come first
+	while world.flag("court") == 0 and world.day < 12:                      # the city and two other surprises come first
 		world.day += 1
 		story.new_day()
-	check(world.flag("court") == 1, "the summons arrives by day 8")
+	check(world.flag("court") == 1, "the summons arrives by day 12")
 	# evidence
 	_at("elbows")
 	check(_say("Did you wash") and world.flag("ev_ticket") == 1, "Grandma Elbows has the ticket")

@@ -311,7 +311,7 @@ static func _lamp_post(into: Node3D, at: Vector3, side: float, n: int, turn := 0
 static func _clutter(into: Node3D) -> void:
 	var tin := BackRoom.mat(Color(0.30, 0.31, 0.32), 0.4, 0.5, 3.0)
 	var crate := BackRoom.mat(Color(0.30, 0.20, 0.11), 0.8, 0.5, 3.0)
-	for p: Vector3 in [Vector3(-7.2, FLOOR, 5.4), Vector3(-20.4, FLOOR, -5.4), Vector3(10.2, FLOOR, 5.4), Vector3(17.5, FLOOR, -5.4), Vector3(-7.9, FLOOR, 5.45)]:
+	for p: Vector3 in [Vector3(-7.2, FLOOR, 5.4), Vector3(-20.4, FLOOR, -5.4), Vector3(10.2, FLOOR, 5.4), Vector3(21.9, FLOOR, -5.4), Vector3(-7.9, FLOOR, 5.45)]:
 		var b := solid(into, Vector3(0.46, 0.8, 0.46), p + Vector3(0, 0.4, 0), tin)
 		b.get_child(0).visible = false
 		BackRoom.tube(b, 0.27, 0.22, 0.75, Vector3.ZERO, tin, 20)

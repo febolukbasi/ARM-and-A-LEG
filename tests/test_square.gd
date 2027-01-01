@@ -29,7 +29,7 @@ func _run() -> void:
 	var ways: GDScript = load("res://scripts/core/ways.gd")
 	var w: CharacterBody3D = town.walker
 	var start := Vector3(0, 0.2, 3.5)
-	for stop: Array in [["the market gate", Vector3(79, 0.2, -38)], ["the market", Vector3(79, 0.2, -50)], ["the market gate again", Vector3(79, 0.2, -38)], ["the harbour", Vector3(100, 0.2, -24)], ["the chapel altar", Vector3(66, 0.2, 14.5)], ["the butcher", Vector3(93, 0.2, 3.5)], ["the block again", start]]:
+	for stop: Array in [["the market gate", Vector3(79, 0.2, -38)], ["the market", Vector3(79, 0.2, -50)], ["the market gate again", Vector3(79, 0.2, -38)], ["the harbour", Vector3(101, 0.2, -18)], ["the chapel altar", Vector3(66, 0.2, 14.5)], ["the butcher", Vector3(93, 0.2, 3.5)], ["the block again", start]]:
 		var to: Vector3 = stop[1]
 		var arrived := false
 		for i in 60 * 80:
