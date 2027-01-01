@@ -24,7 +24,11 @@ Story secrets are in `docs/SPOILERS.md`; the look is described in `docs/ART_GUID
 | Shift | hurry |
 | Space | jump |
 | Left mouse | shoot, or punch and kick with the right part |
-| Q | sing, if your lungs do that |
+| Q | sing, if your lungs do that; the radio, in the car |
+| B, d-pad down | your bag, and quick repairs with staples, tape, gum or a fork |
+| V, d-pad up | throw an eye and look about from where it lands |
+| F, right stick click | send a hand ahead to fetch things |
+| C, left shoulder | swing on your own insides |
 | W/S, A/D, Shift, E in the car | pedals, steering, brake, get out |
 | Left mouse, right trigger | shoot (once you have taken the shotgun in your flat) |
 | R, controller Y | load the shotgun with teeth |

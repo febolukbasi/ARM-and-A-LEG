@@ -21,9 +21,12 @@ const STAND_INS: Dictionary = {
 }
 const FIXES: Dictionary = {"born": 1.0, "sewn": 0.9, "staples": 0.7, "tape": 0.55, "gum": 0.35, "fork": 0.3}
 const REPAIRED := 0.45
+## What a quick repair costs you, per part: people stare, things catch, magnets happen.
+const TROUBLE: Dictionary = {"staples": "nerve", "tape": "charm", "gum": "focus", "fork": "grip"}
 
 var person: String
 var ledger: PartLedger
+var boost: Dictionary = {}                                           # stat -> what today's small comforts add
 
 
 func _init(who: String, in_ledger: PartLedger) -> void:
@@ -105,12 +108,14 @@ func pace() -> float:
 
 
 func stat(what: String) -> float:
-	var sum := 0.0
+	var sum := float(boost.get(what, 0.0))
 	for socket: StringName in SOCKETS:
 		var id := part_in(socket)
 		if id != 0:
 			var stats: Dictionary = PartCatalog.get_kind(ledger.kind_of(id)).get("stats", {})
 			sum += float(stats.get(what, 0.0)) * quality(socket)
+			if TROUBLE.get(ledger.part(id).get("fix", ""), "") == what:
+				sum -= 0.3
 			if what == "charm" and ledger.part(id).get("clean", false):     # freshly laundered
 				sum += 1.0
 	return sum

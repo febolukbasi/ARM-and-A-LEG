@@ -42,7 +42,7 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 		"pickup":
 			var id := int(data.get("part", 0))
 			var place: String = World.ledger.place_of(id)
-			if place.begins_with("ground:") and where.has(person) and (where[person] as Vector3).distance_to(spot(place)) < 4.0:
+			if place.begins_with("ground:") and where.has(person) and (where[person] as Vector3).distance_to(spot(place)) < (40.0 if data.get("hand", false) and World.body(person).hands() > 0.0 else 4.0):
 				World.ledger.move(id, "bag:" + person, place)
 				Link.to_person(person, "event", {"type": "note", "text": "%s's %s goes in your bag." % [World.person_name(World.ledger.part(id)["owner"]), PartCatalog.part_name(World.ledger.kind_of(id)).to_lower()]})
 

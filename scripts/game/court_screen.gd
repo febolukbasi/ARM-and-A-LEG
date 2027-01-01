@@ -1,6 +1,6 @@
 class_name CourtScreen
 extends PanelContainer
-## Your view of a trial. It sits at the bottom so you can still see the witness. Friends in the room can only watch.
+## Your view of a trial. It sits at the bottom so you can still see the witness. Friends in the room can shout.
 
 signal act(data: Dictionary)
 
@@ -34,6 +34,11 @@ func show_trial(v: Dictionary) -> void:
 	row.add_child(l)
 	if v["said"] != "":
 		_text(v["said"], 22, GameHud.PAPER)
+	if not mine and v["phase"] in ["witness", "closing"]:
+		var shout := HBoxContainer.new()
+		_box.add_child(shout)
+		GameHud.button(shout, "Speak up for %s" % v["name"], func() -> void: act.emit({"do": "nudge", "for": true}))
+		GameHud.button(shout, "Testify against them, happily", func() -> void: act.emit({"do": "nudge", "for": false}))
 	match v["phase"]:
 		"jury":
 			_text("Pick three jurors. (%d of 3)" % (v["jurors"] as Array).size(), 21, Color.WHITE)

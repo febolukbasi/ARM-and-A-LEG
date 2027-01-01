@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs|crime|end|sports]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs|crime|end|sports|antics]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs", "crime", "end", "sports"]:
+	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs", "crime", "end", "sports", "antics"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -337,7 +337,7 @@ func _end() -> void:
 		var b: Body = world.body("p1")
 		match which:
 			"heart": check(b.kind_in(&"heart") == "plain_heart", "your own heart is back")
-			"new": check(b.original_share() > 0.5, "whoever you are, you are all yours")
+			"new": check(b.original_count(["p1"]) == Body.SOCKETS.size() - b.missing().size(), "whoever you are, you are all yours")
 			"free", "trial": check(world.ledger.parts_at("bag:tony").all(func(id: int) -> bool: return world.ledger.part(id)["owner"] != "p1"), "nothing of yours is left behind")
 			"other": check(world.place("other")[2] < 6.0, "it is out in the street")
 		check(world.flag("end_" + which) == 1 and world.flag("night") == 9 and (town._cards as Array).size() > 3, which + " is an ending")
@@ -399,6 +399,87 @@ func _sports() -> void:
 		check(story.modes.get_script() != null and load("res://scripts/game/friends_host.gd").emote(b, n) != "", "gesture %d" % n)
 	w.fly(0.0, true)
 	check(w.velocity.length() > 8.0, "people fly when thrown")
+
+
+func _antics() -> void:
+	var w: CharacterBody3D = town.walker
+	var a: Node = town.antics
+	var b: Body = world.body("p1")
+	# an eye over the road, a hand on an errand
+	_go(Vector3(0, 0.2, 1.0))
+	w.rotation.y = -PI / 2
+	check(a.send("eye") and a.scout != null, "an eye is thrown")
+	await _wait(1.5)
+	check(a.scout.global_position.x > 4.0, "it lands some way off (%.1f)" % a.scout.global_position.x)
+	a.recall()
+	check(w.camera.current and not w.frozen, "and comes back")
+	var nose: int = world.ledger.create("plain_nose", "barry", "ground:12.00,0.05,1.00")
+	world.touch(nose)
+	check(a.send("hand"), "a hand goes ahead")
+	a.scout.global_position = Vector3(11.5, 0.2, 1.0)
+	a._grab()
+	a.recall()
+	await _wait(0.1)
+	check(world.ledger.place_of(nose) == "bag:p1", "the hand brings something home")
+	# a rope of your own
+	_go(Vector3(-20, 0.2, 2.0))
+	await _wait(0.2)
+	w.face_towards(Vector3(-25, 7.0, 7.0))
+	await _wait(0.1)
+	check(a.swing(), "your insides catch hold")
+	var top := 0.0
+	for i in 20:
+		await _wait(0.1)
+		top = maxf(top, w.global_position.y)
+	check(top > 2.0 and not w.hauling.is_finite(), "up you go (%.1f m)" % top)
+	# slipping
+	world.touch(world.ledger.create("plain_ear", "barry", "ground:0.00,0.05,1.00"))
+	_go(Vector3(0, 0.1, 1.2))
+	await _wait(0.1)
+	check(w.slippery, "what's been spilled is slippery")
+	# repairs in a hurry
+	b.lose(&"nose", "bag:p1")
+	link.to_host("sew", {"part": world.bag("p1").filter(func(id: int) -> bool: return world.ledger.part(id)["owner"] == "p1")[0], "socket": &"nose", "fix": "gum"})
+	check(b.part_in(&"nose") != 0 and absf(world.ledger.part(b.part_in(&"nose"))["hold"] - 0.35) < 0.01, "a nose held on with gum")
+	check(b.stat("focus") < 0.0, "you keep thinking about the gum")
+	link.to_host("sew", {"part": 1, "socket": &"nose", "fix": "born"})
+	check(world.ledger.part(b.part_in(&"nose"))["fix"] == "gum", "nobody can claim to be born that way")
+	# the flat
+	_go(Vector3(15.5, 0.2, 10.0))
+	await _wait(0.1)
+	var luck := b.stat("luck")
+	link.to_host("home", {"do": "treat", "what": "socks"})
+	link.to_host("home", {"do": "treat", "what": "socks"})
+	check(absf(b.stat("luck") - luck - 0.001) < 0.00001, "lucky socks, once a day")
+	link.to_host("home", {"do": "store", "part": nose})
+	check(world.ledger.place_of(nose) == "fridge:home", "a nose beside the milk")
+	link.to_host("home", {"do": "fetch", "part": nose})
+	link.to_host("home", {"do": "jar", "part": nose})
+	await _wait(0.1)
+	check(world.ledger.place_of(nose) == "jar:home" and a._jar != null, "a nose in the good jar")
+	link.to_host("home", {"do": "paper"})
+	check(world.flag("paper") == 1, "new wallpaper")
+	a.fridge()
+	a.jars()
+	town._close_papers()
+	a.radio()
+	world.flags["pet"] = 9
+	world.flags["pet_hat"] = 1
+	world.day = 3
+	world.changed.emit()
+	await _wait(0.5)
+	check(a._hat != null, "the hand has a hat")
+	story.home.new_day()
+	check(b.boost.is_empty(), "comforts wear off")
+	town._open_mirror(true)
+	check(town._bag.outside, "the bag opens in the street")
+	town._bag.closed.emit()
+	# a stack of three, and no more
+	var f: Node = town.get_children().filter(func(n: Node) -> bool: return n.get_script() == load("res://scripts/game/friends_host.gd"))[0]
+	f.on = {"p2": "p1", "p3": "p2"}
+	check(f._height("p3") == 3 and f._above("p1") == 2 and f._top("p1") == "p3", "a stack of three")
+	f.on.clear()
+	check(world.ledger.problems().is_empty(), "ledger adds up")
 
 
 func _jobs() -> void:

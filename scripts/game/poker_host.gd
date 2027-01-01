@@ -320,8 +320,10 @@ func _sew(person: String, data: Dictionary) -> void:
 		for s: Variant in (data["stitches"] as Array).slice(0, 40):
 			if s is Vector2 and (s as Vector2).is_finite():
 				stitches.append(s)
-	var neat := Sewing.neatness(stitches)
-	if World.body(person).attach(id, socket, "sewn", neat):
+	var fix := str(data.get("fix", "sewn"))
+	var quick := Body.TROUBLE.has(fix)                                       # no needle: staples, tape, gum or a fork
+	var neat: float = Body.FIXES[fix] if quick else Sewing.neatness(stitches)
+	if World.body(person).attach(id, socket, fix if quick else "sewn", 1.0 if quick else neat):
 		World.touch(id)
 		Link.to_all("event", {"type": "sewn", "who": person, "part": id, "socket": socket, "neat": neat})
 		World.save_game()

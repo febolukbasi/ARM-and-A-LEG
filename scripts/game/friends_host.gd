@@ -18,9 +18,11 @@ func _ready() -> void:
 			if on[r] == p:
 				drop(r))
 	World.flags["taking"] = Options.get_value("friends")
+	World.flags["deals_off"] = Options.get_value("deals_off")
 	Options.changed.connect(func() -> void:
-		if World.flag("taking") != Options.get_value("friends"):
-			story.set_flag("taking", Options.get_value("friends")))
+		for f: Array in [["taking", "friends"], ["deals_off", "deals_off"]]:
+			if World.flag(f[0]) != Options.get_value(f[1]):
+				story.set_flag(f[0], Options.get_value(f[1])))
 
 
 func _close(a: String, b: String) -> bool:
@@ -47,7 +49,7 @@ func _on_person(person: String, kind: String, d: Dictionary) -> void:
 		"ride":
 			if on.has(person):
 				drop(person)
-			elif _close(person, who) and not on.has(who) and not on.values().has(who) and not on.values().has(person) and World.body(who).movement() in ["walk", "hop"]:
+			elif _close(person, who) and not on.values().has(who) and who != _top(person) and _height(who) + _above(person) < 3 and World.body(who).movement() in ["walk", "hop"]:
 				_carry(person, who)
 		"lift":                                                                # only people who can't object with their feet
 			if _close(person, who) and World.body(who).movement() == "roll" and not on.has(who) and not on.has(person) and not on.values().has(person) and World.body(person).movement() in ["walk", "hop"]:
@@ -95,6 +97,26 @@ func _take(person: String, who: String, id: int) -> void:
 		story.tell(person, "You have %s's %s. It waves to them." % [World.person_name(who), PartCatalog.part_name(World.ledger.kind_of(id)).to_lower()])
 		story.tell(who, "Your bag's lighter. %s is whistling." % World.person_name(person))
 		World.save_game()
+
+
+## A stack is three people at most: legs, arms, and a head giving instructions.
+func _height(who: String) -> int:
+	return 1 + (_height(on[who]) if on.has(who) else 0)
+
+
+## Whoever is at the top of your stack can't also be under you.
+func _top(who: String) -> String:
+	for r: String in on:
+		if on[r] == who:
+			return _top(r)
+	return who
+
+
+func _above(who: String) -> int:
+	for r: String in on:
+		if on[r] == who:
+			return 1 + _above(r)
+	return 0
 
 
 func _carry(rider: String, by: String) -> void:

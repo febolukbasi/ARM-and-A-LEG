@@ -277,6 +277,34 @@ func _run() -> void:
 				await _shot("x_%s_out" % shop)
 				await _look(Vector3(mid - 2.0, 0.15, -6.9), Vector3(mid + 1.0, 1.15, -11.6), 0.6)
 				await _shot("x_" + shop)
+		"1":
+			world.day = 3
+			world.flags["pet"] = 9
+			world.flags["pet_hat"] = 1
+			world.flags["paper"] = 2
+			world.touch(world.ledger.create("gambler_eye", "vince", "jar:home"))
+			world.touch(world.ledger.create("dancer_leg", "lenny", "fridge:home"))
+			await _look(Vector3(14.9, 0.15, 11.2), Vector3(15.5, 1.7, 13.8), 0.6)
+			await _shot("1_flat")
+			var pet: Vector3 = town._things._all["pet"][0].global_position
+			await _look(pet + Vector3(-0.5, 0, -0.9), pet + Vector3(0, 0.1, 0), 0.05)
+			await _shot("1_pet")
+			town.antics.fridge()
+			await _wait(0.2)
+			await _shot("1_fridge")
+			town._close_papers()
+			town._open_mirror(true)
+			await _wait(0.2)
+			await _shot("1_bag")
+			town._bag.closed.emit()
+			await _look(Vector3(-20, 0.2, 2.0), Vector3(-25, 7.0, 7.0), 0.3)
+			town.antics.swing()
+			await _wait(0.25)
+			await _shot("1_gut")
+			await _look(Vector3(0, 0.2, 1.0), Vector3(-10, 1.5, 1.0), 1.5)
+			town.antics.send("hand")
+			await _wait(0.5)
+			await _shot("1_hand")
 		"z":
 			world.clock = 60.0
 			await _look(Vector3(-5.3, 0.15, 3.6), Vector3(-5.6, 1.4, 5.4), 0.5)

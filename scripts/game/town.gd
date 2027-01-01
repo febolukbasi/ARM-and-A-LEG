@@ -12,6 +12,7 @@ const INTRO: Array[String] = ["Tick.", "Tick. That isn't your heart.", "Your hea
 var walker: Walker
 var table: Node3D
 var friends: Friends
+var antics: Antics
 var host: TownHost
 var people: Pedestrians
 var _others: Dictionary = {}
@@ -142,6 +143,9 @@ func _ready() -> void:
 		story.jobs = JobsHost.new()
 		story.jobs.story = story
 		add_child(story.jobs)
+		story.home = HomeHost.new()
+		story.home.story = story
+		add_child(story.home)
 		story.modes = ModesHost.new()
 		story.modes.story = story
 		add_child(story.modes)
@@ -165,6 +169,10 @@ func _ready() -> void:
 	friends.walker = walker
 	friends.screen = _screen
 	add_child(friends)
+	antics = Antics.new()
+	antics.town = self
+	antics.walker = walker
+	add_child(antics)
 	powers = Powers.new()
 	powers.town = self
 	powers.walker = walker
@@ -247,10 +255,8 @@ func _make_uses() -> void:
 	Usable.make(self, flat + Vector3(2.0, 1.2, -3.6), Vector3(1.2, 2.3, 0.4), "Use the bathroom (a stranger is in there)", func() -> void: Link.to_host("toilet"))
 	Usable.make(self, flat + Vector3(2.85, 1.35, -3.62), Vector3(0.4, 0.5, 0.4), "Talk through the bathroom wall", func() -> void: Link.to_host("talk", {"who": "pim"}))
 	_barrow(Vector3(-8.7, 0.15, -57.7))
-	Usable.make(self, flat + Vector3(-2.2, 0.9, 3.4), Vector3(0.8, 1.8, 0.9), "Look in the fridge", func() -> void:
-		subtitle(["Milk. A foot. The milk has gone off.", "Half a lemon. Raw Barry has asked you to throw it out.", "A light comes on. Somebody in here says \"door\"."].pick_random()))
-	Usable.make(self, flat + Vector3(-0.4, 1.9, 3.75), Vector3(2.3, 0.45, 0.5), "Listen to the jars", func() -> void:
-		subtitle(["Ear in a jar: \"Say that again?\"", "Tongue in a jar: \"I shouldn't gossip. Pull up a chair.\"", "The empty jar is the only one with nothing to say."].pick_random()))
+	Usable.make(self, flat + Vector3(-2.2, 0.9, 3.4), Vector3(0.8, 1.8, 0.9), "Look in the fridge", func() -> void: antics.fridge())
+	Usable.make(self, flat + Vector3(-0.4, 1.9, 3.75), Vector3(2.3, 0.45, 0.5), "Listen to the jars", func() -> void: antics.jars())
 
 
 ## The gun over the radiator, the one in your hand, and the mouth in the corner of the casino.
@@ -350,10 +356,13 @@ func _stood_up() -> void:
 	_grab_mouse()
 
 
-func _open_mirror() -> void:
+func _open_mirror(outside := false) -> void:
+	if _bag != null:
+		return
 	walker.frozen = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_bag = BagScreen.new()
+	_bag.outside = outside
 	_screen.add_child(_bag)
 	_bag.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	_bag.closed.connect(func() -> void:
@@ -727,6 +736,8 @@ func _event(e: Dictionary) -> void:
 				_others.erase(e["who"])
 		"job":
 			_things.job(e)
+		"boost", "bonnet":
+			antics.event(e)
 		"say", "asked", "ride", "trip", "wheels":
 			friends.event(e, _others)
 		"subtitle":
@@ -1011,7 +1022,7 @@ func _process(delta: float) -> void:
 	if _beacon.visible:                                                    # a slow sweep, not a strobe
 		_beacon.light_color = Color(1, 0.1, 0.1).lerp(Color(0.15, 0.25, 1.0), 0.5 + 0.5 * sin(_time * 5.0) * float(Options.get_value("flash") == 0))
 		_beacon.light_energy = 4.0
-	var p := walker.global_position
+	var p := walker.global_position if antics.scout == null else antics.scout.global_position
 	var now := Ways.room(p)
 	if now != _inside:
 		_inside = now
@@ -1056,7 +1067,7 @@ func _make_mirror() -> void:
 
 ## Rooms, the square and the mirror cost nothing while nobody can see them.
 func _look_after_details() -> void:
-	var p := walker.camera.global_position
+	var p := walker.camera.global_position if antics.scout == null else antics.scout.global_position
 	if _rooms.is_empty():
 		_rooms.assign(find_children("room_*", "Node3D", true, false))
 	var looking_out := _inside == "" or _inside in WINDOWS or (Ways.DOORS[_inside] as Vector3).distance_to(p) < 7.0
@@ -1155,7 +1166,7 @@ func _make_screen() -> void:
 	_pause.add_child(box)
 	GameHud.button(box, "Carry on", toggle_pause)
 	var l := Label.new()
-	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only)\nWith friends: " + Friends.KEYS + "\nMouse or right stick: look"
+	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only), or the car radio\nB: your bag and quick repairs   V: throw an eye   F: send a hand ahead   C: swing on your insides\nWith friends: " + Friends.KEYS + "\nMouse or right stick: look"
 	box.add_child(l)
 	var two := GridContainer.new()
 	two.columns = 2

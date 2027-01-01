@@ -195,5 +195,8 @@ Done tonight: six more shops, seven more gambling games, and stage 5: 38 quests,
 - New quests are plain text in `data/stories/*.txt`; the format is explained at the top of `scripts/core/story_book.gd`. `tests/test_story.gd -- stories` checks that every line can be reached and every quest can be finished.
 - Stage 6 is done as well: ten trials with evidence to find, a police station you can enter, Monsieur Visage the face swapper, the Collectors and the Dentists, an informer deal, and the plane.
 - Stage 7 is done: last night's story, the stairs, the Other You, six endings (see SPOILERS.md), a settings screen, five side modes ("The Marrow Games" noticeboard), and friends can talk, gesture, climb on, throw, give and take.
-- Next: the playtest (everything automatically, alone and with 2 and 6 copies, and pictures of every area), then voices once the owner has approved a sample, then the Windows version.
+- The playtest is done: every automatic test, online with 2, 3 and 6 copies, and pictures of every area. Fixed: guests could not play the side games, a bin in Doctor Oops's doorway, shop floors flickering with the pavement.
+- Added after that, from the brief: quick repairs anywhere (staples, tape, gum, fork), throwing an eye, sending a hand, swinging on your insides, slippery spills, the radio, the fridge and a jar at home, wallpaper, small daily comforts, a pet hand (`antics.gd`, `home_host.gd`, `data/stories/hand.txt`), heads on the bonnet, friends shouting in court, stacks of three.
+- Still missing from the brief: voice chat and room codes (need a relay or Steam, so an account: owner decides), friends as full prosecutor or jury, fist fights with somebody's arm, vents, lockpicking, and furniture to buy.
+- Next: voices once the owner has approved a sample, then the Windows version, then fixes from playing on a real PC.
 - Voices: waiting for the owner to allow `us.aws.cdn.hf.co` in the environment's network settings; no new sample yet.

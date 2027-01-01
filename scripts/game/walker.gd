@@ -24,6 +24,9 @@ var _push := Vector3.ZERO
 var _stun := 0.0
 var _kick := 0.0
 var _flying := 0.0
+var hauling := Vector3.INF                                           # where your insides have caught hold
+var _haul_left := 0.0
+var slippery := false
 
 
 func _ready() -> void:
@@ -94,6 +97,11 @@ func fly(turn: float, thrown: bool) -> void:
 		global_position += Vector3(0, 0.35, 0)
 
 
+func haul(to: Vector3) -> void:
+	hauling = to
+	_haul_left = 1.6
+
+
 func push(by: Vector3) -> void:
 	_push = by
 
@@ -151,6 +159,8 @@ func _physics_process(delta: float) -> void:
 	if wheels:                                                               # quick, and bad at corners
 		goal = basis * Vector3(wish.x * 0.25, 0, wish.y) * 5.8
 	var hold := 14.0 if not wheels else 5.0
+	if slippery:                                                             # you wouldn't want to know what in
+		hold = 2.2
 	if _flying > 0.0:
 		_flying = maxf(0.0, _flying - delta) if not is_on_floor() else 0.0
 		hold = 0.5
@@ -164,7 +174,19 @@ func _physics_process(delta: float) -> void:
 		velocity.z += _push.z
 		_push = Vector3.ZERO
 	velocity.y = -1.0 if is_on_floor() and velocity.y <= 0.0 else velocity.y - 12.0 * delta
+	if hauling.is_finite():
+		_haul_left -= delta
+		var d := hauling - (global_position + Vector3(0, 0.9, 0))
+		velocity = d.normalized() * 9.5
+		floor_snap_length = 0.0
+		if d.length() < 1.1 or _haul_left <= 0.0 or (get_slide_collision_count() > 0 and _haul_left < 1.2 and get_real_velocity().length() < 1.0):
+			hauling = Vector3.INF
+			velocity = Vector3(d.x, 0, d.z).normalized() * 3.0 + Vector3(0, 4.2, 0)
+			_flying = 1.0
 	move_and_slide()
+	if global_position.y < -6.0:                                             # over the edge of the world: it isn't finished there
+		global_position = Vector3(0, 0.3, 3.5)
+		velocity = Vector3.ZERO
 	if is_on_floor():
 		floor_snap_length = 0.3
 	_ray.target_position.z = -4.8 if body_has("grandma_arm") else -2.4

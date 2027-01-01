@@ -30,7 +30,9 @@ var trials: Dictionary = {}
 var trial: Trial
 var defendant := ""
 var _screened := false
+var _nudges: Dictionary = {}
 var modes: ModesHost
+var home: HomeHost
 var _spare: Array = []
 var shifts: Dictionary = {}
 var night: NightHost
@@ -361,9 +363,10 @@ func _do(person: String, who: String, what: String) -> void:
 			for i in w[1].to_int():
 				_do(person, who, "give %s roland" % ["plain_arm", "plain_leg", "plain_kidney", "plain_ear", "plain_foot"].pick_random())
 		"take":
-			var id := _of_kind(person, w[1]) if _of_kind(person, w[1]) != 0 else _in_bag(person, w[1])
+			var id := _cheapest(person) if w[1] == "any" else (_of_kind(person, w[1]) if _of_kind(person, w[1]) != 0 else _in_bag(person, w[1]))
 			if id != 0:
 				World.ledger.move(id, "city")
+				World.touch(id)
 		"hand_over": World.body(person).lose(&"hand_l", "house")
 		"take_off": World.body(person).lose(StringName(w[1]), "kept:%s:%s" % [w[2], person])
 		"return_kept":
@@ -537,6 +540,8 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 					if who != "":
 						var up := 1.6 if str(Car.SEATS.find_key(Car.SEATS.values()[_riders().find(who)])).begins_with("roof") else 1.0
 						town.sneeze(who, clampf(float(data.get("force", 0.3)) * up, 0.0, 1.0))
+						if who != person and float(data.get("force", 0.3)) > 0.5:
+							Link.to_all("event", {"type": "bonnet", "who": who})
 		"bump":
 			if car["driver"] == person:
 				_bump(str(data.get("what", "")))
@@ -774,6 +779,7 @@ func end_chase(why: String) -> void:
 
 ## One strange thing per night at most, and never while something else is going on.
 func new_day() -> void:
+	home.new_day()
 	if World.flag("night") == 0:
 		set_flag("night", 1)
 	powers.new_day()
@@ -1094,6 +1100,16 @@ func _witnesses(also: String) -> Array:
 
 
 func _court(person: String, data: Dictionary) -> void:
+	if trial != null and person != defendant and data.get("do", "") == "nudge" and Ways.room(where(person)) == "court":
+		var key := "%s:%s:%d" % [person, trial.phase, trial.witness]            # one word per friend per witness
+		if trial.phase in ["witness", "closing"] and not _nudges.has(key):
+			_nudges[key] = true
+			var kind: bool = data.get("for", true)
+			var good := randf() < chance(person, "charm", 65.0)
+			trial._move((4.0 if kind else -4.0) * (1.0 if good else -0.5))
+			trial.said = "%s, from the gallery: \"%s\" %s" % [World.person_name(person), ["I'd trust that hand with my life!", "That's my friend! Most of them!"].pick_random() if kind else ["GUILTY! Is it time yet?", "I've seen what's in the fridge!"].pick_random(), "The jury nods." if good else "The jury would rather they hadn't."]
+			_share_trial()
+		return
 	if trial == null or person != defendant:
 		return
 	if data.get("do", "") == "leave":

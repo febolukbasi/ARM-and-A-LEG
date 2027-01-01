@@ -545,6 +545,7 @@ static func flat(into: Node3D) -> void:
 	var at := Vector3(15.5, FLOOR, 10.0)
 	var brick := facade(Color(0.22, 0.20, 0.15), 31.0, 0.4)
 	var paper := inside(0, Color(0.50, 0.46, 0.28), Color(0.37, 0.38, 0.22), 0.9)
+	into.set_meta("flat_paper", paper)
 	room(into, at, Vector3(8.6, 2.9, 8.0), -2.4, 1.1, paper, inside(1, Color(0.34, 0.20, 0.11), Color(0.20, 0.11, 0.06), 0.7), brick)
 	solid(into, Vector3(8.96, 9, 8.3), Vector3(15.5, 7.75, 10.0), brick)
 	var probe := ReflectionProbe.new()                                        # so the mirror has something to show

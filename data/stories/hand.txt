@@ -1,0 +1,65 @@
+// The stray hand at home: adopt it, teach it, buy it a hat.
+? hand | A spare hand about the house
+1 Something keeps moving the biscuits. Look about your flat.
+9 You have a pet hand. It waves when you come in. It waves when you go out. It doesn't know the difference.
+@ pet | A stray hand | 14.6 0.17 9.2 | hand_four 0.24 0.07 | See what the hand wants | min day 2; !flag pet 8
+# pet
+^ flag pet 9 -> home
+^ -> stray
+= stray
+There's a hand under your table. It isn't yours. It's eating a biscuit, which is hard to watch. It sees you. It freezes. It offers you the biscuit.
+> (Shake it.) [do: set hand 9; set pet 9] -> yours
+> (Tickle it.) [check: charm 60 tickled bitten] ->
+> Whose are you? -> whose
+> (Leave it to its biscuit.) ->
+= whose
+It points at the door. It makes a little walking man with two fingers. The little walking man doesn't come back.
+> Oh. Well, you'd better stay, then. [do: set hand 9; set pet 9] -> yours
+> That's very sad. (Leave.) [do: set hand 1] ->
+= tickled
+It goes over on its back and drums on the floor. You've never heard a hand laugh. You have now.
+> Right. You live here. [do: set hand 9; set pet 9] -> yours
+= bitten
+It pinches you, hard. Then it's sorry. It pats the place. It goes to fetch a plaster, and can't open it, and brings it to you.
+> You can stay. [do: set hand 9; set pet 9] -> yours
+> Not in my house. ->
+= yours
+It runs up your sleeve, across your shoulders and down the other side. It's home. It's already moved the biscuits.
+> (Good hand.) ->
+= home
+It taps across the floor and looks up at you. You don't know how you know that it's looking.
+> (Teach it to fetch.) [if: flag trick_fetch 0] [check: focus 55 fetched nofetch] ->
+> (Teach it to play dead.) [if: flag trick_dead 0] [check: nerve 60 dead nodead] ->
+> Fetch! [if: flag trick_fetch 1; fresh fetch] [do: today fetch; give_odd] -> brought
+> Play dead. [if: flag trick_dead 1] -> died
+> (Buy it a tiny hat. It'll cost you something from your bag.) [if: flag pet_hat 0; bag any] [do: take any; set pet_hat 1] -> hat
+> How's the hat? [if: flag pet_hat 1] -> hatted
+> Rock, paper, scissors? -> rps
+> (Leave it to it.) ->
+= fetched
+You throw a biscuit. It brings back a biscuit. It isn't the same biscuit. You don't ask. It's learned something, and so have you.
+> Good hand! [do: set trick_fetch 1] -> home
+= nofetch
+You throw a biscuit. It watches the biscuit go. It gives you a slow thumbs up.
+> (Try again another time.) -> home
+= dead
+You say "bang". It staggers. It clutches the table leg. It writes a short will. It falls over. It's very good.
+> Good hand! [do: set trick_dead 1] -> home
+= nodead
+You say "bang". It looks behind it.
+> (Try again another time.) -> home
+= brought
+It's gone for a minute. There's a scream next door. It comes back with a present, and it's very, very proud.
+> Who's a good hand? -> home
+= died
+It gasps. It points at you. It falls. A neighbour comes round to say sorry for your loss.
+> Encore. -> home
+= hat
+A bowler, about the size of an egg cup. It looks at itself in a spoon. It stands a bit straighter. It raises the hat to you.
+> You look very well. -> home
+= hatted
+It takes the hat off. It puts it back on. It takes it off. This is the best thing that has ever happened to it.
+> (Let it have its moment.) -> home
+= rps
+It plays rock. You play paper. It plays rock. You play paper. It's a fist. It was never playing. It just likes being held.
+> (Hold it for a bit.) -> home
