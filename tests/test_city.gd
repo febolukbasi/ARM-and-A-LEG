@@ -195,6 +195,7 @@ func _car() -> void:
 	var at := 0
 	var still := 0.0
 	var back := 0.0
+	var was: Vector3 = car.global_position
 	for i in 60 * 80:
 		if at >= route.size():
 			break
@@ -216,7 +217,10 @@ func _car() -> void:
 				Input.action_press("right" if a > 0.0 else "left")
 			if car.speed < 5.0:
 				Input.action_press("forward")
-			still = still + 1.0 / 60.0 if absf(car.speed) < 0.3 else 0.0
+			still += 1.0 / 60.0
+			if was.distance_to(car.global_position) > 0.5:               # by distance: bouncing off a lamp post isn't driving
+				was = car.global_position
+				still = 0.0
 			if still > 1.0:
 				still = 0.0
 				back = 1.2
