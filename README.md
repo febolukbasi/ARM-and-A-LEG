@@ -87,7 +87,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M11: eleven trials, police station, the Collectors, the Face Swapper, the plane
 - [x] M12: main story, six endings, settings, five side modes, playing together
 - [x] Voices for everybody (made by computer; the owner has yet to judge them)
-- [x] Complete Windows version (v2, 1 Jan, sent to the owner; the packed game passes its tests on Linux)
+- [x] Complete Windows version (v3, 1 Jan, sent to the owner; the packed game passes its tests on Linux)
 - [ ] Fixes from playing it on a real PC
 
 Known gaps: see "What's next" at the end of `docs/PLAN.md`.
