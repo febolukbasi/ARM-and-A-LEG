@@ -321,6 +321,11 @@ func _run() -> void:
 			town.antics.send("hand")
 			await _wait(0.5)
 			await _shot("1_hand")
+		"2":
+			await _look(Vector3(24.0, 0.05, -15.6), Vector3(25.1, 0.4, -18.0), 0.4)
+			await _shot("2_box")
+			await _look(Vector3(85.6, 0.05, -22.6), Vector3(87.2, 0.4, -20.5), 0.4)
+			await _shot("2_case")
 		"z":
 			world.clock = 60.0
 			await _look(Vector3(-5.3, 0.15, 3.6), Vector3(-5.6, 1.4, 5.4), 0.5)

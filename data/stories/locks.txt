@@ -1,0 +1,84 @@
+// Two locks to pick. A steady hand helps, an ear tells you which pin is lying.
+? locks | Other people's locks
+1 There are locks about town that nobody is watching. One is in Vein Alley. One is by the television people on the square.
+9 Both locks are open. You feel you've read two diaries.
+@ strongbox | A strongbox, chained to a drainpipe | 25.15 0.02 -18.0 -1.5708 | crate 0.55 0 | Look at the lock
+@ luggage | Left luggage | 87.2 0.02 -20.5 3.14159 | crate 0.7 0 | Look at the suitcase | flag luggage 0
+# strongbox
+^ fresh strongbox -> box
+^ -> resting
+= resting
+The lock has a little sign on it now: "TOMORROW." You had it coming.
+> (Tomorrow, then.) ->
+= box
+A small iron box with a large iron lock. A card says: "IF YOU CAN READ THIS, YOU ARE THE SORT OF PERSON THIS IS FOR."\nThe lock has three pins. One of them is somebody's wisdom tooth.
+> (Pick it.) [if: wearing hand_r] [check: steady 50 one jam] ->
+> (Put your ear to it first.) [if: wearing ear_l] -> listen
+> (Lick the keyhole.) [if: wearing tongue] -> lick
+> (Leave it.) ->
+= listen
+Click. Click. "Ow." The third one is the tooth.
+> (Start with the tooth.) [if: wearing hand_r] [check: steady 70 one jam] ->
+> (Leave it to its feelings.) ->
+= lick
+Rust, pennies, and a hint of Thursday. The lock is so taken aback that one pin lets go by itself.
+> (Quickly, the other two.) [if: wearing hand_r] [check: steady 60 two jam] ->
+> (Apologise.) ->
+= one
+One pin down. The drainpipe hums to cover for you. It's on your side.
+> (The next one.) [check: steady 50 two jam] ->
+> (That'll do. Leave.) ->
+= two
+Two pins down. Somebody at a window above says "Left a bit."
+> (Left a bit.) [check: steady 65 open jam] ->
+> (Right a bit, out of spite.) [check: steady 40 open jam] ->
+= jam
+Your pick snaps. The box whistles, loudly, the first four notes of something.
+> (Look innocent.) [do: heat 4; today strongbox] ->
+= open
+It opens with a sigh, like somebody taking off tight shoes. Inside is a part, a packed lunch and a note: "Well done. Please relock it. It gets cold."
+> (Take the part. Relock it.) [do: give_odd; fever 4; today strongbox; set box_open 1] -> shut
+> (Take the part. Leave it open.) [do: give_odd; heat 3; fever 6; today strongbox; set box_open 1] -> cold
+= shut
+You lock it again. It purrs. Somebody will have put something new in it by tomorrow. Nobody knows who. Nobody asks.
+> (Walk off, whistling.) [if: flag luggage 0] [do: set locks 1] ->
+> (Walk off, whistling.) [if: !flag luggage 0] [do: set locks 9] ->
+= cold
+It shivers. You walk away. You can hear it shivering at the corner. You'll hear it tonight.
+> (Don't look back.) [if: flag luggage 0] [do: set locks 1] ->
+> (Don't look back.) [if: !flag luggage 0] [do: set locks 9] ->
+# luggage
+^ -> case
+= case
+A suitcase, unattended since spring. It has four digits on the lock and a label: "PROPERTY OF NOBODY YOU KNOW. DO NOT SHAKE."
+> (Shake it.) -> shaken
+> (Count on your fingers.) [if: wearing hand_l; wearing hand_r] -> fingers
+> (Try 1234.) -> easy
+> (Leave it unattended.) ->
+= shaken
+"Do you MIND," says the suitcase.
+> Sorry. What's the number? [check: charm 50 told untold] ->
+> (Put it down very gently.) ->
+= told
+"It's the number of fingers you ought to have, four times," says the suitcase. "Everybody gets it wrong. Everybody counts."
+> (Ten, ten, ten, ten.) -> opened
+= untold
+"I'm luggage," says the suitcase. "I don't give out personal information."
+> (Put it down.) ->
+= fingers
+You count. You get a different answer each time. One of them was pointing at you.
+> (Go with the average.) [check: focus 50 opened wrong] ->
+> (Put it down.) ->
+= easy
+"Oh, very good," says somebody inside. "Did you think of that on the way here?"
+> (Feel small.) ->
+= wrong
+The suitcase plays a little song. It's the song for wrong. Two people look round and shake their heads, one of them using somebody else's.
+> (Put it down.) [do: heat 2] ->
+= opened
+Inside is a man, folded neatly, with his coat on his knees.\n"Is it Brighton?" he says. It isn't Brighton. "Then close it," he says. "And take one of those, they were here when I got in."
+> (Take one. Close it.) [do: give_odd; give_odd; fever 5; set luggage 1] -> thanks
+= thanks
+"Lovely manners," says the suitcase.
+> (Go.) [if: flag box_open 0] [do: set locks 1] ->
+> (Go.) [if: !flag box_open 0] [do: set locks 9] ->
