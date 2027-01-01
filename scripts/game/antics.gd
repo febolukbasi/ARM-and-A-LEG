@@ -22,6 +22,8 @@ var _pet_home := Vector3.ZERO
 var _jar: Node3D
 var _jar_id := 0
 var _hat: Node3D
+var _portrait_eye: Node3D
+var _pieces: Dictionary = {}                                                  # furniture: its node
 
 
 func _ready() -> void:
@@ -31,7 +33,7 @@ func _ready() -> void:
 	_use(Vector3(4.05, 0.56, -0.85), Vector3(0.3, 0.4, 0.7), "Put on the lucky socks", func() -> void: _treat("socks"))
 	_use(Vector3(0.7, 0.5, -1.05), Vector3(1.6, 0.7, 0.9), "Have a nap", func() -> void: _treat("nap"))
 	_use(Vector3(1.6, 0.5, 0.6), Vector3(0.5, 0.5, 0.5), "Stretch", func() -> void: _treat("stretch"))
-	_use(Vector3(-4.2, 1.5, -2.9), Vector3(0.3, 1.2, 1.0), "Change the wallpaper", func() -> void: Link.to_host("home", {"do": "paper"}))
+	_use(Vector3(-4.2, 1.5, -2.9), Vector3(0.3, 1.2, 1.0), "Do the place up", decorate)
 	_use(Vector3(0.35, 1.05, 3.45), Vector3(0.5, 0.4, 0.6), "Smoke half a cigar", func() -> void: _treat("cigar"))
 	World.changed.connect(refresh)
 	refresh()
@@ -51,7 +53,46 @@ func radio() -> void:
 	town.call("subtitle", _radio[_heard])
 
 
+func decorate() -> void:
+	var box := _page("Modern Living, With Parts")
+	GameHud.button(box, "Change the wallpaper", func() -> void: Link.to_host("home", {"do": "paper"}))
+	for f: String in HomeHost.FURNITURE:
+		var b := GameHud.button(box, HomeHost.FURNITURE[f][0] + ("  (yours)" if _pieces.has(f) else "  (one cheap part from your bag)"), func() -> void:
+			town.call("_close_papers")
+			Link.to_host("home", {"do": "buy", "what": f}))
+		b.disabled = _pieces.has(f)
+	_done(box)
+
+
+func _furnish(f: String) -> Node3D:
+	var n := Node3D.new()
+	town.add_child(n)
+	n.position = FLAT
+	match f:
+		"arms":
+			for i in 5:
+				var arm := TownBuilder._model(n, ["arm", "arm_brown", "arm_dark", "arm_pale", "arm_sunburn"][i], Vector3(0.3, 2.42, 0.2) + Vector3(0.42, 0, 0).rotated(Vector3.UP, i * TAU / 5), 0.62)
+				arm.rotation = Vector3(0, i * TAU / 5, -1.25)
+		"rug":
+			TownBuilder._model(n, "skin_sunburn", Vector3(-2.3, 0.03, 0.2), 1.7).rotation = Vector3(-PI / 2, 0.4, 0)
+		"hooks":
+			BackRoom.tube(n, 0.02, 0.03, 1.7, Vector3(-3.9, 0.85, -0.35), Dressing.mat("dark"), 12)
+			for i in 4:
+				TownBuilder._model(n, ["hand", "hand_dark", "hand_old", "hand_painted"][i], Vector3(-3.9, 1.62 - 0.1 * (i % 2), -0.35) + Vector3(0.13, 0, 0).rotated(Vector3.UP, i * PI / 2 + 0.5), 0.22).rotation = Vector3(0, i * PI / 2 + 0.5, -0.9)
+		"eye":
+			n.position += Vector3(3.5, 1.72, 3.90)                                # over the bed, so it sees you sleep
+			BackRoom.box(n, Vector3(0.62, 0.76, 0.05), Vector3.ZERO, BackRoom.mat(Color(0.55, 0.38, 0.13), 0.3, 0.4, 5.0))
+			BackRoom.box(n, Vector3(0.50, 0.64, 0.06), Vector3.ZERO, BackRoom.mat(Color(0.12, 0.10, 0.09), 0.9))
+			_portrait_eye = TownBuilder._model(n, "eye_green", Vector3(0, 0, -0.10), 0.30)
+		"bowl":
+			Dressing.jar(n, "eye_blue", Vector3(-2.2, 1.90, 3.5), 0.15, 0.24, Color(0.45, 0.70, 0.85, 0.30))
+	return n
+
+
 func refresh() -> void:
+	for f: String in HomeHost.FURNITURE:
+		if World.flag("furn_" + f) != 0 and not _pieces.has(f):
+			_pieces[f] = _furnish(f)
 	var paper: ShaderMaterial = town.get_meta("flat_paper") if town.has_meta("flat_paper") else null
 	if paper != null:
 		var c: Array = PAPERS[World.flag("paper") % PAPERS.size()]
@@ -257,6 +298,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if _portrait_eye != null and _portrait_eye.is_visible_in_tree():
+		_portrait_eye.look_at(walker.global_position + Vector3(0, 1.6, 0), Vector3.UP, true)
 	walker.slippery = false
 	for id in World.ledger.parts_at("ground:"):
 		walker.slippery = walker.slippery or TownHost.spot(World.ledger.place_of(id)).distance_to(walker.global_position) < 1.1

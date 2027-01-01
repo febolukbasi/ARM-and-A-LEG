@@ -294,6 +294,17 @@ func _run() -> void:
 			var pet: Vector3 = town._things._all["pet"][0].global_position
 			await _look(pet + Vector3(-0.5, 0, -0.9), pet + Vector3(0, 0.1, 0), 0.05)
 			await _shot("1_pet")
+			for f: String in ["arms", "rug", "hooks", "eye", "bowl"]:
+				world.flags["furn_" + f] = 1
+			world.changed.emit()
+			await _look(Vector3(18.6, 0.15, 12.2), Vector3(12.6, 1.3, 9.0), 0.4)
+			await _shot("1_home")
+			await _look(Vector3(17.2, 0.15, 10.6), Vector3(19.0, 1.7, 13.9), 0.4)
+			await _shot("1_home2")
+			town.antics.decorate()
+			await _wait(0.1)
+			await _shot("1_shop")
+			town._close_papers()
 			town.antics.fridge()
 			await _wait(0.2)
 			await _shot("1_fridge")
