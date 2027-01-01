@@ -2,14 +2,14 @@
 
 A first-person 3D game about gambling with body parts, for solo play or 2-6 friends online. Made in Godot 4.
 
-**Status: playable from the first hand to six endings.** You wake up at a casino table without your heart. Gamble, work, steal, stand trial and find out what happened last night, alone or online. Not yet tried on a real Windows PC, and the characters have no voices yet.
+**Status: playable from the first hand to six endings.** You wake up at a casino table without your heart. Gamble, work, steal, stand trial and find out what happened last night, alone or online. Not yet tried on a real Windows PC.
 
 - [Brief](docs/BRIEF.md): what the game should be
 - [Plan](docs/PLAN.md): timeline, architecture, performance, new ideas
 - [Sewing, smuggling and black market](docs/BLACK_MARKET.md): added features
 - [Reference images](docs/reference)
 
-Story secrets are in `docs/SPOILERS.md`; the look is described in `docs/ART_GUIDE.md`. Fonts in `assets/fonts` are open-licensed, with each licence next to its font. Sign pictures are our own, made by `tools/signs/make_signs.py`.
+Story secrets are in `docs/SPOILERS.md`; the look is described in `docs/ART_GUIDE.md`. Licences of everything are in `assets/LICENSES.md`. Fonts in `assets/fonts` are open-licensed, with each licence next to its font. Sign pictures are our own, made by `tools/signs/make_signs.py`.
 
 ## Setup
 1. Install Godot 4.8 (standard version). Blender is not needed.
@@ -56,6 +56,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 ## Please test on your own PC
 - Frame rate in the street and at the table (cannot be measured here: no graphics card).
 - The Forward+ look: fog, reflections in puddles, glow. Only the simpler renderer was seen here.
+- The voices: who sounds wrong? (`tools/voices/record.py` records one person again.)
 - Mouse feel, sound levels, a controller, and playing between two real computers.
 
 ## Files
@@ -85,7 +86,7 @@ Pictures: `tests/play_shots.gd`, `tests/town_shots.gd`.
 - [x] M10: 45 quests, jobs, dark market, the diner storyline, city events
 - [x] M11: eleven trials, police station, the Collectors, the Face Swapper, the plane
 - [x] M12: main story, six endings, settings, five side modes, playing together
-- [ ] Voices (waiting for a sample the owner likes)
+- [x] Voices for everybody (made by computer; the owner has yet to judge them)
 - [ ] Final Windows version, then fixes from playing it on a real PC
 
 Known gaps: see "What's next" at the end of `docs/PLAN.md`.
