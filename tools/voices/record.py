@@ -13,7 +13,7 @@ CAST = {
  'miker': ('m7', 1.06, 1.05, '', '', 0), 'pim': ('m4', .76, .95, 'bath', 'sigh', .3), 'whole': ('m0', .72, .82, '', '', 0),
  'gary': ('m7', .74, 1, '', 'sniff', .1), 'lenny': ('m_ru', .9, .88, '', 'sniff', .25), 'dave': ('m3', .9, 1, '', 'clear throat', .2),
  'ferris': ('m_es', .95, .96, '', 'sigh', .4), 'rosa': ('f_it', 1, 1, '', '', 0), 'pawl': ('m_ru', .8, .82, '', 'cough', .2),
- 'tibia': ('m_de', .95, .93, '', '', 0), 'constable': ('m8', 1, 1.05, '', '', 0), 'moira': ('f_es', 1.05, 1.06, '', 'chuckle', .2),
+ 'tibia': ('m_de', .95, .93, '', '', 0), 'constable': ('m8', 1, 1.05, '', '', 0), 'moira': ('f_it', 1.06, 1.08, '', 'chuckle', .2),
  'collector': ('m_ru', 1, .94, '', '', 0), 'roland': ('m0', .95, .96, 'hall', 'sigh', .2), 'critic': ('m_fr', .9, .92, '', 'sniff', .3),
  'judge': ('m0', .8, .88, 'shake', 'clear throat', .3), 'crumb': ('m4', 1, 1.03, '', '', 0), 'patella': ('m4', .8, .9, 'hall', '', 0),
  'hogg': ('m6', .8, .82, '', 'chuckle', .25), 'docker': ('m4', .9, .9, '', 'cough', .2), 'denise': ('f_pl', 1, 1.04, '', 'chuckle', .2),

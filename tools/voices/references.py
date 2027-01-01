@@ -13,7 +13,6 @@ T={'f9':(9,"Well, I told him, dear, I've lived on this street for eighty years, 
 'm4':(4,"I've been in this bathroom for eleven years. It's a good bathroom. There's a window, if you stand on the bath."),
 # the accents come from Bark's speakers of other languages, speaking English
 'f_de':('de_speaker_3',"Please fill in the form. Then the other form. No, in ink, dear. We do not accept tears, they smudge the paper."),
-'f_es':('es_speaker_8',"Oh, darling, come in, come in! You look terrible. Sit down, tell me everything, and I will tell everybody else."),
 'f_fr':('fr_speaker_1',"I do not wish to be difficult. But that is my seat, and this is my coat, and you, sir, are sitting on both."),
 'f_fr2':('fr_speaker_2',"Close your eyes. Breathe in. That is the harbour, and that is the baker, and that, I am afraid, is you."),
 'f_it':('it_speaker_2',"Three for a shilling! Fresh this morning! Don't squeeze it, love, it squeezes back. Who's next, please?"),
