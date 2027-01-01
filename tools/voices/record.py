@@ -42,6 +42,7 @@ FX = {'': 'agate=threshold=0.01:ratio=9,', 'shake': 'agate=threshold=0.01:ratio=
 def acted(who, text):
     """The words as the actor gets them: laughs as laughs, no shouting in capitals (it spells those out)."""
     made, often = CAST[who][4:]
+    text = {'Occupied.': "It's occupied!"}.get(text, text)
     t = re.sub(r'\b[Hh]ee( [Hh]ee)+\b[.!]*|^Hee!', ' [laugh] ', text)
     t = re.sub(r"\b(?!I')[A-Z][A-Z']+\b", lambda m: m[0].lower(), t)
     t = re.sub(r'(^|[.!?] +)([a-z])', lambda m: m[1] + m[2].upper(), t.replace('...', ', ').lstrip(', '))
