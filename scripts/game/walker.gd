@@ -69,8 +69,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var move := event as InputEventMouseMotion
 	if move != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		rotation.y -= move.relative.x * 0.0024 * (0.55 if body_has("huge_foot") else 1.0)
-		_pitch = clampf(_pitch - move.relative.y * 0.0024, -1.35, 1.35)
+		rotation.y -= move.relative.x * 0.0024 * Options.mouse() * (0.55 if body_has("huge_foot") else 1.0)
+		_pitch = clampf(_pitch - move.relative.y * 0.0024 * Options.mouse(), -1.35, 1.35)
 	elif event.is_action_pressed("use") and _target != null:
 		_target.used.emit()
 	elif event.is_action_pressed("jump"):
@@ -164,7 +164,7 @@ func _bob(way: String, speed: float, delta: float) -> void:
 			tilt = sin(_phase) * 0.06
 		"roll":                                                           # a head. It rolls.
 			tilt = fmod(_phase * 0.7, TAU)
-	var calm := clampf(speed, 0.0, 1.0)
+	var calm := clampf(speed, 0.0, 1.0) * float(Options.get_value("calm") == 0)
 	camera.position = Vector3(0, _eye + up * calm, -0.06)
 	var bent := body_has("crooked_spine") and way == "walk"                 # you stand like a question
 	if bent:

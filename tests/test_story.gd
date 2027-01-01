@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs|crime]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs|crime|end]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs", "crime"]:
+	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs", "crime", "end"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -167,7 +167,7 @@ func _stories() -> void:
 			check(seen.has(id), "%s/%s can be reached" % [who, id])
 	for q: String in world.quests:
 		for stage: String in world.quests[q]["stages"]:
-			check(q in ["seat", "survey", "court", "ferris", "stomach", "head", "plane", "case"] or q + stage == "alibi2" or sets.has(q + " " + stage), "%s gets to stage %s" % [q, stage])
+			check(q in ["seat", "survey", "court", "ferris", "stomach", "head", "plane", "case", "night"] or q + stage == "alibi2" or sets.has(q + " " + stage), "%s gets to stage %s" % [q, stage])
 	check(world.quests.size() >= 30, "%d quests" % world.quests.size())
 	print(world.quests.size(), " quests, ", story.talk.size(), " people and things to talk to")
 
@@ -270,6 +270,86 @@ func _crime() -> void:
 	world.ledger.move(world.bag("p1")[0], "police")
 	story._do("p1", "locker", "from_police")
 	check(world.ledger.parts_at("police").is_empty(), "the evidence room is emptied")
+
+
+func _end() -> void:
+	var w: CharacterBody3D = town.walker
+	# the rope holds, then it doesn't
+	w.global_position = Vector3(-0.15, 0.2, 14.6)
+	w.rotation.y = PI
+	Input.action_press("forward")
+	await _wait(3.0)
+	check(w.global_position.z < 16.9, "nobody gets past the rope")
+	Input.action_release("forward")
+	for h: String in ["tony", "pim", "ruth", "gary"]:
+		world.flags["h_" + h] = 1
+	world.flags["hours"] = 4
+	_go(Vector3(-0.15, 0.15, 15.0))
+	_lose_some()
+	story.start_talk("p1", "stairs")
+	check((last_talk["text"] as String).contains("undo itself"), "the rope lets you by")
+	link.to_host("talk", {"pick": 0})
+	await _wait(0.2)
+	w.frozen = false
+	w.global_position = Vector3(-0.15, 0.2, 14.9)
+	var jump := 0.0
+	var last := w.global_position
+	Input.action_press("forward")
+	for i in 400:
+		await physics_frame
+		jump = maxf(jump, last.distance_to(w.global_position))
+		last = w.global_position
+	Input.action_release("forward")
+	check(w.global_position.y > 4.2 and w.global_position.z > 27.0 and jump < 0.5, "you can walk up the stairs: %s" % w.global_position)
+	check(world.body("other").original_count(["p1"]) >= 2, "it is made of what you lost")
+	_go(Vector3(1.0, 4.4, 33.0))
+	# lose, then win
+	var host: Node = story.poker
+	host.quick = true
+	story._do("p1", "other", "final")
+	await _wait(0.1)
+	check(host.npcs == (["other"] as Array[String]) and (town.table as Node3D).position.y > 4.0, "the table has been brought up")
+	for k in 3:
+		story.after_hand(["p1", "other"], "other")
+	check(world.flag("final") == 0 and host.npcs.has("tony") and world.flag("up") == 1, "losing sends you down, and you can try again")
+	story._do("p1", "other", "final")
+	town._sit()
+	await _wait(0.1)
+	check(host.seats() == (["p1", "other"] as Array[String]), "two chairs, and you are both in them")
+	var hands: int = world.hands_played
+	for turn in 4000:
+		if world.flag("final") != 1:
+			break
+		if host.between_hands():
+			link.to_host("ready")
+		elif host.game.whose_turn() == "p1":
+			link.to_host("poker", PokerMind.new("p1", {}).decide(host.game))
+		await process_frame
+	check(world.hands_played > hands and world.flag("final") in [0, 2], "the last game finishes by itself (%d hands)" % (world.hands_played - hands))
+	await _wait(0.2)
+	check(not town.table.sitting and (town.table as Node3D).position.y < 1.0, "the table goes back down")
+	# every ending
+	for which: String in ["heart", "other", "house", "free", "trial", "new"]:
+		_lose_some()
+		world.flags["end_" + which] = 0
+		story._ending("p1", which)
+		await _wait(0.1)
+		var b: Body = world.body("p1")
+		match which:
+			"heart": check(b.kind_in(&"heart") == "plain_heart", "your own heart is back")
+			"new": check(b.original_share() > 0.5, "whoever you are, you are all yours")
+			"free", "trial": check(world.ledger.parts_at("bag:tony").all(func(id: int) -> bool: return world.ledger.part(id)["owner"] != "p1"), "nothing of yours is left behind")
+			"other": check(world.place("other")[2] < 6.0, "it is out in the street")
+		check(world.flag("end_" + which) == 1 and world.flag("night") == 9 and (town._cards as Array).size() > 3, which + " is an ending")
+	var day: int = world.day
+	for i in 32:
+		story.town._new_day()
+	check(world.day == day + 32, "the city carries on")
+
+
+func _lose_some() -> void:
+	for s: StringName in [&"ear_l", &"foot_l", &"kidney_r"]:
+		world.body("p1").lose(s, "bag:tony")
 
 
 func _jobs() -> void:

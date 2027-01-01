@@ -2,6 +2,7 @@ extends Node3D
 ## The first street of Marrow with the House and your flat. You start at the casino table, as one does.
 
 const TABLE_AT := Vector3(0, 0.15, 12.4)
+const TABLE_UP := Vector3(0, 4.4, 32.4)
 const MIRROR := Vector3(11.292, 1.50, 11.0)
 const BED := Vector3(17.2, 0.2, 11.2)
 ## Shops with a real shop window: you can look in from the street and out from the counter.
@@ -208,7 +209,7 @@ func _grab_mouse() -> void:
 # ---------------------------------------------------------------- things you can do
 
 func _make_uses() -> void:
-	Usable.make(self, TABLE_AT + Vector3(0, 0.7, -1.2), Vector3(0.9, 1.3, 0.7), "Sit down for Flesh Poker", _sit)
+	Usable.make(table, Vector3(0, 0.7, 1.2), Vector3(0.9, 1.3, 0.7), "Sit down for Flesh Poker", _sit)
 	for i in 4:
 		Usable.make(self, Vector3(-1.9 - i * 0.85, 1.1, 16.1), Vector3(0.7, 1.4, 0.5), "Shake the bandit's hand", func() -> void:
 			Sounds.play("thud", 1.6, -8)
@@ -331,7 +332,7 @@ func _stood_up() -> void:
 	walker.frozen = false
 	walker.visible = true
 	walker.camera.current = true
-	walker.global_position = TABLE_AT + Vector3(0, 0.05, -2.1)
+	walker.global_position = table.position + Vector3(0, 0.05, -2.1)
 	walker.rotation.y = 0.0
 	Sounds.atmosphere(false)
 	_grab_mouse()
@@ -526,6 +527,14 @@ func _badge_shells() -> void:
 
 
 func _show_story() -> void:
+	if table != null:
+		if not table.get("sitting"):
+			table.position = TABLE_UP if World.flag("final") == 1 else TABLE_AT
+		var shut := get_node("stairs_shut") as Node3D
+		if shut.visible == (World.flag("up") == 1):
+			shut.visible = not shut.visible
+			for c: CollisionShape3D in shut.find_children("*", "CollisionShape3D", true, false):
+				c.disabled = not shut.visible
 	if _gun != null:
 		_gun.visible = World.flag("gun_" + Link.me) == 1
 		_gun_on_wall.visible = not _gun.visible
@@ -694,6 +703,10 @@ func _event(e: Dictionary) -> void:
 			note("\"Occupied,\" says the stranger, and moves over. Much better.")
 		"note":
 			note(e["text"])
+		"stand":
+			if table.get("sitting"):
+				table.call("stand")
+			_show_story()
 		"face":
 			if e["who"] == Link.me:
 				walker.new_face()
@@ -979,7 +992,7 @@ func _process(delta: float) -> void:
 	_snap = maxf(0.0, _snap - delta * 0.7)
 	_mouth.scale = Vector3(1.0, 1.0 + 0.04 * sin(_time * 1.6) - 0.35 * _snap, 1.0)
 	if _beacon.visible:                                                    # a slow sweep, not a strobe
-		_beacon.light_color = Color(1, 0.1, 0.1).lerp(Color(0.15, 0.25, 1.0), 0.5 + 0.5 * sin(_time * 5.0))
+		_beacon.light_color = Color(1, 0.1, 0.1).lerp(Color(0.15, 0.25, 1.0), 0.5 + 0.5 * sin(_time * 5.0) * float(Options.get_value("flash") == 0))
 		_beacon.light_energy = 4.0
 	var p := walker.global_position
 	var now := Ways.room(p)
@@ -1033,6 +1046,7 @@ func _look_after_details() -> void:
 	for r in _rooms:
 		var place := String(r.name).trim_prefix("room_")
 		r.visible = _inside == place or (looking_out and (Ways.DOORS[place] as Vector3).distance_to(p) < (20.0 if place in WINDOWS else 13.0))
+	(get_node("top_floor") as Node3D).visible = _inside == "casino" and World.flag("up") == 1 and p.z > 8.0
 	_district.visible = _inside in ["", "police", "chapel", "hats", "spa", "butcher"] and (p.x > -12.0 or p.y > 8.0)
 	var near := _inside == "flat" and p.x - MIRROR.x > 0.06
 	_mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if near else SubViewport.UPDATE_DISABLED
@@ -1095,6 +1109,8 @@ func _make_screen() -> void:
 	_screen.add_child(_fever)
 	for w: Node in find_children("*", "WorldEnvironment", true, false):
 		_fever.environment = (w as WorldEnvironment).environment
+	Options.changed.connect(_use_options)
+	_use_options.call_deferred()
 	_todo = _words(20, 0.0, 0.2)
 	_todo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_todo.vertical_alignment = VERTICAL_ALIGNMENT_TOP
@@ -1122,19 +1138,12 @@ func _make_screen() -> void:
 	_pause.add_child(box)
 	GameHud.button(box, "Carry on", toggle_pause)
 	var l := Label.new()
-	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only)\nMouse or right stick: look\n\nVolume"
+	l.text = "WASD or arrows: move\nShift: hurry    Space: jump    E: use    J: journal    Esc: this\nLeft mouse: shoot, punch or kick    R: load the shotgun    Q: sing (some lungs only)\nMouse or right stick: look"
 	box.add_child(l)
-	var volume := HSlider.new()
-	volume.max_value = 1.0
-	volume.step = 0.05
-	volume.value = db_to_linear(AudioServer.get_bus_volume_db(0))
-	volume.value_changed.connect(func(v: float) -> void: AudioServer.set_bus_volume_db(0, linear_to_db(maxf(v, 0.0001))))
-	box.add_child(volume)
-	var still := CheckButton.new()
-	still.text = "Hold the picture still"
-	still.button_pressed = _fever.calm
-	still.toggled.connect(_fever.set_calm)
-	box.add_child(still)
+	var two := GridContainer.new()
+	two.columns = 2
+	box.add_child(two)
+	Options.page(two)
 	GameHud.button(box, "Save and leave", func() -> void:
 		World.save_game()
 		Link.close()
@@ -1149,6 +1158,7 @@ func _words(size: int, top: float, bottom: float) -> Label:
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", size)
+	l.set_meta("size", size)
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	l.add_theme_constant_override("outline_size", 9)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1164,11 +1174,18 @@ func _words(size: int, top: float, bottom: float) -> Label:
 	return l
 
 
+func _use_options() -> void:
+	Options.picture(_fever.environment)
+	walker.camera.fov = Options.fov()
+	_subtitle.add_theme_font_size_override("font_size", int(_subtitle.get_meta("size") * Options.words()))
+	_note.add_theme_font_size_override("font_size", int(_note.get_meta("size") * Options.words()))
+
+
 func _show_day() -> void:
 	var left := TownHost.LAST_DAY - World.day + 1
 	while left <= 0:
 		left += TownHost.EXTENSION
-	_day.text = "" if table != null and table.get("sitting") else "1 heart, on loan.\nDue back in %d days.\nDay %d. Still ticking." % [left, World.day]
+	_day.text = "" if table != null and table.get("sitting") else ("1 heart, on loan.\nDue back in %d days.\nDay %d. Still ticking." % [left, World.day] if World.flag("rent_over") == 0 else "1 heart. %s.\nNot due back.\nDay %d." % ["Yours" if World.flag("end_heart") == 1 else "On permanent loan", World.day])
 	_tag.visible = _day.text != ""
 
 

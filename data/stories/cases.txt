@@ -36,6 +36,9 @@ You've already got a client. They're behind you. They've brought sandwiches.
 7 The chef's defence. A chef who serves himself. You're for the chef. You may need a stamp. People who might know something: Pinch, The Critic, Chef Moi. Then see Judge Mandible at the courthouse.
 8 Four thousand teeth. A man in a nightdress with four thousand teeth. He did it. You're for him. People who might know something: Nick, Backwards Linda, Rosa. Then see Judge Mandible at the courthouse.
 9 Fifty-two. It against Optimistic Clive. You're for Clive. People who might know something: Bertrand Loaf, Nervous Nigel, Optimistic Clive. Then see Judge Mandible at the courthouse.
+# judge
++ hello
+> I want to sue the House. [if: flag case 10] [do: trial house] ->
 # odds
 + hello
 > Clive's number. I'll say it's under fifty. (Something from your bag.) [if: flag case 9; flag cl_bet 0; bag any] [do: give_any odds; set cl_bet 1] -> cl_odds

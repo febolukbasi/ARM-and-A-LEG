@@ -14,7 +14,7 @@ func _ready() -> void:
 		var p: Dictionary = World.people[who]
 		if World.place(who).is_empty() or p.get("voice", false):
 			continue
-		var rig := CharacterRig.create(p)
+		var rig := CharacterRig.create(World.look(who))
 		add_child(rig)
 		var at: Array = World.place(who)
 		rig.position = Vector3(at[0], at[1], at[2])
@@ -51,7 +51,7 @@ func _process(delta: float) -> void:
 		var far := cam.global_position.distance_to(rig.global_position) if cam != null else 0.0
 		var inside := Ways.room(rig.global_position)                       # people indoors are only drawn when you can see in
 		rig.visible = far < (45.0 if inside == "" else 14.0) and (inside == "" or far < 14.0)
-		if who == "whole" and World.flag("chase") == 1:                         # he's out
+		if (who == "whole" and World.flag("chase") == 1) or (who == "other" and (World.flag("final") == 1 or World.flag("up") == 0)):      # out, or sitting at the table
 			rig.visible = false
 		rig.process_mode = Node.PROCESS_MODE_INHERIT if rig.visible else Node.PROCESS_MODE_DISABLED
 		if who == "tibia":

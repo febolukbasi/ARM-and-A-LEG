@@ -17,6 +17,7 @@ var _closed := false
 var _wait := 0.0
 var _turn_left := TURN_SECONDS
 var _last_turn := ""
+var _winner := ""
 
 
 func _ready() -> void:
@@ -41,6 +42,8 @@ func seats() -> Array[String]:
 	for person: String in Link.roster:
 		if Link.here(person) and seated.has(person):
 			out.append(person)
+	if npcs.has("other"):                                                       # it always has a chair
+		out.resize(mini(out.size(), SEATS - 1))
 	for npc in npcs:
 		if out.size() < SEATS:
 			out.append(npc)
@@ -61,6 +64,17 @@ func clear_out() -> void:
 	Link.to_all("event", {"type": "scatter"})
 
 
+## The other table, upstairs, or back down again.
+func move_table() -> void:
+	seated.clear()
+	ready_people.clear()
+	game = null
+	minds.erase("other")
+	_change_chairs()
+	Link.to_all("event", {"type": "stand"})
+	share_table()
+
+
 func come_back() -> void:
 	_closed = false
 	share_table()
@@ -68,6 +82,11 @@ func come_back() -> void:
 
 func _change_chairs() -> void:
 	if story != null:
+		if World.flag("final") == 1:
+			npcs.assign(["other"])
+			if not minds.has("other"):
+				minds["other"] = PokerMind.new("other", story.call("habits"))
+			return
 		npcs.assign(["tony", "barry", "dave" if story.call("wants_dave") else "lenny"])
 		for npc in npcs:
 			World.ensure(npc)
@@ -77,6 +96,13 @@ func _change_chairs() -> void:
 
 func start_hand() -> void:
 	_change_chairs()
+	for npc in npcs:                                                            # the host decides how hard they try
+		var usual := PokerMind.DEFAULT.duplicate()
+		usual.merge(story.call("habits") if npc == "other" else World.people[npc].get("poker", {}), true)
+		var hard := Options.get_value("rivals") - 1
+		usual["leaky"] = clampf(float(usual["leaky"]) - 0.25 * hard, 0.1, 1.0)
+		usual["cheat"] = clampf(float(usual["cheat"]) * (1.0 + 0.7 * hard), 0.0, 0.6)
+		minds[npc].habits = usual
 	ready_people.clear()
 	var bodies: Dictionary = {}
 	for person in seats():
@@ -177,6 +203,7 @@ func _on_event(event: Dictionary) -> void:
 		story.call("caught_cheating")
 	if event["type"] == "won":
 		World.hands_played += 1
+		_winner = event["who"]
 		_after_hand.call_deferred()
 
 
@@ -185,7 +212,7 @@ func _after_hand() -> void:
 		_mend(npc)
 	World.save_game()
 	if story != null:
-		story.call("after_hand", game.order)
+		story.call("after_hand", game.order, _winner)
 	if game == null:                                                   # raided
 		return
 	_change_chairs()
@@ -247,6 +274,7 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 		"poker":
 			if game == null or between_hands():
 				return
+			_remember_habit(person, data)
 			var problem := game.act(person, data)
 			if problem != "":
 				Link.to_person(person, "event", {"type": "no", "why": problem})
@@ -268,6 +296,17 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 				var socket := StringName(str(data.get("socket", "")))
 				if Body.SOCKETS.has(socket) and not FleshPoker.NEVER.has(socket):
 					World.body(person).lose(socket, "bag:" + person)
+
+
+## The House is always watching how you play. It will want to do it itself one day.
+func _remember_habit(person: String, data: Dictionary) -> void:
+	if person != game.whose_turn() or game.phase == FleshPoker.Phase.ANTE:
+		return
+	var what := str(data.get("do", ""))
+	if what in ["bet", "check", "fold", "swap"]:
+		World.flags["hab_" + what] = World.flag("hab_" + what) + 1
+		if what == "bet" and game.players.has(person) and game.shown_odds(person) < 1.0 / maxi(game.active().size(), 1):
+			World.flags["hab_bluff"] = World.flag("hab_bluff") + 1
 
 
 func _sew(person: String, data: Dictionary) -> void:

@@ -69,6 +69,8 @@ func ensure(person: String) -> Body:
 
 ## Where somebody stands today. Some move every night.
 func place(person: String) -> Array:
+	if person == "other" and flag("end_other") == 1:                          # out, with a bus pass
+		return [-8.0, 0.15, 5.0, 2.8]
 	var p: Dictionary = people.get(person, {})
 	if p.has("places"):
 		return (p["places"] as Array)[day % (p["places"] as Array).size()]
@@ -95,8 +97,12 @@ func look(person: String) -> Dictionary:
 		dressed["outfit"] = "barryskin"
 		dressed["head"] = "barryskin"
 		return dressed
-	if people.has(person):
+	if people.has(person) and person != "other":
 		return people[person]
+	if person == "other" and not Link.roster.is_empty():                      # made from everybody who ever lost at this table
+		var first := str(Link.roster.keys()[0])
+		var you := look(first)
+		return {"name": "The Other You", "outfit": you["outfit"], "head": LOOKS[(maxi(first.trim_prefix("p").to_int(), 1) - 1) % LOOKS.size()][0], "size": 1.0 if Link.roster.size() == 1 else 1.3, "nerves": 0.1, "gait": {}}
 	var pick: Array = LOOKS[(maxi(person.trim_prefix("p").to_int(), 1) - 1) % LOOKS.size()]
 	return {"name": person_name(person), "outfit": pick[1], "head": FACES[flag("face_" + person) - 1] if flag("face_" + person) > 0 else pick[0], "gait": {}, "nerves": 0.15}
 

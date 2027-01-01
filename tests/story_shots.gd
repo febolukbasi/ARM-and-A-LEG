@@ -277,6 +277,21 @@ func _run() -> void:
 				await _shot("x_%s_out" % shop)
 				await _look(Vector3(mid - 2.0, 0.15, -6.9), Vector3(mid + 1.0, 1.15, -11.6), 0.6)
 				await _shot("x_" + shop)
+		"x":
+			world.clock = 60.0
+			for a: Array in [["rope", Vector3(0.6, 0.15, 12.9), Vector3(-0.15, 1.4, 17)]]:
+				await _look(a[1], a[2], 0.5)
+				await _shot("x_" + a[0])
+			story._do("p1", "stairs", "set up 1")
+			story._do("p1", "stairs", "build_other")
+			for a: Array in [["stairs", Vector3(-0.1, 0.15, 14.6), Vector3(-0.15, 2.9, 22)], ["top", Vector3(-0.15, 4.4, 26.6), Vector3(0, 5.9, 37)], ["drawers", Vector3(3.0, 4.4, 29.0), Vector3(-5.5, 6.0, 33)], ["other", Vector3(1.0, 4.4, 33.3), Vector3(1.5, 5.8, 34.8)]]:
+				await _look(a[1], a[2], 0.5)
+				await _shot("x_" + a[0])
+			story._do("p1", "other", "final")
+			await _wait(0.5)
+			town._sit()
+			await _wait(1.0)
+			await _shot("x_last")
 		"y":
 			world.clock = 60.0
 			for a: Array in [["police_out", Vector3(65, 0, -56.5), Vector3(62.5, 2.4, -62)], ["police_in", Vector3(60.5, 0.15, -63.4), Vector3(64.0, 1.2, -69)], ["police_in2", Vector3(66.5, 0.15, -63.4), Vector3(60.0, 1.2, -69)], ["visage", Vector3(-17.9, 0.15, -10.2), Vector3(-17.2, 1.3, -12.0)], ["femur", Vector3(6.4, 0.15, -56.2), Vector3(5.8, 1.1, -58.0)], ["plane", Vector3(88.5, 0.02, -0.2), Vector3(90.5, 1.9, -6.0)]]:

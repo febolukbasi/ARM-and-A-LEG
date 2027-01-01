@@ -6,13 +6,14 @@ const LINES: Array = [
 	["Portrait: \"He's holding it wrong. Look at him. That's not how you hold a hand.\"", "A drain clears its throat.", "The lamp post leans in: \"Go on.\"", "Somewhere, a door says your name and then says sorry."],
 	["Two portraits are arguing about who was painted first.", "The traffic light is sweating. \"Long day,\" it says.", "The windows have started to follow you. One of them blinks last.", "A crowd two streets away hits a perfect chord, and carries on shopping."],
 	["The street hums the song about the sailor.", "Every window in Marrow looks at you, politely.", "The moon blinks. Everyone agrees not to discuss it.", "The pavement asks if you'd mind walking a bit softer."]]
-const SETTINGS := "user://settings.cfg"
 
 var value := 0.0
 var night := 0.0
 var environment: Environment
 var speak: Callable
-var calm := false                                                    # the setting for people who dislike wobble
+var calm: bool:                                                      # the setting for people who dislike wobble
+	get:
+		return Options.get_value("calm") == 1
 var _shown := 0.0
 var _next := 25.0
 var _time := 0.0
@@ -21,17 +22,6 @@ var _friends := ""
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var c := ConfigFile.new()
-	if c.load(SETTINGS) == OK:
-		calm = c.get_value("picture", "calm", false)
-
-
-func set_calm(on: bool) -> void:
-	calm = on
-	var c := ConfigFile.new()
-	c.load(SETTINGS)
-	c.set_value("picture", "calm", on)
-	c.save(SETTINGS)
 
 
 func hear(data: Dictionary) -> void:

@@ -68,7 +68,11 @@ func _new_day() -> void:
 	World.bladder.clear()
 	for person: String in Link.roster:
 		_tell_time(person)
-		if World.day > LAST_DAY and (World.day - LAST_DAY - 1) % EXTENSION == 0:
+		if World.flag("end_house") == 1:                                         # a tenth of everyone
+			var ids := World.ledger.parts_at("city")
+			if not ids.is_empty():
+				World.ledger.move(ids.pick_random(), "bag:" + person)
+		if World.flag("rent_over") == 0 and World.day > LAST_DAY and (World.day - LAST_DAY - 1) % EXTENSION == 0:
 			_collect_rent(person)
 		else:
 			Link.to_person(person, "event", {"type": "day", "day": World.day})

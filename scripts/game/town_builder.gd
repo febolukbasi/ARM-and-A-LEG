@@ -372,12 +372,14 @@ const SILL := 0.70
 const LINTEL := 2.20
 
 
-static func room(into: Node3D, at: Vector3, size: Vector3, door_x: float, door_w: float, paper: Material, floor_: Material, front: Material, window := Vector2.ZERO) -> void:      # window: middle and width, a real hole
+static func room(into: Node3D, at: Vector3, size: Vector3, door_x: float, door_w: float, paper: Material, floor_: Material, front: Material, window := Vector2.ZERO, back := Vector2.ZERO) -> void:      # window: middle and width, a real hole
 	var hx := size.x * 0.5
 	var hz := size.z * 0.5
 	solid(into, Vector3(size.x, 0.2, size.z), at + Vector3(0, -0.1, 0), floor_)
 	solid(into, Vector3(size.x, 0.2, size.z), at + Vector3(0, size.y + 0.1, 0), inside(3, Color(0.42, 0.39, 0.33), Color.BLACK, 0.9))
-	solid(into, Vector3(size.x, size.y, 0.2), at + Vector3(0, size.y * 0.5, hz + 0.1), paper)
+	var spans: Array = [[-hx, hx]] if back.y <= 0.0 else [[-hx, back.x - back.y * 0.5], [back.x + back.y * 0.5, hx]]      # a way out at the back
+	for span: Array in spans:
+		solid(into, Vector3(span[1] - span[0], size.y, 0.2), at + Vector3((span[0] + span[1]) * 0.5, size.y * 0.5, hz + 0.1), paper)
 	for s: float in [-1.0, 1.0]:
 		solid(into, Vector3(0.2, size.y, size.z), at + Vector3(s * (hx + 0.1), size.y * 0.5, 0), paper)
 	var left := door_x - door_w * 0.5 + hx
@@ -403,7 +405,7 @@ static func casino(into: Node3D) -> Node3D:
 	var at := Vector3(0, FLOOR, 11.4)
 	var brick := facade(Color(0.27, 0.075, 0.085), 77.0, 0.6, 5.75)
 	var paper := inside(0, Color(0.42, 0.10, 0.12), Color(0.26, 0.05, 0.08), 0.5)
-	room(into, at, Vector3(11.6, 3.5, 10.8), 0.0, 1.9, paper, inside(2, Color(0.24, 0.035, 0.055), Color(0.10, 0.02, 0.05), 0.4), brick)
+	room(into, at, Vector3(11.6, 3.5, 10.8), 0.0, 1.9, paper, inside(2, Color(0.24, 0.035, 0.055), Color(0.10, 0.02, 0.05), 0.4), brick, Vector2.ZERO, Vector2(-0.15, 1.3))
 	solid(into, Vector3(11.96, 10, 10.9), Vector3(0, 8.9, 11.4), brick)
 	var gold := BackRoom.mat(Color(0.75, 0.52, 0.20), 0.3, 0.3, 2.0)
 	gold.metallic = 0.7
@@ -857,7 +859,7 @@ static func _skyline(into: Node3D) -> void:
 	for i in 22:
 		var a := TAU * i / 22.0
 		var p := Vector3(20 + cos(a) * 95.0, 0, -26 + sin(a) * 66.0)
-		if p.x > 92.0:
+		if p.x > 92.0 or (absf(p.x) < 16.0 and p.z > 0.0):                       # the House is deeper than it looks
 			continue
 		var high := 19.0 + 11.0 * absf(sin(i * 2.7))
 		BackRoom.box(into, Vector3(11 + 4 * absf(sin(i * 1.3)), high, 11), p + Vector3(0, high * 0.5, 0), facade(Color(0.11, 0.10, 0.11), 400.0 + i, 0.30, 0.0)).rotation.y = a

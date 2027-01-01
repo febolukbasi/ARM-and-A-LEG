@@ -201,6 +201,7 @@ func _is(person: String, what: String) -> bool:
 	match w[0]:
 		"flag", "min": return World.allows([what])
 		"bags": return World.bag(person).size() >= w[1].to_int()
+		"stranger": return World.body(person).original_share() < 0.5
 		"newface": return World.flag("face_" + person) > 0
 		"deal": return World.flag("deal_" + person) == 1
 		"nodeal": return World.flag("deal_" + person) != 1
@@ -315,6 +316,23 @@ func _do(person: String, who: String, what: String) -> void:
 			World.flags["faced_" + person] = 1
 			share()
 			Link.to_all("event", {"type": "face", "who": person})
+		"hour":                                                              # a piece of last night comes back
+			_show_cards(person, "h_" + w[1])
+			set_flag("h_" + w[1], 1)
+			set_flag("hours", World.flag("hours") + 1)
+			if World.flag("night") < 3:
+				set_flag("night", 2 if World.flag("hours") >= 4 else 1)
+		"build_other": _build_other()
+		"final":
+			if World.flag("chase") == 1 or not (poker as PokerHost).between_hands():
+				tell(person, "There's a hand going on downstairs. It'd be rude.")
+				return
+			_build_other()
+			for f: String in ["final_us", "final_them"]:
+				set_flag(f, 0)
+			set_flag("final", 1)
+			(poker as PokerHost).move_table()
+		"ending": _ending(person, w[1])
 		"deal":
 			World.flags["deal_" + person] = w[1].to_int()
 			share()
@@ -402,6 +420,84 @@ func _do(person: String, who: String, what: String) -> void:
 			actors.erase("@seat")
 			Link.to_all("event", {"type": "gone", "who": "@seat"})
 		_: push_error("unknown effect: " + what)
+
+
+## How the Other You plays: the way you did. Needs a few hands before it is sure.
+func habits() -> Dictionary:
+	var bets := float(World.flag("hab_bet"))
+	var moves := bets + World.flag("hab_check") + World.flag("hab_fold")
+	return {"bluff": (World.flag("hab_bluff") + 1.5) / (bets + 8.0), "brave": clampf((bets + 4.0) / (moves + 8.0), 0.15, 0.9), "cheat": clampf(World.flag("hab_swap") / (moves + 8.0) * 2.0, 0.0, 0.35), "leaky": 0.5}
+
+
+## Everything anybody lost to the House goes up the stairs and is sewn together. Shops and friends keep what they have.
+func _build_other() -> void:
+	var b := World.body("other")
+	for id in World.ledger.parts_at(""):
+		var p: Dictionary = World.ledger.part(id)
+		var at: String = p["place"]
+		if not Link.roster.has(p["owner"]) or at.begins_with("body:") or at.begins_with("table:") or at.begins_with("shop:") or at.begins_with("court:") or at == "police" or (at.begins_with("bag:") and Link.roster.has(at.trim_prefix("bag:"))):
+			continue
+		for socket in b.missing():
+			if Body.SOCKETS[socket] == PartCatalog.get_kind(p["kind"])["slot"] and socket != &"heart" and b.attach(id, socket, "sewn", 0.9):
+				World.touch(id)
+				break
+	for socket: StringName in [&"head", &"eye_l", &"ear_l", &"arm_l", &"hand_l", &"kidney_l"]:     # the least it can be made of
+		if b.part_in(socket) == 0:
+			var id := World.ledger.create("plain_" + str(Body.SOCKETS[socket]), "house", "city")
+			if b.attach(id, socket, "staples"):
+				World.touch(id)
+
+
+func _final_hand(winner: String) -> void:
+	set_flag("final_them" if winner == "other" else "final_us", World.flag("final_them" if winner == "other" else "final_us") + 1)
+	var us := World.flag("final_us")
+	var them := World.flag("final_them")
+	var left := World.body("other").original_count(Link.roster.keys())
+	if us < 3 and them < 3 and not (us > 0 and left == 0):
+		Link.to_all("event", {"type": "note", "text": "You %d, the Other You %d. First to three." % [us, them]})
+		return
+	var won := us >= 3 or them < 3
+	set_flag("final", 2 if won else 0)
+	(poker as PokerHost).move_table()
+	if won:
+		Link.to_all("event", {"type": "note", "text": "It hasn't got anything left that's yours. It puts its cards down." if us < 3 else "Three hands. It puts its cards down. It looks relieved."})
+	else:
+		for p in players():
+			_show_cards(p, "up_lost")
+	World.save_game()
+
+
+## Ways it can end. Nothing is taken away afterwards: the city is still there in the morning.
+func _ending(person: String, which: String) -> void:
+	for p in players():
+		_show_cards(p, "end_" + which)
+	set_flag("end_" + which, 1)
+	set_flag("final", 0)
+	set_flag("night", 9)
+	set_flag("rent_over", 1)
+	var all: Array = Link.roster.keys()
+	if which == "new":
+		for socket: StringName in Body.SOCKETS:                                  # it is you now, by law
+			var id := World.body(person).part_in(socket)
+			if id != 0:
+				World.ledger.part(id)["owner"] = person
+				World.touch(id)
+	if which == "heart":
+		for p: String in all:
+			var b := World.body(p)
+			b.lose(&"heart", "sea")
+			b.attach(World.ledger.create("plain_heart", p, "city"), &"heart", "born")
+			World.touch(b.part_in(&"heart"))
+	if which in ["heart", "free", "trial"]:                                      # everything you ever lost, unless a friend is wearing it
+		for id in World.ledger.parts_at(""):
+			var at: String = World.ledger.part(id)["place"]
+			var holder := at.trim_prefix("body:").trim_prefix("bag:").get_slice("/", 0)
+			if all.has(World.ledger.part(id)["owner"]) and not all.has(holder) and not at.begins_with("table:") and World.ledger.kind_of(id) != "loaner_heart":
+				World.ledger.move(id, "bag:" + str(World.ledger.part(id)["owner"]))
+				World.touch(id)
+	if which == "other":
+		World.touch(World.ledger.create("plain_heart", "other", "body:other/heart"))
+	World.save_game()
 
 
 func _show_cards(person: String, which: String, fill := {}) -> void:
@@ -554,7 +650,10 @@ func _step(a: Dictionary, goal: Vector3, speed: float, delta: float) -> void:
 # ---------------------------------------------------------------- police
 
 ## Called by the table after each hand. It is an illegal game, after all.
-func after_hand(npcs: Array) -> void:
+func after_hand(npcs: Array, winner := "") -> void:
+	if World.flag("final") == 1:
+		_final_hand(winner)
+		return
 	for p in players():
 		if npcs.has(p):
 			powers.after_hand(p)
@@ -670,6 +769,8 @@ func end_chase(why: String) -> void:
 
 ## One strange thing per night at most, and never while something else is going on.
 func new_day() -> void:
+	if World.flag("night") == 0:
+		set_flag("night", 1)
 	powers.new_day()
 	_stock()
 	World.flags.erase("sold_today")
@@ -1026,6 +1127,9 @@ func _sentence() -> void:
 func _verdict() -> void:
 	set_flag("done_" + trial.id, 1 if trial.innocent else 2)
 	set_flag("case", 0)
+	if trial.id == "house" and trial.innocent:
+		_ending(defendant, "trial")
+		return
 	if trial.innocent:
 		World.flags["cases_won"] = World.flag("cases_won") + 1
 		var names: Array[String] = []

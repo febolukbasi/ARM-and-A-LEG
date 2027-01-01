@@ -1132,5 +1132,124 @@
 			"dancer_leg"
 		],
 		"lose": ""
+	},
+	"house": {
+		"title": "Everybody against the House",
+		"role": "defend",
+		"charge": "Judge Mandible: \"I've waited forty years for somebody to walk in here and say that. The House is the building across the road. It's declined to come. It says it's already here.\" The floor creaks. \"You're for everybody.\"",
+		"evidence": {
+			"note": {
+				"name": "A note in your own writing",
+				"about": "\"It can't say no to a bet.\" You left it with the one person who'd forget to give it back."
+			},
+			"ledger": {
+				"name": "Gary's book",
+				"about": "Three columns: IN, OUT and UP. OUT is empty. It's been empty since it was ruled."
+			},
+			"toe": {
+				"name": "A toe",
+				"about": "Left as a deposit. By the House's own creature. On YOU."
+			},
+			"song2": {
+				"name": "Two voices on the stairs",
+				"about": "Old Pim will swear to it. He'd have to swear from the bathroom."
+			}
+		},
+		"jurors": [
+			{
+				"name": "Kev",
+				"likes": "nerve",
+				"about": "It's meant to look like that."
+			},
+			{
+				"name": "Moira from the eels",
+				"likes": "charm",
+				"about": "Cries at adverts."
+			},
+			{
+				"name": "A lady with a parrot",
+				"likes": "charm",
+				"about": "The parrot has the vote."
+			},
+			{
+				"name": "Half-Price Phil",
+				"likes": "proof",
+				"about": "Only hears one side of any argument."
+			},
+			{
+				"name": "A man with a clipboard",
+				"likes": "proof",
+				"about": "Nobody asked him to bring it."
+			},
+			{
+				"name": "A very tall child",
+				"likes": "charm",
+				"about": "It's two children."
+			}
+		],
+		"witnesses": [
+			{
+				"name": "Two-Finger Tony, for the House",
+				"body": "rule",
+				"intro": "He puts two fingers on the Book. It's all of them.",
+				"lines": [
+					{
+						"text": "It's a game. Everyone who sat down, sat down.",
+						"press": "\"Nobody was pushed. Leaned on, sometimes. It's the chairs.\"",
+						"swing": 7,
+						"beaten": "ledger",
+						"win": "You read out OUT. It doesn't take long. Forty years, and nobody ever won anything and kept it. Tony looks at his two fingers. \"I never had the other ones explained to me,\" he says."
+					},
+					{
+						"text": "A heart's only worth what you'd put it down for.",
+						"press": "\"Yours was worth four hours.\"",
+						"swing": 5,
+						"beaten": "note",
+						"win": "You read it out. It's your own voice, from last night, asking you to try again. The parrot takes its hat off."
+					}
+				]
+			},
+			{
+				"name": "The Other You",
+				"body": "other",
+				"intro": "It walks in. The gallery looks at it, and at you, and then at the ceiling.",
+				"lines": [
+					{
+						"text": "I'm the House's property. I've got a label.",
+						"press": "(It shows the label. It's sewn in. It says 'NEARLY'.)",
+						"swing": 6,
+						"beaten": "song2",
+						"win": "\"Two voices,\" says a small echo, from the pipes. \"One said DON'T.\" \"That was me,\" says the Other You. \"I told them not to. Property can't do that.\""
+					},
+					{
+						"text": "I don't want anything. I wasn't built to want anything.",
+						"press": "\"I'd been told that was the good part.\"",
+						"swing": 6,
+						"beaten": "toe",
+						"win": "You hold up the toe. \"Then what,\" you ask it, \"is a BET?\" It opens its mouth. Nothing comes out. Then it says, \"Hope,\" as if somebody'd handed it a fish."
+					}
+				]
+			}
+		],
+		"closings": [
+			{
+				"say": "One book. Three columns. One of them's empty. Would the jury like to guess which?",
+				"style": "proof"
+			},
+			{
+				"say": "It built somebody out of everything we lost, and the first thing it did was try to help.",
+				"style": "charm"
+			},
+			{
+				"say": "You've all got something in those drawers. Listen. It's knocking.",
+				"style": "nerve"
+			}
+		],
+		"innocent": "FOUND FOR EVERYBODY.",
+		"guilty": "FOUND FOR THE HOUSE. It's very gracious about it. The lights go down one by one all the way home, and a voice in the pipes says, \"Again?\"",
+		"pay": [
+			"plain_heart"
+		],
+		"lose": ""
 	}
 }

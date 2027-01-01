@@ -1442,5 +1442,23 @@
 			-6.2,
 			-1.9
 		]
+	},
+	"other": {
+		"name": "The Other You",
+		"outfit": "lenny",
+		"head": "driver",
+		"nerves": 0.1,
+		"lines": [
+			"I know."
+		],
+		"sit": 0.5,
+		"places": [
+			[
+				1.5,
+				4.4,
+				34.8,
+				3.4
+			]
+		]
 	}
 }

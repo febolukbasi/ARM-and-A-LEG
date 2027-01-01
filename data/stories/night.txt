@@ -1,0 +1,144 @@
+// The main story. What it means is in docs/SPOILERS.md.
+? night | Last night
+1 You lost your heart last night, and then you lost last night. Somebody must have been there. Tony dealt. Pim heard it through the wall. Ruth wrote it down. Gary keeps the books. Mr. Odds took bets. Desmond laughed.
+2 You have most of the night back. It keeps going upstairs. There's a rope across the stairs at the back of the House.
+3 The rope's down. Whoever is at the top of the stairs has been waiting up.
+4 You've met. It's you, or it will be. The table's been brought up. Or there's always the judge, if she thinks you're a good enough lawyer.
+9 Last night is over. Marrow isn't.
+# tony
++ hello
+> I want to know exactly what happened last night. [if: min day 2; flag h_tony 0] -> n_tony
+= n_tony
+"Exactly." He deals himself a card and doesn't look at it. "You sat there. You won. All night. You had a hat made of other people. Then you said, 'What's upstairs?' And I said, 'Nothing you can afford.'"
+> And what did I say? [do: hour tony] ->
+# pim
++ hello
+> Did you hear anything last night, Pim? [if: min day 2; flag h_pim 0] -> n_pim
+= n_pim
+I hear everything. It's the tiles. Two voices, going up the stairs. Both of them were yours. I thought, that's nice, they've made friends.
+> Both of them? [do: hour pim] ->
+# ruth
++ hello
+> Is last night in the handbag? [if: min day 2; flag h_ruth 0] -> n_ruth
+= n_ruth
+It'll be at the bottom, dear, with the mints. Here. You gave it to me. You said, "Ruth, you forget everything, will you hold this?" I said I would. I forgot.
+> (Unfold it.) [do: hour ruth] ->
+# gary
++ hello
+> You keep the House's books. What's in the column with my name? [if: min day 2; flag h_gary 0] -> n_gary
+= n_gary
+Oh. I'm not really... It's just a job. There's "in", and there's "out", and there's "up". Most people haven't got anything in "up". You've got ever such a lot.
+> Show me. [check: charm 45 n_gary2 n_gary3] -> n_gary2
+= n_gary2
+He looks over both shoulders. They're both his. He turns the book round.
+> (Read it.) [do: hour gary] ->
+= n_gary3
+I'd get a *talking* to. ...Ask me when I've had my half.
+> I'll get you a half. ->
+# odds
++ hello
+> Who put money on me last night? [if: min day 2; flag h_odds 0] -> n_odds
+= n_odds
+A gentleman. He had his collar up. Everything he had, on you, to WIN. Left a toe as a deposit. I looked at the toe, and I looked at you, and I thought, I'm not paid enough to think.
+> Describe him. [do: hour odds] ->
+# desmond
++ hello
+> What was so funny last night? [if: min day 2; flag h_desmond 0] -> n_des
+= n_des
+You! Hee hee! You put it on the TABLE! It was still GOING! And the House went, and the House went... He stops. He isn't laughing. It's horrible. "It went quiet," says Desmond. "I didn't like that bit."
+> Go on. [do: hour desmond] ->
+
+@ stairs | The stairs | -0.15 0.15 15.55 | none 1.2 1.6 | Duck under the rope | flag up 0
+# stairs
+^ min hours 4 -> open
+^ -> shut
+= shut
+It's a velvet rope. It's warm. There's light behind the curtain, and somebody's humming a tune you know, a bit flat, where you always go flat.\n"Not yet," says a voice. "You don't know why you're here." It's right.
+> (Find out what happened last night.) [do: set night 1] ->
+= open
+The rope looks at you. You tell it what you remember. It takes a while. Halfway through, it starts to undo itself.\nThe curtains draw back, like lips. There are more stairs than there's room for.
+> (Go up.) [do: set up 1; set night 3; build_other] ->
+
+// ------------------------------------------------------------ upstairs
+# other
+^ flag end_other 1 -> living
+^ flag final 2 -> won
+^ flag final 1 -> playing
+^ flag met 1 -> again
+^ -> meet
+= meet
+It's you. It's wearing what you've lost. It's been sitting in the dark with a lamp on, the way you do.\n"You're late," it says, and then you both say, "Sorry."
+> Who are you? -> who
+> That's my hand. -> hand
+= hand
+"It was," it says. It waves it. It waves like you. "I look after it. I cut the nails. You never did the thumbs."
+> Who ARE you? -> who
+= who
+"I'm what you've left here. Every time somebody loses a bit at this table, it comes up the stairs. The House has been putting the bits together. It wants a player who always comes back." It looks at its hands. Yours. "I'm nearly you. I've only got the one thing missing."
+> My heart. -> heart
+= heart
+"It doesn't want to GIVE it to me. It can't. It can't take one, either. A heart's got to be bet. So you came up here last night, and you put yours down, against everything in the building." It nearly smiles. "I had money on you. I had my *toe* on you."
+> Why would you bet on me? [do: set met 1; set night 4] -> why
+= why
+"If you'd won, we'd all have gone home." It shuffles. It shuffles like you do, badly. "The House says we play again. Three hands. If you win, I come apart, and you get it all back. If I win, I suppose I go downstairs. And you stay and keep the lamp on."
+> Is there another way? -> ways
+> Deal. [do: final] ->
+= again
+"You again," it says. "Me again." It's moved the other chair out for you.
+> Deal. Three hands. [if: flag final 0] [do: final] ->
+> Is there another way? -> ways
+> How are you? -> how
+> Not tonight. ->
+= how
+"Nobody's asked me that. I had to look it up." It thinks. "I'm cold on one side. I like the rain. I know all your jokes, and I still laugh."
+> They're good jokes. ->
+= ways
+"There's a judge. You could sue it. Nobody ever has. You'd need to have won a few." It looks at the window. "Or you could just go. If there's enough of somebody else in you, who's the House going to send the bill to?"
+> I've won three cases. I'll see it in court. [if: min cases_won 3; flag case 0] [do: set case 10] -> court
+> I haven't won enough cases. [if: !min cases_won 3] -> again
+> There's hardly any of me left. I'll just go. [if: stranger] -> go
+> There's too much of me left to go. [if: !stranger] -> again
+> Let me think about it. ->
+= court
+It laughs. It's your laugh, it goes up at the end. "I'll be a witness," it says. "I'll wear the good ear. Judge Mandible's at the courthouse. Tell her it's about everything."
+> I'll see you there. ->
+= go
+"Then you aren't anybody it knows," it says. "Nor are you anybody *I* know. That's... You'd be the first one ever to get out."\nThere's a train at the back of the block. It's always on time.
+> (Take off the last thing with your name in it, and leave.) [do: ending new] ->
+> Not yet. ->
+= playing
+It's looking at its cards. It's got your poker face. You never knew it did THAT.
+> (Sit down.) ->
+= won
+It puts its cards down. It's already a bit looser at the wrists. Your heart's on the table, in its jar, going like anything.\n"Well," it says, in your voice. "It's all yours. I am. What would you like to do with us?"
+> I'll have my heart back. All of me, please. [do: ending heart] ->
+> Keep it. Keep the heart. Go and live. [do: ending other] ->
+> (Look at the big chair. It's warm. It's your size.) [do: ending house] ->
+> (Open every drawer in the building.) [if: flag h_gary 1] [do: ending free] ->
+> Somebody has the key to those drawers. Gary would know. [if: flag h_gary 0] -> won
+= living
+"Morning! I've got a job. I've got a *bus pass*. I had a row with a man about a parking space!" It's so happy. It's got your heart in, and it's running a bit fast. "I told everybody I was your twin. Nobody asked."
+> How's the heart? -> living2
+= living2
+"It misses you. I let it look out of the window." It takes your hand, with your hand. "Come round for soup."
+> I will. ->
+
+@ throne | The House's chair | 0 4.4 37.2 | none 1.6 1.6 | Look at the chair | min up 1
+# throne
+^ -> in
+= in
+It's made of everything it's ever won. The arms are arms. It breathes out when you come near. It's been built for somebody about your size, a little at a time, for years.\n"SIT," says the building, very quietly, from all round.
+> After you. ->
+@ drawers | The drawers | -4.9 4.4 31.5 1.5708 | none 1.6 1.8 | Listen to the drawers | min up 1
+# drawers
+^ flag end_free 1 -> empty
+^ -> in
+= in
+Eleven thousand little drawers, floor to ceiling. Every one's got a name on it. They're all knocking. Not to get out. They're keeping time.
+> (Find the one with your name.) -> mine
+= mine
+It's open. It's been slept in. There's a dent, the shape of a heart.
+> (Shut it gently.) ->
+= empty
+They're all open. Somebody's put a geranium in one.
+> (Water it.) ->

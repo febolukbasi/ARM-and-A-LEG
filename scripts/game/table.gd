@@ -358,7 +358,7 @@ func _spray(at: Vector3) -> void:
 	drop.rings = 3
 	drop.material = BackRoom.blood()
 	p.mesh = drop
-	p.amount = 36
+	p.amount = 36 if Options.get_value("blood") == 0 else 10
 	p.lifetime = 0.8
 	p.one_shot = true
 	p.explosiveness = 0.85

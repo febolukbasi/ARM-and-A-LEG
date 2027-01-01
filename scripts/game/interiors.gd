@@ -66,24 +66,7 @@ static func casino(town: Node3D, at: Vector3) -> void:
 	heart.add_to_group("your_heart")
 	BackRoom.bulb(into, spot + Vector3(-0.05, 0.25, -0.30), Color(1.0, 0.25, 0.20), 1.5, 1.7)
 	Signs.put(into, "label_tag", spot + Vector3(0.0, -0.09, -0.15), 0.22, PI, 0.06, 0.004)
-	# a rope across stairs that go up to somewhere
-	var stair := at + Vector3(0.3, 0, 4.85)
-	for i in 7:
-		BackRoom.box(into, Vector3(1.1, 0.18, 0.26), stair + Vector3(-0.45, 0.09 + i * 0.18, 0.40 - (6 - i) * 0.10), Dressing.mat("dark"))
-		BackRoom.box(into, Vector3(0.62, 0.012, 0.27), stair + Vector3(-0.45, 0.187 + i * 0.18, 0.40 - (6 - i) * 0.10), Dressing.mat("velvet"))
-	TownBuilder.solid(into, Vector3(1.1, 1.3, 0.8), stair + Vector3(-0.45, 0.65, 0.35), Dressing.mat("dark")).get_child(0).visible = false
-	for i in 11:                                                            # a curtain, not quite closed
-		if i != 5:
-			BackRoom.tube(into, 0.055, 0.065, 2.0, stair + Vector3(-0.95 + i * 0.10, 2.25, 0.46 + 0.03 * sin(i * 2.4)), Dressing.mat("velvet"), 10)
-	BackRoom.box(into, Vector3(0.09, 1.9, 0.02), stair + Vector3(-0.45, 2.2, 0.52), Dressing.glow(Color(1.0, 0.55, 0.25), 1.2))
-	BackRoom.tube(into, 0.03, 0.03, 1.3, stair + Vector3(-0.45, 3.28, 0.44), Dressing.mat("gold"), 10).rotation.z = PI / 2
-	for s: float in [-0.62, 0.62]:
-		BackRoom.tube(into, 0.022, 0.022, 0.95, stair + Vector3(-0.45 + s, 0.48, -0.55), Dressing.mat("gold"), 10)
-		BackRoom.tube(into, 0.05, 0.05, 0.05, stair + Vector3(-0.45 + s, 0.97, -0.55), Dressing.mat("gold"), 12)
-		BackRoom.tube(into, 0.12, 0.14, 0.03, stair + Vector3(-0.45 + s, 0.02, -0.55), Dressing.mat("gold"), 16)
-	for i in 8:
-		var u := (i + 0.5) / 8.0 * 2.0 - 1.0
-		BackRoom.tube(into, 0.024, 0.024, 0.18, stair + Vector3(-0.45 + u * 0.60, 0.66 + u * u * 0.22, -0.55), Dressing.mat("velvet"), 8).rotation.z = -PI / 2 + u * 0.62
+	_upstairs(town)
 	# stage: footlights, music stands with nobody's music, two small tables
 	var lights := PackedVector3Array()
 	for i in 9:
@@ -108,6 +91,107 @@ static func casino(town: Node3D, at: Vector3) -> void:
 		hand.rotation = Vector3(PI / 2, 0, sin(i * 3.0) * 0.4)
 	Dressing.litter(into, at + Vector3(0, 0, -0.5), Vector2(10, 9), 34, 5)
 	Dressing.gather(into)
+
+
+## Behind the rope: a tongue of carpet up to the top floor. "shut" is what goes away when the rope comes down.
+static func _upstairs(town: Node3D) -> void:
+	var shut := Node3D.new()
+	shut.name = "stairs_shut"
+	town.add_child(shut)
+	for i in 13:                                                              # a curtain, not quite closed
+		if i != 6:
+			BackRoom.tube(shut, 0.055, 0.065, 3.3, Vector3(-0.78 + i * 0.105, 1.8, 16.72 + 0.03 * sin(i * 2.4)), Dressing.mat("velvet"), 10)
+	BackRoom.box(shut, Vector3(0.09, 3.0, 0.02), Vector3(-0.15, 1.7, 16.8), Dressing.glow(Color(1.0, 0.55, 0.25), 1.2))
+	TownBuilder.solid(shut, Vector3(1.3, 3.0, 0.1), Vector3(-0.15, 1.65, 16.85), Dressing.mat("dark")).get_child(0).visible = false
+	for s: float in [-0.62, 0.62]:
+		BackRoom.tube(shut, 0.022, 0.022, 0.95, Vector3(-0.15 + s, 0.63, 15.7), Dressing.mat("gold"), 10)
+		BackRoom.tube(shut, 0.05, 0.05, 0.05, Vector3(-0.15 + s, 1.12, 15.7), Dressing.mat("gold"), 12)
+		BackRoom.tube(shut, 0.12, 0.14, 0.03, Vector3(-0.15 + s, 0.17, 15.7), Dressing.mat("gold"), 16)
+	for i in 8:
+		var u := (i + 0.5) / 8.0 * 2.0 - 1.0
+		BackRoom.tube(shut, 0.024, 0.024, 0.18, Vector3(-0.15 + u * 0.60, 0.81 + u * u * 0.22, 15.7), Dressing.mat("velvet"), 8).rotation.z = -PI / 2 + u * 0.62
+	var n := Node3D.new()
+	n.name = "top_floor"
+	town.add_child(n)
+	# the tongue
+	var foot := Vector3(-0.15, 0.13, 16.3)
+	var top := Vector3(-0.15, 4.4, 26.0)
+	var ramp := TownBuilder.solid(n, Vector3(1.3, 0.2, foot.distance_to(top)), Vector3.ZERO, Dressing.mat("velvet"))
+	ramp.look_at_from_position((foot + top) * 0.5, top)
+	ramp.position -= ramp.basis.y * 0.1
+	for i in 26:                                                              # ridges, so it can taste who's coming
+		var p := foot.lerp(top, (i + 0.5) / 26.0)
+		BackRoom.tube(n, 0.02, 0.02, 1.2, p, Dressing.mat("red"), 8).rotation.z = PI / 2
+	var gum := TownBuilder.inside(0, Color(0.38, 0.07, 0.10), Color(0.20, 0.03, 0.06), 0.6)
+	for s: float in [-1.0, 1.0]:
+		TownBuilder.solid(n, Vector3(0.2, 9.0, 9.3), Vector3(-0.15 + s * 0.75, 3.9, 21.35), gum)
+	TownBuilder.solid(n, Vector3(1.7, 0.2, 10.8), Vector3(-0.15, 5.9, 21.0), gum).rotation.x = -0.41
+	for i in 5:
+		BackRoom.bulb(n, foot.lerp(top, (i + 0.5) / 5.0) + Vector3(0, 1.9, 0), Color(1.0, 0.45, 0.28), 1.3, 4.5)
+	for s: float in [-1.0, 1.0]:                                              # lips, and what goes behind them
+		for i in 4:
+			TownBuilder._model(n, "tooth_gold" if i == 1 else "tooth", Vector3(-0.15 + s * (0.18 + i * 0.13), 7.15 - i * 0.06, 26.05), 0.42).rotation.z = PI
+	# the top floor
+	var at := Vector3(0, 4.4, 32.0)
+	var size := Vector3(11.0, 4.2, 12.0)
+	TownBuilder.room(n, at, size, -0.15, 1.4, gum, TownBuilder.inside(2, Color(0.16, 0.03, 0.05), Color(0.30, 0.20, 0.08), 0.4), gum)
+	Dressing.trim(n, at, size, -0.15, 1.4)
+	Dressing.beams(n, at, size, 5)
+	for s: float in [-1.0, 1.0]:
+		for i in 6:
+			BackRoom.tube(n, 0.06, 0.11, 4.0, at + Vector3(s * 5.4, 2.0, -5.2 + i * 2.05), Dressing.mat("bone"), 12)
+			BackRoom.tube(n, 0.05, 0.06, 1.5, at + Vector3(s * 4.85, 3.9, -5.2 + i * 2.05), Dressing.mat("bone"), 10).rotation.z = s * 1.1
+	var front := MultiMesh.new()                                              # eleven thousand drawers, the ones you can see
+	front.transform_format = MultiMesh.TRANSFORM_3D
+	var box := BoxMesh.new()
+	box.size = Vector3(0.05, 0.17, 0.26)
+	box.material = Dressing.mat("wood")
+	front.mesh = box
+	front.instance_count = 36 * 20 * 2
+	var knobs := MultiMesh.new()
+	knobs.transform_format = MultiMesh.TRANSFORM_3D
+	var knob := SphereMesh.new()
+	knob.radius = 0.016
+	knob.height = 0.032
+	knob.radial_segments = 8
+	knob.rings = 4
+	knob.material = Dressing.mat("gold")
+	knobs.mesh = knob
+	knobs.instance_count = front.instance_count
+	for i in front.instance_count:
+		var s := 1.0 if i % 2 else -1.0
+		var k := i / 2
+		var p := at + Vector3(s * (5.46 - 0.05 * float(k % 11 == 0) - 0.14 * float(k % 97 == 5)), 0.28 + (k / 36) * 0.19, -5.1 + (k % 36) * 0.29)
+		front.set_instance_transform(i, Transform3D(Basis(), p))
+		knobs.set_instance_transform(i, Transform3D(Basis(), p - Vector3(s * 0.035, 0, 0)))
+	for m: MultiMesh in [front, knobs]:
+		var show := MultiMeshInstance3D.new()
+		show.multimesh = m
+		n.add_child(show)
+	# the chair, and the face it belongs to
+	var throne := at + Vector3(0, 0, 4.9)
+	TownBuilder.solid(n, Vector3(1.0, 0.5, 0.9), throne + Vector3(0, 0.25, 0), Dressing.mat("velvet"))
+	TownBuilder.solid(n, Vector3(1.1, 1.9, 0.25), throne + Vector3(0, 0.95, 0.5), Dressing.mat("velvet"))
+	TownBuilder._model(n, "ribcage", throne + Vector3(0, 1.35, 0.42), 1.0).rotation.y = PI
+	for s: float in [-1.0, 1.0]:
+		TownBuilder._model(n, "arm" if s > 0 else "arm_dark", throne + Vector3(s * 0.62, 0.62, -0.05), 0.85).rotation = Vector3(PI / 2, 0, 0)
+		TownBuilder._model(n, "leg_full", throne + Vector3(s * 0.45, 0.22, -0.35), 0.5)
+		TownBuilder._model(n, "hand_big" if s > 0 else "hand_old", throne + Vector3(s * 0.5, 2.1, 0.5), 0.4)
+		var eye := TownBuilder._model(n, "eye_amber", at + Vector3(s * 1.5, 3.0, 5.75), 0.95)
+		eye.rotation.y = PI
+		eye.add_to_group("house_eye")
+		BackRoom.bulb(n, at + Vector3(s * 1.5, 3.0, 4.7), Color(1.0, 0.62, 0.25), 1.6, 4.0)
+	for i in 13:
+		var u := i / 6.0 - 1.0
+		TownBuilder._model(n, "tooth" if i % 4 else "tooth_gold", at + Vector3(u * 1.7, 2.55 - 0.45 * (1.0 - u * u), 5.8), 0.30)
+	TownBuilder._model(n, "skull", throne + Vector3(0, 2.15, 0.5), 0.34).rotation.y = PI
+	var heart := Dressing.jar(n, "heart", at + Vector3(2.4, 0.95, 3.6), 0.16, 0.38, Color(1.0, 0.45, 0.45, 0.22))
+	heart.add_to_group("your_heart")
+	TownBuilder._table(n, at + Vector3(2.4, 0, 3.6), 0.34)
+	Dressing.chair(n, Vector3(1.5, 4.4, 34.8), 3.4, "red")
+	BackRoom.bulb(n, at + Vector3(2.4, 1.3, 3.3), Color(1.0, 0.25, 0.20), 2.0, 3.0)
+	BackRoom.bulb(n, at + Vector3(0, 3.4, -2.5), Color(1.0, 0.55, 0.32), 3.0, 8.0)
+	BackRoom.bulb(n, at + Vector3(0, 3.4, 2.5), Color(1.0, 0.45, 0.30), 2.6, 7.0)
 
 
 static func diner(town: Node3D, at: Vector3) -> void:

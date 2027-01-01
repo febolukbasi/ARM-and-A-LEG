@@ -15,6 +15,7 @@ gdscript/warnings/untyped_declaration=1
 Link="*res://scripts/net/link.gd"
 World="*res://scripts/game/world.gd"
 Sounds="*res://scripts/game/sounds.gd"
+Options="*res://scripts/game/options.gd"
 
 [display]
 

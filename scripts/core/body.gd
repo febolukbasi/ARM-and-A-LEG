@@ -146,6 +146,15 @@ func original_share() -> float:
 	return float(own) / SOCKETS.size()
 
 
+func original_count(people: Array) -> int:
+	var n := 0
+	for socket: StringName in SOCKETS:
+		var id := part_in(socket)
+		if id != 0 and people.has(ledger.part(id)["owner"]):
+			n += 1
+	return n
+
+
 ## Takes a part off. It ends up in the given place, along with anything attached to the end of it.
 func lose(socket: StringName, to: String) -> Array[int]:
 	var out: Array[int] = []

@@ -32,5 +32,100 @@
 		"You wake up with a headache. It isn't yours.",
 		"\"Are you up?\" says somebody, on your pillow. \"Only I've a meeting at nine.\"",
 		"You have an extra head. It has a job, a wife, and a much better haircut."
+	],
+	"h_tony": [
+		"ELEVEN O'CLOCK",
+		"You're winning. You've got four hats on. Tony has stopped smiling with his eyes, and then with his mouth.",
+		"\"What's upstairs?\" you say. The whole room puts its drink down.",
+		"\"Everything,\" says Tony, very quietly. \"Everything anybody ever lost.\""
+	],
+	"h_pim": [
+		"MIDNIGHT",
+		"You're on the stairs. They're soft. Somebody's coming down, with a lamp.",
+		"\"Don't,\" says the somebody. \"It's built me out of people like you. It only wants one more thing.\" It has your voice. It's got your walk, too, the one you do when you think nobody's looking.",
+		"\"What does it want?\" you say. \"Oh,\" it says. \"The usual. You.\""
+	],
+	"h_ruth": [
+		"HALF PAST TWELVE",
+		"It's a note. It's your writing. It's very neat, for you.",
+		"\"I'm not drunk and I haven't gone mad. I've seen the drawers. They've ALL got names on. I can't steal it and I can't buy it. But it can't say no to a bet.",
+		"\"If I wake up without a heart, I lost. Tell me to try again.\""
+	],
+	"h_gary": [
+		"THE BOOK",
+		"UP: one foot (left). One ear. A laugh. Nine fingers, over the years. A way of standing.",
+		"At the bottom, in Gary's nice handwriting: \"Nearly finished. Waiting on: 1 x heart. Must be *bet*. Cannot be taken. HAVE ASKED.\"",
+		"And a little brass key, taped to the page. Gary's looking at the ceiling. He's whistling. He really can't whistle."
+	],
+	"h_odds": [
+		"ONE O'CLOCK",
+		"A man with his collar up. He puts a sack on Mr. Odds's table. \"All of it,\" he says, \"on THEM.\"",
+		"\"To lose?\" says Mr. Odds. \"Everyone's on lose.\" \"To win,\" says the man.",
+		"His collar slips. It's your chin. It's your actual chin. You'd thought you'd left it at the dentist's."
+	],
+	"h_desmond": [
+		"HALF PAST ONE",
+		"You put your heart on the table. It's still going. It's knocking the chips over.",
+		"\"Against what?\" says the House. It isn't a voice. It's the pipes, and the floor, and forty glasses, all at once. \"Against EVERYTHING,\" you say.",
+		"One card. You only needed one card. You turned it over, and it was a two, and the two looked sorry."
+	],
+	"up_lost": [
+		"Three hands. It took three hands.",
+		"It doesn't look pleased. It looks at its new bits, and puts your coat round your shoulders, and walks you to the top of the stairs.",
+		"\"Come back,\" it says. \"Please come back. I don't want to be the only one.\""
+	],
+	"end_heart": [
+		"ENDING: ONE HEART, CAREFUL OWNER",
+		"You open the jar. It doesn't wait to be asked.",
+		"*Tick*, says the loaner, and stops, politely. And then there's the other one. It's louder. It's out of time. It's yours.",
+		"The Other You comes apart in the order you lost it. It hands you each bit, and tells you what it did while you were away. It keeps the smile till last. \"That one's yours too,\" it says. \"I only borrowed it.\"",
+		"You go down the stairs on your own two feet, or whatever you've got. Tony looks up. \"You in?\" says Tony.",
+		"\"No,\" you say. Every glass in the building breaks.",
+		"(It's still raining. Your bed's still yours. You can carry on.)"
+	],
+	"end_other": [
+		"ENDING: THE OTHER YOU",
+		"You push the jar across the table. It looks at it for a long time.",
+		"\"It's going to *hurt*,\" you say. \"It goes fast when you see dogs. It stops if anybody sings.\" \"Oh,\" says the Other You. \"Oh, I'd LIKE that.\"",
+		"It fits. Of course it fits. It gasps, and puts its hand on the wall, and the whole House flinches.",
+		"It goes down the stairs two at a time. You hear the front door. You hear somebody, out in the rain, laughing at nothing, exactly the way you used to.",
+		"*Tick*, goes the loaner. You're getting used to it. It's been very reliable.",
+		"(There's somebody new in the street, by the diner. You can carry on.)"
+	],
+	"end_house": [
+		"ENDING: THE HOUSE ALWAYS",
+		"You sit down. It's the right size. The arms take your arms.",
+		"You can feel the plumbing. You can feel Tony shuffle, in your left hand. There are forty people downstairs, and every one of them is a little itch.",
+		"\"What do we do now?\" says the Other You. You've got so many mouths to answer with. \"Same as always,\" you say, and the lights go up all down the street. \"But let them keep the thumbs.\"",
+		"Downstairs, somebody new has woken up at the table. They don't remember last night.",
+		"You lend them a heart. You've got plenty. You pick a *nice* one.",
+		"(You may walk about. It's your street. Something will come up the stairs for you every day.)"
+	],
+	"end_free": [
+		"ENDING: EVERYTHING MUST GO",
+		"The little brass key fits all of them. Eleven thousand drawers.",
+		"It starts with a finger. It goes down the stairs by itself, like a caterpillar with an appointment. Then the ears. Then the legs, in step. The building's holding its breath, and then it can't.",
+		"All night, in Marrow, there are knocks on doors. People open up, and look down, and say, \"Oh, it's YOU.\" Half of them cry. The other half have to find a fork.",
+		"In the morning there's nothing to buy anything with. A man offers Nigel a *coin*. Nigel looks at it. He bites it. He's got the teeth for it, now.",
+		"It'll all start again, Tuesday probably. But it was quite a Monday.",
+		"(Everything you ever lost is in your bag. You can carry on.)"
+	],
+	"end_trial": [
+		"ENDING: THE PEOPLE AGAINST THE HOUSE",
+		"\"The House will rise,\" says Judge Mandible. And it does. You can hear the foundations come up.",
+		"It's ordered to give back everything it can't show a receipt for. It hasn't got any receipts. Nobody ever asked for one. Gary stands up, at the back, holding a book. \"I have,\" says Gary.",
+		"The Other You cries so hard that an eye falls out, and two strangers hand it back.",
+		"They name a law after you. It's very short. It says: \"It's THEIRS.\"",
+		"Mr. Tibia, outside, takes off his hat and asks if you've got a card.",
+		"(Your parts are in your bag. Your name's on the courthouse. You can carry on.)"
+	],
+	"end_new": [
+		"ENDING: SOMEBODY ELSE",
+		"You take the last thing out of your pocket that's got your name on it. It's a library card. You leave it on the table.",
+		"The House looks for you. You feel it look. It goes through the eyes (somebody's), and the hands (somebody's), and it gets to the middle, and there's only a ticking, and the ticking's its own.",
+		"\"WHO'S THAT?\" says the House.",
+		"\"Nobody you know,\" you say. It's true. It's the truest thing that's ever been said in there, and the door's so surprised that it opens.",
+		"On the train, a woman asks your name. You've got the whole of the alphabet. You look out of the window for a bit. You're in no hurry.",
+		"(Everything you're wearing is yours now. By law. You can carry on.)"
 	]
 }
