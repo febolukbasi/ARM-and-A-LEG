@@ -744,6 +744,8 @@ func _run_chase(delta: float) -> void:
 		nearest = minf(nearest, away)
 		_step(a, Ways.next(a["at"], where(target)), 1.7 if who == "@whole" else 3.35, delta)
 		var driving: bool = target in _riders()
+		if away < 1.15 and not driving and _blocked_with_face(target, who):
+			return
 		if away < 1.15 and not driving:
 			if who.begins_with("@collector"):
 				_do(target, "tibia", "give_any tibia")
@@ -755,6 +757,21 @@ func _run_chase(delta: float) -> void:
 			return
 	if _chase_left <= 0.0 or (nearest > 30.0 and nearest < INF and _chase_left < 60.0) or (free.is_empty() and _open.is_empty() and _chase_left < 58.0):
 		end_chase("They've gone back to the station to fill in a form about it.")
+
+
+## Somebody else's face in the bag takes the blow. It lands in the street, where you can go back for it.
+func _blocked_with_face(person: String, who: String) -> bool:
+	var id := _of_kind(person, "understudy_face")
+	if id == 0:
+		return false
+	var at := where(person)
+	World.ledger.move(id, "ground:%.2f,%.2f,%.2f" % [at.x, maxf(at.y, 0.0) + 0.05, at.z])
+	World.touch(id)
+	actors[who]["out"] = 7.0
+	heat(3)
+	Link.to_all("event", {"type": "knocked", "who": who})
+	tell(person, "You hold up %s's face. It takes the punch for you, and says \"Ow\" in a voice you know. Everybody stops to look at it. RUN." % World.person_name(World.ledger.part(id)["owner"]))
+	return true
 
 
 func end_chase(why: String) -> void:

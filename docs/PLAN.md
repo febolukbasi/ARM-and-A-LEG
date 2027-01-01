@@ -199,6 +199,6 @@ Done tonight: six more shops, seven more gambling games, and stage 5: 38 quests,
 - Added after that, from the brief: quick repairs anywhere (staples, tape, gum, fork), throwing an eye, sending a hand, swinging on your insides, slippery spills, the radio, the fridge and a jar at home, wallpaper, small daily comforts, a pet hand (`antics.gd`, `home_host.gd`, `data/stories/hand.txt`), heads on the bonnet, friends shouting in court, stacks of three.
 - Drawing work (simple renderer, standing still): about 2,000 draw calls and under 1.1 million triangles in the busiest street view. Small objects are not drawn from far away (`_hide_small_things_far_away`). Real frame rates still need a PC.
 - A spare arm in the bag can be swung with the left mouse button.
-- Still missing from the brief: voice chat and room codes (need a relay or Steam, so an account: owner decides), blocking with somebody's face, and vents.
+- Still missing from the brief: voice chat and room codes (need a relay or Steam, so an account: owner decides), and vents to send the hand through.
 - Next: voices once the owner has approved a sample, then the Windows version, then fixes from playing on a real PC.
-- Voices: waiting for the owner to allow `us.aws.cdn.hf.co` in the environment's network settings; no new sample yet.
+- Voices: `tools/voices/references.py` (Bark invents speakers) then `tools/voices/act.py` (Chatterbox Turbo acts, Whisper picks the clearest take); needs `HF_HUB_DISABLE_XET=1`, `setuptools<81`. Sample 2 goes to the owner; voice everybody only after a yes.

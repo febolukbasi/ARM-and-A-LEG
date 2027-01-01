@@ -697,6 +697,13 @@ func _police() -> void:
 			_say("Goodnight")
 		check(world.flag("chase") == 0, "and let you go")
 		await _wait(0.2)
+	# somebody else's face takes the punch
+	_go(Vector3(0, 0.15, 9))
+	var face: int = world.ledger.create("understudy_face", "barry", "bag:p1")
+	story.raid()
+	check(await _until(func() -> bool: return str(world.ledger.place_of(face)).begins_with("ground:"), 74) and not story._open.has("p1"), "a face in the bag takes the punch")
+	story.end_chase("")
+	world.ledger.move(face, "city")
 	# running works
 	_go(Vector3(0, 0.15, 9))
 	story.raid()
