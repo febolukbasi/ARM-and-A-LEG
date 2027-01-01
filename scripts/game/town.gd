@@ -130,6 +130,9 @@ func _ready() -> void:
 		hidden_hand.streets = self
 		story.powers = hidden_hand
 		add_child(hidden_hand)
+		story.games = GamesHost.new()
+		story.games.story = story
+		add_child(story.games)
 	Link.to_host("look")
 	World.changed.connect(_show_story)
 	_beacon.position = Vector3(0, 3.2, 3.6)
@@ -242,9 +245,10 @@ func _make_shop_uses() -> void:
 		Usable.make(self, look[0], look[1], look[2], func() -> void:
 			Sounds.play(look[3], 1.1, -10)
 			subtitle((look[4] as Array).pick_random()))
-	Usable.make(self, Vector3(23.1, 0.8, -27.5), Vector3(0.4, 1.2, 0.8), "Knock on the small door", func() -> void:
+	Usable.make(self, Vector3(23.1, 0.8, -27.5), Vector3(0.4, 1.2, 0.8), "Knock, and ask for the Rat Opera", func() -> void:
 		Sounds.play("thud", 1.5, -8)
-		subtitle(["A slot opens. An eye looks out. \"Password?\" You don't know it. \"Correct,\" says the eye, and shuts the slot.", "\"We're full,\" says the door. It's a very small door.", "Somebody knocks back. You both wait. This could go on.", "\"Is it raining?\" asks the eye. You tell it. \"Thought so.\""].pick_random()))
+		subtitle(["A slot opens. An eye looks out. \"Password?\" You don't know it. \"Correct,\" says the eye.", "\"We're full,\" says the door. It's a very small door. It opens.", "\"Is it raining?\" asks the eye. You tell it. \"Thought so.\" It lets you look."].pick_random())
+		Link.to_host("game", {"game": "rats"}))
 
 
 func _make_night_things() -> void:
@@ -640,6 +644,13 @@ func _on_host(kind: String, data: Dictionary) -> void:
 			_open_papers(MarketScreen.new())
 			(_papers as MarketScreen).closed.connect(_close_papers)
 		(_papers as MarketScreen).show_goods(data)
+		_place_papers()
+	elif kind == "game":
+		if not _papers is GameScreen:
+			_show_talk({})
+			_open_papers(GameScreen.new())
+			(_papers as GameScreen).closed.connect(_close_papers)
+		(_papers as GameScreen).show_game(data)
 		_place_papers()
 	elif kind == "fever":
 		_fever.hear(data)

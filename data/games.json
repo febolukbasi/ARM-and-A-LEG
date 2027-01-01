@@ -1,0 +1,62 @@
+{
+	"autopsy": {
+		"title": "Liar's Autopsy",
+		"foe": "vince",
+		"at": [
+			0.3,
+			0.15,
+			7.7
+		],
+		"rules": "You each have five organs, and each one is missing half the time. You can only see your own. Take turns saying how many are missing between you, always more than the last one. If you think it's a lie, say so, and the shirts go up. Two wrong and you're out.\nVince's ears twitch at 80% of his lies, and at 20% of the truth."
+	},
+	"curling": {
+		"title": "Kneecap Curling",
+		"foe": "denise",
+		"at": [
+			72,
+			0.02,
+			-19
+		],
+		"rules": "Three kneecaps each, down a strip of frozen harbour. Closest to the button at the end wins. Click once for where, and once for how hard. Knocking hers away is considered good manners."
+	},
+	"finger": {
+		"title": "Finger Roulette",
+		"foe": "palm",
+		"at": [
+			-3.7,
+			0.15,
+			9.2
+		],
+		"rules": "Five people, one finger. It spins, it points, you're out, and it keeps what you brought. After every spin you survive, you can get up and leave with a bigger prize. It has favourites. The numbers show them."
+	},
+	"rats": {
+		"title": "The Rat Opera",
+		"foe": "fandango",
+		"at": [
+			23.1,
+			0.15,
+			-27.5
+		],
+		"rules": "Five rats, one aria. Put something on a singer. The louder they clap, the likelier the rat. Once your bet is down, you may find yourself backstage."
+	},
+	"blink": {
+		"title": "Blink",
+		"foe": "gary",
+		"at": [
+			-3.2,
+			0.15,
+			13.2
+		],
+		"rules": "Look at Gary. Don't stop. The drier your eyes, the likelier you blink, and the numbers are exact. Every eye in your bag is a fresh start: it's legal. It was Gary's idea."
+	},
+	"surgery": {
+		"title": "Double or Nothing Surgery",
+		"foe": "oops",
+		"at": [
+			19.0,
+			0.15,
+			-9.2
+		],
+		"rules": "You sew one on him. He sews one on you. The neater job wins half of what you put in. Then stop, or double it against warmer hands. Four rounds is the most anybody has bled."
+	}
+}

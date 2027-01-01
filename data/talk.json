@@ -2377,6 +2377,13 @@
 						"to": "miss"
 					},
 					{
+						"say": "Kneecap Curling. You and me.",
+						"do": [
+							"game curling"
+						],
+						"to": ""
+					},
+					{
 						"say": "Bend carefully.",
 						"to": ""
 					}
@@ -2490,6 +2497,13 @@
 						"to": "advice"
 					},
 					{
+						"say": "Deal me in for Liar's Autopsy.",
+						"do": [
+							"game autopsy"
+						],
+						"to": ""
+					},
+					{
 						"say": "See you, Vince.",
 						"to": "see"
 					}
@@ -2584,6 +2598,13 @@
 					{
 						"say": "You're very good.",
 						"to": "good"
+					},
+					{
+						"say": "Is that finger taking players?",
+						"do": [
+							"game finger"
+						],
+						"to": ""
 					},
 					{
 						"say": "Break a leg.",
@@ -2742,6 +2763,13 @@
 					{
 						"say": "What's in your pocket?",
 						"to": "pocket"
+					},
+					{
+						"say": "Double or nothing. You do me, I do you.",
+						"do": [
+							"game surgery"
+						],
+						"to": ""
 					},
 					{
 						"say": "I feel better already.",
@@ -5327,6 +5355,179 @@
 						"do": [
 							"calm -12"
 						],
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"gary": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"Hi. I'm Gary. Sorry, did I make you jump? I get that.",
+					"Evening. I've got work in the morning, so I'm just having the one."
+				],
+				"options": [
+					{
+						"say": "Fancy a staring contest?",
+						"do": [
+							"game blink"
+						],
+						"to": ""
+					},
+					{
+						"say": "Is that... all yours?",
+						"to": "yours"
+					},
+					{
+						"say": "What do you do, Gary?",
+						"to": "work"
+					},
+					{
+						"say": "I have to go. Right now.",
+						"to": ""
+					}
+				]
+			},
+			"yours": {
+				"text": "The coat? No, it's my brother's. Oh, the arms? Yeah. Both. Is that bad?",
+				"options": [
+					{
+						"say": "It's just unusual.",
+						"to": "unusual"
+					}
+				]
+			},
+			"unusual": {
+				"text": "A lady screamed at me in the chemist. I was only buying plasters. I didn't even need them. I think that's what did it.",
+				"options": [
+					{
+						"say": "Keep your chin up, Gary.",
+						"to": "chin"
+					}
+				]
+			},
+			"chin": {
+				"text": "It doesn't come off, if that's what you mean.",
+				"options": [
+					{
+						"say": "God.",
+						"to": ""
+					}
+				]
+			},
+			"work": {
+				"text": "Accounts. I do the House's books on Mondays. Everybody goes quiet when I come in. It's a lovely atmosphere to work in.",
+				"options": [
+					{
+						"say": "You do the House's books?",
+						"to": "books"
+					}
+				]
+			},
+			"books": {
+				"text": "Just the adding up. It owns a lot. There's a column for spleens. I don't ask, I just carry the one.",
+				"options": [
+					{
+						"say": "Carry the one what?",
+						"to": "one"
+					}
+				]
+			},
+			"one": {
+				"text": "They don't tell me. It's in a bag.",
+				"options": [
+					{
+						"say": "Good night, Gary.",
+						"to": ""
+					}
+				]
+			}
+		}
+	},
+	"odds": {
+		"start": [
+			[
+				"",
+				"hello"
+			]
+		],
+		"nodes": {
+			"hello": {
+				"text": [
+					"I'll give you evens you say hello. Ah. Well, that's me down one.",
+					"I take the Long Bet. Anything that might happen in this city, I've got a price on it."
+				],
+				"options": [
+					{
+						"say": "Show me the slate.",
+						"do": [
+							"game long"
+						],
+						"to": ""
+					},
+					{
+						"say": "Isn't that just asking people to cause trouble?",
+						"to": "trouble"
+					},
+					{
+						"say": "What are the odds on me?",
+						"to": "me"
+					},
+					{
+						"say": "I don't gamble.",
+						"to": "not"
+					}
+				]
+			},
+			"trouble": {
+				"text": "I've never asked anybody to do anything. I just stand near a car and tell people what it would pay.",
+				"options": [
+					{
+						"say": "Very responsible.",
+						"to": ""
+					}
+				]
+			},
+			"me": {
+				"text": "Getting your heart back? Nine to one. You were twelve to one on Monday. Somebody put a lot of money on you. Wouldn't leave a name. Left a toe.",
+				"options": [
+					{
+						"say": "Whose toe?",
+						"to": "toe"
+					}
+				]
+			},
+			"toe": {
+				"text": "That's the thing. Yours.",
+				"options": [
+					{
+						"say": "...I have all my toes.",
+						"to": "count"
+					}
+				]
+			},
+			"count": {
+				"text": "Count them again. Slowly. I'll give you two to one.",
+				"options": [
+					{
+						"say": "(Don't count them.)",
+						"to": ""
+					}
+				]
+			},
+			"not": {
+				"text": "Twenty to one you do by midnight.",
+				"options": [
+					{
+						"say": "Good night.",
 						"to": ""
 					}
 				]

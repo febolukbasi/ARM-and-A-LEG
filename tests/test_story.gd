@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car", "work", "fever"]:
+	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -602,3 +602,68 @@ func _fever() -> void:
 	await _wait(0.3)
 	check(world.flag("fever_night") == 0 and float(night.fever["p1"]) < 40.0, "and then it is morning, more or less")
 	check(world.ledger.problems().is_empty(), "every part is in one place")
+
+
+## Every smaller game through the real messages: nothing is lost except what was staked, and cheats can't send nonsense.
+func _games() -> void:
+	var seen: Array = [{}]
+	link.from_host.connect(func(kind: String, d: Dictionary) -> void:
+		if kind == "game":
+			seen[0] = d)
+	var words: Dictionary = story.games.words
+	for which: String in words:
+		seen[0] = {}
+		link.to_host("game", {"game": which})
+		check(seen[0].is_empty(), which + " can't be played from across town")
+		var at: Array = words[which]["at"]
+		_go(Vector3(at[0], at[1], at[2] + 1.0))
+		for round_ in 6:
+			for id: int in world.bag("p1"):
+				world.ledger.move(id, "city")
+			var id := _bag("plain_hand")
+			link.to_host("game", {"game": which})
+			check(not seen[0].is_empty() and not (seen[0]["stakes"] as Array).is_empty(), which + " opens")
+			link.to_host("game", {"game": which, "do": "stake", "part": 999999})
+			link.to_host("game", {"game": which, "do": "stake", "part": id})
+			var turns := 0
+			while seen[0]["view"].get("over", "x") == "" and turns < 200:
+				turns += 1
+				var d: Dictionary = (seen[0]["view"]["moves"].pick_random()[1] as Dictionary).duplicate()
+				d["game"] = which
+				if d["do"] == "throw":
+					d["aim"] = NAN if turns == 1 else randf_range(-1, 1)
+					d["power"] = randf()
+				if d["do"] == "sew":
+					d["stitches"] = [Vector2(0.5, 0.2), "x"]
+				link.to_host("game", d)
+			var over: String = seen[0]["view"].get("over", "x")
+			var place: String = world.ledger.place_of(id)
+			check(over in ["won", "lost", "tie"] and (place.begins_with("kept:") if over == "lost" else place == "bag:p1"), "%s ends: %s, stake at %s" % [which, over, place])
+			town._on_host("game", seen[0])
+			await _wait(0.1)
+			link.to_host("game", {"game": which, "do": "leave"})
+	_go(Vector3(0.3, 0.15, 7.0))
+	link.to_host("talk", {"who": "vince"})
+	check(_say("Deal me in") and seen[0]["game"] == "autopsy", "Vince deals you in")
+	# the Long Bet
+	_go(Vector3(9.6, 0.15, 4.4))
+	link.to_host("talk", {"who": "odds"})
+	check(_say("Show me the slate") and seen[0]["game"] == "long", "Mr. Odds shows the slate")
+	var stake := _bag("plain_arm")
+	link.to_host("game", {"game": "long", "do": "bet", "part": stake, "i": 0})
+	check(world.ledger.place_of(stake) == "bet:p1" and world.flag("bet_p1") == 1, "the bookmaker holds the stake")
+	var before: int = world.bag("p1").size()
+	link.to_all("event", {"type": "raid", "warned": false})
+	check(world.flag("bet_p1") == 1, "the wrong thing happening pays nothing")
+	link.to_all("event", {"type": "bump", "number": 1})
+	check(world.ledger.place_of(stake) == "bag:p1" and world.bag("p1").size() > before + 1, "the right thing pays")
+	link.to_host("game", {"game": "long", "do": "bet", "part": stake, "i": 1})
+	link.to_host("sleep")
+	check(world.ledger.place_of(stake) == "kept:odds:p1" and world.flag("bet_p1") == 0, "a quiet night loses it")
+	_go(Vector3(0.3, 0.15, 7.0))
+	link.to_host("game", {"game": "blink"})
+	var hand: int = world.body("p1").part_in(&"hand_l")
+	_go(Vector3(-3.2, 0.15, 12.2))
+	link.to_host("game", {"game": "blink", "do": "stake", "part": hand})
+	link.to_host("game", {"game": "blink", "do": "leave"})
+	check(world.ledger.place_of(hand) == "kept:gary:p1", "walking out in the middle is losing")

@@ -1274,5 +1274,35 @@
 			-11.9,
 			0
 		]
+	},
+	"gary": {
+		"name": "Gary",
+		"outfit": "workman",
+		"head": "gary",
+		"nerves": 0,
+		"lines": [
+			"Hi. I'm Gary. I had a sandwich earlier."
+		],
+		"place": [
+			-3.2,
+			0.15,
+			13.2,
+			2.6
+		]
+	},
+	"odds": {
+		"name": "Mr. Odds",
+		"outfit": "tuxedo",
+		"head": "twin",
+		"nerves": 0.3,
+		"lines": [
+			"Two to one you were going to talk to me."
+		],
+		"place": [
+			9.6,
+			0.15,
+			5.35,
+			3.14159
+		]
 	}
 }

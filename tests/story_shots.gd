@@ -253,6 +253,21 @@ func _run() -> void:
 			await _wait(0.8)
 			await _shot("c_scatter")
 			link.to_host("power", {"do": "hat", "n": 0})
+		"t":
+			var gh: Node = town.story.games
+			for which: String in gh.words:
+				var at: Array = gh.words[which]["at"]
+				town.walker.global_position = Vector3(at[0], at[1], at[2] + 1.0)
+				town.host.where["p1"] = town.walker.global_position
+				var id: int = world.ledger.create("plain_hand", "p1", "bag:p1")
+				link.to_host("game", {"game": which})
+				link.to_host("game", {"game": which, "do": "stake", "part": id})
+				for d: Dictionary in {"autopsy": [{"do": "claim", "n": 2}], "curling": [{"do": "throw", "aim": 0.1, "power": 0.74}], "finger": [], "rats": [{"do": "back", "i": 2}, {"do": "sing"}], "blink": [{"do": "stare"}, {"do": "stare"}], "surgery": []}[which]:
+					d["game"] = which
+					link.to_host("game", d)
+				await _wait(1.6)
+				await _shot("g_" + which)
+				town._close_papers()
 		"r", "s":
 			world.clock = 60.0
 			for shop: String in (["teeth_lamps", "laundry", "moi"] if args[1] == "r" else ["pawl", "oops", "eels"]):

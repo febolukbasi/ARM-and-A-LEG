@@ -1,0 +1,51 @@
+[
+	{
+		"id": "bump",
+		"event": "bump",
+		"pays": 1.6,
+		"say": "Somebody gets knocked down by a car",
+		"hint": "Cars are kept at the kerb. So are people."
+	},
+	{
+		"id": "raid",
+		"event": "raid",
+		"pays": 2.2,
+		"say": "The police raid the House",
+		"hint": "They come when it's noisy. Cheats are noisy."
+	},
+	{
+		"id": "sneeze",
+		"event": "sneeze",
+		"pays": 2.0,
+		"say": "Somebody sneezes something off",
+		"hint": "Loose stitches. Bumpy roads. I'm only talking."
+	},
+	{
+		"id": "shot",
+		"event": "shot",
+		"pays": 1.5,
+		"say": "Somebody fires a mouthful of teeth",
+		"hint": "There's a gun over a window I could mention."
+	},
+	{
+		"id": "bitten",
+		"event": "bitten",
+		"pays": 2.4,
+		"say": "The Russian Dentist bites",
+		"hint": "Ten teeth. One spring. It'd have to be somebody's hand."
+	},
+	{
+		"id": "fever",
+		"event": "fever_on",
+		"pays": 3.0,
+		"say": "The whole city has a Fever Night",
+		"hint": "Somebody would have to get very excited."
+	},
+	{
+		"id": "tomas",
+		"event": "caught",
+		"pays": 2.6,
+		"say": "Somebody catches Little Tomas",
+		"hint": "You'll feel a bump. That's him. Turn round."
+	}
+]

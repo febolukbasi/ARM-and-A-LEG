@@ -5,7 +5,7 @@ extends Node
 ##
 ## Conversation effects ("do"): set/add FLAG N, heat N, give KIND [OWNER], give_any PERSON (your least valuable bag part),
 ## wear_from_bag / wear_from_me PERSON SLOT, cards NAME, trade PERSON, evidence, let_go, expose, return_stolen, seat_back, free_seat.
-## mend (your loosest part), found (one of your own lost parts), calm N (fever).
+## game NAME (open a gambling game), mend (your loosest part), found (one of your own lost parts), calm N (fever).
 ## Conditions ("if"): flag F N, bag SLOT|any, wearing SLOT, heat N, tea. A leading ! means not.
 
 const RAID_AT := 60.0
@@ -32,6 +32,7 @@ var _spare: Array = []
 var shifts: Dictionary = {}
 var night: NightHost
 var powers: PowersHost
+var games: GamesHost
 var _guests: Array[String] = ["The Critic", "Two Mikes", "A vegetarian (he makes exceptions)", "Mrs. Aldgate", "A couple who want someone local", "Sir Roland", "A man eating for one and a half"]
 
 
@@ -277,6 +278,7 @@ func _do(person: String, who: String, what: String) -> void:
 		"shift": _open_shift(person)
 		"laundry": night.laundry(person, w[1])
 		"market": _market(person)
+		"game": games.open(person, w[1])
 		"trade": Link.to_person(person, "event", {"type": "trade"})
 		"evidence":
 			var id := _cheapest(person, true)
