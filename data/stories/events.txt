@@ -1,0 +1,187 @@
+// What the city gets up to. The nights that start these are in scripts/game/city_host.gd.
+// ------------------------------------------------------------ Tax Day
+@ taxman | The Inspector of Taxes | 4.7 0.15 5.45 3.14159 | board 1 0 | See about your tax | flag tax 1
+# taxman
+^ -> desk
+= desk
+TAX DAY. Somebody is sitting behind the board with a ruler. "Three per cent of everyone. Stand still."\nHe measures you. Then he measures you again, from the other end, and gets a different person.
+> What's three per cent of me? -> maths
+> (Pay with something.) [if: bag any] [do: give_any judge; set tax 9; heat -12] -> paid
+> I'm dead. [check: nerve 50 dead alive] -> dead
+> I'll come back when I'm smaller. ->
+= maths
+"An elbow. Or the smell of your left side. Or, if you round up, and we do, your leg."
+> (Pay with something.) [if: bag any] [do: give_any judge; set tax 9; heat -12] -> paid
+> You've counted my hat. [check: focus 55 hat alive] -> hat
+> This heart's on loan. Tax the House. [check: charm 50 house alive] -> house
+= paid
+He stamps you. It's a real stamp. You may now be posted anywhere in Marrow.
+> Second class? ->
+= dead
+"My condolences." He crosses you out, and shakes your hand. "You'd be surprised how many people are. It always picks up around now."
+> I'll show myself out. [do: set tax 9] ->
+= alive
+You've moved. It's on the form: ANY MOVEMENT. "That'll be an extra half a per cent, for surprise."
+> (Pay with something.) [if: bag any] [do: give_any judge; set tax 9] -> paid
+> (Run.) [do: set tax 9; heat 18] ->
+= hat
+He takes off the hat. You lose eleven per cent. He owes you a rebate. He goes very quiet, and then he unscrews it.
+> Thank you for your honesty. [do: set tax 9; give plain_arm judge] ->
+= house
+He looks up. Everybody in the queue looks up. Somewhere at the top, a window closes. "...We don't tax the House," he says. "You may go."
+> Why not? [do: set tax 9; set hint_tax 1] ->
+
+// ------------------------------------------------------------ the marathon
+@ marathon | The Marrow Marathon | -3.0 0.02 1.4 1.5708 | board 1 0 | Enter the city marathon | flag marathon 1
+# marathon
+^ -> start
+= start
+THE MARROW MARATHON. Legs may enter without their owners. Eleven have. They're stretching. One of them's wearing a number, and one of them IS a number.
+> (Pin on a number.) [do: set marathon 2; job marathon] ->
+> (Bet on the one with the limp.) [if: bag any] [check: luck 25 won lost] -> won
+> (Watch.) ->
+= won
+It doesn't win. But the ten in front of it run into the canal, one after another, like good manners. You're paid in knees.
+> (Collect your knees.) [do: set marathon 9; give divorced_kneecaps roland; give plain_kneecaps roland; give plain_leg roland] ->
+= lost
+It stops halfway, sits down, and crosses itself. It's the first leg to do it.
+> (Pay up.) [do: give_any odds; set marathon 9] ->
+
+// ------------------------------------------------------------ the Great Tea Shortage
+@ lasttea | The last teabag | -12.9 0.15 5.3 3.14159 | pedestal 0.3 0.9 | Look at the last teabag in Marrow | flag notea 1
+# lasttea
+^ -> bag
+= bag
+It's on a cushion, under a glass. There are forty people round it, breathing in. There's been no tea since breakfast. Somebody's eaten a curtain.
+> (Trade something for it.) [if: bag any] [do: give_any desmond; set notea 9; sip 5] -> sip
+> (Steal it.) [check: steady 45 stolen mob] -> stolen
+> (Tell them it's only a drink.) -> mob
+> (Breathe in.) ->
+= sip
+You drink it with everybody watching. They swallow when you do. It's worth five cups. A man asks if he can smell your sleeve.
+> Ahh. ->
+= stolen
+You lift the glass. You put a tongue there instead. Nobody notices till Thursday. Some say it's the better cup.
+> (Drink it round the corner.) [do: set notea 9; sip 5; heat 5] ->
+= mob
+There's a silence. Then there's a chair. By the end of the hour there's no government.
+> (Hide under the cushion.) [do: fever 8; heat 4; set notea 9] ->
+
+// ------------------------------------------------------------ live television
+@ studio | Whose Is It Anyway? | 84.5 0.02 -21.5 | board 1 0 | Be on live television | flag tv 1
+# studio
+^ -> q0
+= q0
+"You're LIVE! I'm your host, and so's he!" There's a red light, and a great many teeth. "We show you a part. You tell us: WHOSE IS IT ANYWAY?"
+> I'm ready. [do: set tv_right 0] -> q1
+> I'm not wearing any make-up. ->
+= q1
+"Round one! They've washed every dish in the back of a diner. They can shuffle a deck in under a second. There are TWO of them. Not hands! FINGERS!"
+~ 12 -> w1
+> "Two-Finger Tony!" [do: add tv_right 1] -> r1
+> "Mister Palm!" -> w1
+> "Two Mikes!" -> w1
+= r1
+"It IS! Tony, give us a wave!" Tony gives us a snip.
+> Next! -> q2
+= w1
+BZZT. "It's Tony! He's in the audience, and he's... is he crying? That's his elbow. It's his elbow that's crying."
+> Next! -> q2
+= q2
+"Round two! It's cold. It's very pink. It sticks to chairs!"
+~ 12 -> w2
+> "Gary!" -> w2
+> "Raw Barry! All of him!" [do: add tv_right 1] -> r2
+> "The Meat Train!" -> w2
+= r2
+"All of him!" Barry stands up to take a bow. The chair stands up too.
+> Next! -> q3
+= w2
+BZZT. "It's Barry! Sorry, Barry." "Oh, not at all," says Barry, from behind four rows.
+> Next! -> q3
+= q3
+"The last round, for the SPLEEN! It's ten years old, it's in perfect condition, it's never been lost, sold or bitten. It makes people UNCOMFORTABLE."
+~ 12 -> w3
+> "Inspector Whole's." -> w3
+> "It's Gary's. It's all Gary's." [do: add tv_right 1] -> r3
+> "It's mine!" -> mine
+= mine
+"Is it?" says the host. It gets quiet. There's an envelope. "It's NOT," he reads. "But that one is." He's pointing up. "We'll be right back."
+> Up where? [do: set hint_tv 1] -> end
+= r3
+The crowd screams. Gary waves from the third row. A woman's carried out.
+> Did I win? -> end
+= w3
+BZZT. "It's GARY!" Everybody turns round to look at him. He offers them a mint. Nobody takes one.
+> Did I win? -> end
+= end
+"Let's see that board!"
+> (All three.) [if: flag tv_right 3] [do: set tv 9; give gambler_eye gary; give critic_stomach gary; fever 8] -> star
+> (Some.) [if: !flag tv_right 3] [do: set tv 9; give plain_ear gary] -> also
+= star
+You've won the spleen! It's been eaten! You've won what ate it! Three people ask for your autograph, and one asks for your auto.
+> Hello, mum. ->
+= also
+You've won the home version. It's an ear. Hold it up and you can hear the show.
+> Hello, mum. ->
+
+// ------------------------------------------------------------ the moon
+@ telescope | The telescope | 88.0 0.02 -33.5 | telescope 0.5 1.35 | Look at the moon | flag moon 1
+# telescope
+^ -> look
+= look
+You look at the moon. The moon looks at you. It blinks.\nEverybody on the quay is suddenly very interested in their shoes.
+> Did you see that? -> see
+> (Blink back.) -> blink
+> Nice weather. [do: set moon 9; calm 10] -> nice
+= see
+"See what?" says everybody, together, in four-part harmony.
+> The MOON. -> see2
+> ...Nothing. Nice weather. [do: set moon 9; calm 10] -> nice
+= see2
+"It's a lovely one," says a man, sweating. "Very... shut." His wife leads him away.
+> ...Nice weather. [do: set moon 9; calm 10] -> nice
+= nice
+"ISN'T it," say forty people, and breathe out.
+> (Examine your shoes.) ->
+= blink
+It winks. It's only the one, but it's the size of a country. You'll never be able to tell anyone. You've never felt so seen.
+> (Keep it to yourself.) [do: set moon 9; give lighthouse_eye house; fever 6] ->
+
+// ------------------------------------------------------------ the morning after Swap Night
+# vince
++ hello
+> That's my part you've got on. [if: flag swap 1] [do: swap_back vince] -> sw
+= sw
+Is it? I wondered. I thought I'd been having a good day. Here. Yours is the one that was humming.
+> Thanks. Nice wearing you. ->
+# gary
++ hello
+> That's my part you've got on. [if: flag swap 2] [do: swap_back gary] -> sw
+= sw
+Oh, good. I've been worried sick. I've kept it clean. Everybody's been so NICE to me. Somebody sat next to me on the train.
+> You can have another go next year. ->
+# denise
++ hello
+> That's my part you've got on. [if: flag swap 3] [do: swap_back denise] -> sw
+= sw
+This? I've had it on backwards all morning. I've had nothing but compliments.
+> So have I. ->
+# moss
++ hello
+> That's my part you've got on. [if: flag swap 4] [do: swap_back moss] -> sw
+= sw
+Man, is anything really ours? ...No, you're right, it's got your name in it.
+> Mum sewed it in. ->
+# brimble
++ hello
+> That's my part you've got on. [if: flag swap 5] [do: swap_back brimble] -> sw
+= sw
+I thought my hat fitted oddly. One does hate to say. Shall we turn our backs?
+> On three. ->
+# plenty
++ hello
+> That's my part you've got on. [if: flag swap 6] [do: swap_back plenty] -> sw
+= sw
+Darling, I've nine others just like it. I've been wearing yours to feel humble. It was ghastly. Take it.
+> How did it feel? ->

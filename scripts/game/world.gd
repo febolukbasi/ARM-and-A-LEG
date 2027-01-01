@@ -12,6 +12,10 @@ const START: Dictionary = {"heart": "loaner_heart"}
 var ledger := PartLedger.new()
 var bodies: Dictionary = {}
 var people: Dictionary = {}
+## Conversations, the journal, and what the stories leave lying about.
+var talk: Dictionary = {}
+var quests: Dictionary = {}
+var things: Dictionary = {}
 var hands_played := 0
 var day := 1
 var clock := 0.0
@@ -25,6 +29,9 @@ var _dirty: Dictionary = {}
 
 func _ready() -> void:
 	people = JSON.parse_string(FileAccess.get_file_as_string("res://data/people.json"))
+	talk = JSON.parse_string(FileAccess.get_file_as_string("res://data/talk.json"))
+	quests = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests.json"))
+	things = StoryBook.read(talk, quests).things
 	Link.from_host.connect(_on_host)
 	Link.person_joined.connect(func(person: String, _back: bool) -> void: send_everything(person))
 	ledger.moved.connect(_on_moved)
@@ -70,6 +77,16 @@ func flag(what: String) -> int:
 	return int(flags.get(what, 0))
 
 
+## Conditions that are the same for everybody: "flag NAME N", "min NAME N" (or "min day N"). A leading ! means not.
+func allows(list: Array) -> bool:
+	for c: String in list:
+		var w := c.trim_prefix("!").split(" ")
+		var n := day if w[1] == "day" else flag(w[1])
+		if (n == w[2].to_int() if w[0] == "flag" else n >= w[2].to_int()) == c.begins_with("!"):
+			return false
+	return true
+
+
 func look(person: String) -> Dictionary:
 	if person == "barry" and body("barry").part_in(&"skin") != 0:             # dressed at last
 		var dressed: Dictionary = (people["barry"] as Dictionary).duplicate()
@@ -85,6 +102,8 @@ func look(person: String) -> Dictionary:
 func person_name(person: String) -> String:
 	if people.has(person):
 		return people[person]["name"]
+	if things.has(person):
+		return things[person]["name"]
 	if Link.roster.has(person):
 		return Link.roster[person]["name"]
 	return "The House" if person == "house" else person

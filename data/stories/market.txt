@@ -1,0 +1,479 @@
+// ------------------------------------------------------------ The Secret Ingredient, six chapters
+? diner | The Secret Ingredient
+1 Soup of the Day is going under. Desmond wants to know what sells. Work a shift in the kitchen and see what people ask for, then tell him.
+2 People want somebody local. Bring Desmond three parts from your bag, and ask no questions, and he won't either.
+3 There's a queue round the block. Nigel's night market wants to be the supplier. So do the Collectors: Mr. Tibia, on Back Street, would like a cut.
+4 The famous are coming. Desmond needs something special on the menu. Give him a part with a name.
+5 Chef Moi, across the street, has declared war on your sourcing. Settle it.
+6 The Grand Banquet. The whole city's coming to dinner. Talk to Desmond when you're hungry.
+9 The plates are in the sink. You are somebody in catering.
+# desmond
+^ flag diner 6 -> d_feast
++ hello
+> How's business? [if: flag diner 0] -> d_start
+> I worked a shift. They want somebody local. [if: flag diner 1; worked] -> d_local
+> Three for the pot. [if: flag diner 2; bags 3] -> d_three
+> About the queue... [if: flag diner 3] -> d_queue
+> I've got something with a name. [if: flag diner 4; named] -> d_named
+> What was the next thing? [if: min diner 1] -> d_remind
+= d_start
+Terrible! Hee hee! We had one customer yesterday and he was asking for the lavatory. I gave him the soup. He said he'd been closer the first time.
+> Let me work out what sells. [do: set diner 1] -> d_hired
+> Have you tried a sign? ->
+= d_hired
+Hee! A consultant! Put an apron on. It's Uncle Ted's. He's in it a bit.
+> Is there a shift going? ->
+= d_remind
+Ooh, was it you I told? Look in your little book. J, for "Judas". Hee hee hee! No. Journal.
+> Right. ->
+= d_local
+Somebody LOCAL. Hee hee... he stops laughing. It's very quiet. "That's actually good," says Desmond. "Bring me three. I don't mind who."
+> Three. [do: set diner 2] ->
+= d_three
+He looks in the bag. "I know HIM! Hee hee! Oh, he'll be delighted, he never gets asked out."
+> Into the pot, then. [do: give_any desmond; give_any desmond; give_any desmond; set diner 3; give gold_teeth desmond] -> d_boom
+> They've changed their minds. ->
+= d_boom
+By eight there's a queue. By nine there's a queue for the queue. A woman's selling places in it. She's started a pension.
+> It's only soup. ->
+= d_queue
+Nigel's been in, crying. He'd like to supply us. And a gentleman in a nice suit left his card in the soup. In a customer, actually.
+> We'll buy from Nigel. [if: !flag di_cut 1] [do: set diner 4; heat 3] -> d_nigel
+> The Collectors are in for a cut. [if: flag di_cut 1] [do: set diner 4; heat -10] -> d_cut
+> Let me talk to the suits. ->
+= d_nigel
+He'll be so pleased. He'll be sick, and then he'll be pleased. Now! We've got FAMOUS people booking. We need something with a name.
+> Such as? -> d_famous
+= d_cut
+"A cut!" Hee hee hee! They've sent a knife. It's engraved. It's really lovely. Now! We've got FAMOUS people booking. We need something with a name.
+> Such as? -> d_famous
+= d_famous
+A dancer's leg. A judge's tongue. Somebody's who was somebody. Not plain. Plain's for lunch.
+> I'll have a look in my bag. ->
+= d_named
+Oh, LOOK at it. I've seen it in the papers. I've had it ROUND the papers. Chips, I mean. Hee!
+> Into the pot. [do: give_named desmond; set diner 5; give critic_stomach desmond; fever 6] -> d_war
+> I'd rather wear it. ->
+= d_war
+There's a noise outside. It's Chef Moi, on a crate, with a megaphone. He says he's served nobody but himself for eleven years, and what have YOU served? He's quite good.
+> I'll go across and talk to him. ->
+= d_feast
+He's in a clean apron. That's how you know it's serious. "The whole city's out there. The mayor. The police. The Collectors. Some of the ingredients. Hee hee. I've gone all shaky. What do we give them?"
+> The special. All of it. An empire's got to eat. -> e_empire
+> Vegetables. -> e_veg
+> A proper menu. With names on. And "thank you" next to the names. -> e_proper
+> Me. -> e_me
+> Give me a minute. ->
+= e_empire
+You serve it under silver. Nobody asks. The Inspector has seconds and doesn't ask so hard you can hear it. By midnight you own four kitchens, and a street nobody walks down.
+> Compliments to the chef. [do: set diner 9; set di_end 1; give boxer_arm desmond; give surgeon_hand desmond; give gambler_eye desmond; heat 25] ->
+= e_veg
+It goes quiet. Somebody prods a carrot. Somebody else starts to cry. "It doesn't even know my name," says a man about a turnip.\nYou've ruined dinner for an entire city. You've never slept better. The stall does badly, and you open it every day.
+> It's good for you. [do: set diner 9; set di_end 2; give plain_heart house; fever -30; heat -30] ->
+= e_proper
+"Left calf, gift of Mrs. Aldgate. Thank you, Mrs. Aldgate." She stands up, on the other one, and gets a round of applause. Everyone who's on the menu is at the table.\nIt's the first time anybody's asked. The Critic gives it no stars. He says stars would be rude.
+> Seconds? [do: set diner 9; set di_end 3; give critic_stomach critic; give liver_hero desmond; heat -10] ->
+= e_me
+You lie down on the big dish and somebody puts parsley on you. The lid comes off. There's a gasp. The mayor makes a speech to your knee.\nIn the end nobody can go through with it. They pass you round and everyone says what they like best. It takes three hours. You're still warm.
+> I've never been so well received. [do: set diner 9; set di_end 4; give understudy_face desmond; give leopard_buttocks desmond; fever 20] ->
+# tibia
++ hello
+> You left a card in our soup. [if: flag diner 3; flag di_cut 0] -> di_cut
+= di_cut
+In a customer. We wanted to be sure it was seen. Mama Femur admires a full restaurant. She'd like one tenth of it. She isn't particular which tenth.
+> One part. Now. And you keep the police off us. [if: bag any] [do: give_any tibia; set di_cut 1] -> di_good
+> We'd rather not be protected. -> di_bad
+= di_good
+He folds it into a handkerchief, in quarters. "A pleasure. You won't see us again. That's the service."
+> Lovely. ->
+= di_bad
+Nobody would rather be. That's what makes it protection. He gives you a pamphlet. It's very well designed.
+> I'll read it in the bath. ->
+# moi
++ hello
+> About the megaphone. [if: flag diner 5] -> w_war
+= w_war
+You serve STRANGERS! Did you ask them? Did you look them in the eye, and was it the right eye? I have only ever cooked with consent. I was there. I gave it.
+> A cook-off. You against Desmond. [check: nerve 50 w_cook w_no] -> w_cook
+> You're right. Come and do the menu. [check: charm 50 w_join w_no] -> w_join
+> Your shin was dry. -> w_dry
+= w_cook
+He cooks a cheek. You cook what there is. The judge is a boy of nineteen who's never eaten out. He likes both. He asks if there are chips.\nMoi puts down the megaphone. "Chips," he says. He's a broken man. He's very good at chips.
+> See you at the banquet. [do: set diner 6; give plain_teeth moi] ->
+= w_join
+...I should like a day off. I've not had a day off since the thigh. He gives you his apron. There's a pocket in it where a hand used to go.
+> See you at the banquet. [do: set diner 6; give plain_hand moi] ->
+= w_dry
+It was a DRY HEAT! Somebody across the road opens a window to hear this better. By the end you're both shouting recipes, and the whole street's hungry.
+> Come to the banquet. Bring the other shin. [do: set diner 6; fever 8] ->
+= w_no
+He raises the megaphone, at a distance of about one foot. "NO," he explains.
+> (Wait for the ringing to stop.) ->
+
+// ------------------------------------------------------------ Optimistic Clive
+? clive | One more centimetre
+1 Optimistic Clive wants to be bigger. He'll pay anything for anything you can sew on. There's a blanket over the wheelbarrow, and it stays there.
+2 He's back. He's sold the car. He says one more centimetre and he's done.
+3 He's sold the flat and most of his useful parts. It's getting its own post.
+9 Clive has stopped, or hasn't. Either way there's a court date in it.
+# clive
+^ flag clive 9 -> cl_after
++ hello
+> Still working on it, Clive? [if: flag clive 0] -> cl_one
+> How's it going? [if: flag clive 1; fresh clive] -> cl_two
+> You look thin, Clive. Everywhere else. [if: flag clive 2; fresh clive] -> cl_three
+> Clive. It's time to talk. [if: flag clive 3; fresh clive] -> cl_four
+= cl_one
+One more centimetre, then I'm done. Have you got anything? I'm not fussy. It's only got to be longer than it was this morning.
+> An elbow. It's very rare. [if: bag any] [do: give_any clive; set clive 1; set cl_fake 1; today clive; give boxer_arm clive] -> cl_elbow
+> This is the real thing. [if: bag any] [do: give_any clive; set clive 1; today clive; give boxer_arm clive; give plain_kidney clive] -> cl_real
+> You're fine as you are, Clive. -> cl_fine
+= cl_fine
+He laughs till he has to hold on to the barrow. "FINE," he says. He wipes his eyes. "That's what my wife said. Both of them."
+> Good night, Clive. ->
+= cl_elbow
+You do it behind the blanket, looking at the sky. He takes a few steps. "It BENDS," he whispers. He gives you an arm. He says he won't be needing it, he's going to be busy.
+> Wear it in slowly. ->
+= cl_real
+You do it behind the blanket, looking at the sky. The barrow creaks. "Oh, that's made a difference," he says, and gives you an arm, and a kidney, and his parking space.
+> Mind the door. ->
+= cl_two
+Brilliant! I've had to sell the car. I didn't fit in it. I didn't mind. I minded a bit. Listen. One more centimetre.
+> Here. Last one. [if: bag any] [do: give_any clive; set clive 2; today clive; give gold_teeth clive; give plain_liver clive] -> cl_second
+> No, Clive. That's enough. [check: charm 45 cl_stop cl_beg] -> cl_stop
+> Not tonight. ->
+= cl_second
+The barrow has got a second wheel now. He's walking behind it, like a man with a very good dog. "Don't tell anyone," he shouts, to a street.
+> Your secret's safe. ->
+= cl_beg
+"I can stop whenever I want," says Clive. "I just don't want to stop when I'm this CLOSE." He's shaking. So's the barrow, a moment later.
+> Close to what? ->
+= cl_three
+Never better! I've sold the flat. I gave them the other kidney. I gave them my ears, but I kept the good one. I've never been so... there's so much of it now. Do you think it looks happy?
+> Once more, then. [if: bag any] [do: give_any clive; set clive 3; today clive; give surgeon_hand clive; give lighthouse_eye clive] -> cl_third
+> Clive, sit down. When did you last eat? [check: charm 50 cl_stop cl_beg] -> cl_stop
+> I can't look. ->
+= cl_third
+A postman stops. He's got two letters. One's for Clive. Clive reads the other envelope, twice.\n"It's got its own name," he says.
+> What is it? -> cl_name
+= cl_name
+"Sir," says Clive.
+> (Say nothing, for some time.) ->
+= cl_four
+It's moved out. It's only the one doorstep down, but it's moved out. It's got a solicitor. They say that by weight it's most of me. I got a letter from it. It says "Dear Sir or Madam".
+> You need a lawyer as well. [do: set clive 9; set cl_case 1] -> cl_law
+> You could just stop, Clive. [check: charm 60 cl_stop cl_law] -> cl_stop
+= cl_law
+They've set a date. They're going to want to know how long it is. I've never told a soul. I've told them it's "a while".
+> We'll face it together. [do: set clive 9; set cl_case 1] ->
+= cl_stop
+He sits down on the kerb. He looks at the barrow. "Do you know," he says, "I can't remember what I wanted it FOR."\nYou share a sandwich. He gives some of it to the barrow, out of habit.
+> Proud of you, Clive. [do: set clive 9; set cl_well 1; set cl_case 1; give plain_spine clive] -> cl_well
+= cl_well
+"It's still taking me to court, mind," says Clive. "It's got a letterhead."
+> One day at a time. ->
+= cl_after
+Day at a time. I've started doing jigsaws. The barrow does the edges. ...Court's next to your flat, isn't it?
+> See you there. [if: flag cl_case 1] ->
+> Good man. ->
+
+// ------------------------------------------------------------ the alibi arm
+? alibi | The alibi arm
+1 Nick rents arms to people who don't want to be somewhere. Your prints will be at the scene. You won't. Leave him an arm, and sleep on it.
+2 Three crimes happened last night. You were apparently at all of them. Nick has your fee, and a nervous look.
+9 Your arm has an alibi. It's you.
+# nick
+^ flag alibi 2 -> a_back
+^ flag alibi 1 -> a_wait
++ hello
+> You look like a man with a scheme. [if: flag alibi 0] -> a_ask
+= a_ask
+I rent arms. You lend me yours, a client does a job with it, and the prints are YOURS. And you're at home in bed! It's the perfect crime. Nobody's done it. You have. But you haven't.
+> Here's one from the bag. [if: bag arm] [do: give_slot nick arm; set alibi 1] -> a_deal
+> Have mine. I've got two. [if: wearing arm_l] [do: take_off arm_l nick; set alibi 1] -> a_deal
+> That sounds like a crime with extra steps. ->
+= a_deal
+Lovely elbow. You'll have it back in the morning, a bit tired. Don't wash it.
+> I'll be in bed, then. ->
+= a_wait
+It's out. It took a cab. Get some sleep. It's very important you're seen sleeping.
+> Good night, Nick. ->
+= a_back
+Right. Good news, bad news. It did ever so well. It did a bank. And a bakery. And it was seen waving at a bus. All at midnight.
+> At the same TIME? -> a_three
+= a_three
+I might've rented it out three times. It was popular! So the police have got you in three places at once, and they've worked out you're either innocent or a gang.
+> Tell them I'm innocent. [check: nerve 50 a_inn a_gang] -> a_inn
+> Tell them I'm a gang. [do: set alibi 9; give wanted_hand nick; give tattoo_arm nick; give gold_teeth nick; heat 25] -> a_gang2
+> (Ask Pinch to alibi the arm.) [do: set alibi 9; return_kept nick; give accountant_eye nick] -> a_pinch
+= a_inn
+"Nobody's in three places," says the constable, and crosses you out, three times. You get your arm back. It's got a tan.
+> Never again. [do: set alibi 9; return_kept nick; give gold_teeth nick] ->
+= a_gang
+"That's what a gang would say." They've drawn you. All of you. There's a tall one you quite like.
+> (Fine. We're a gang.) [do: set alibi 9; return_kept nick; give gold_teeth nick; heat 15] ->
+= a_gang2
+They print a poster. THE MIDNIGHT ARM. People nod at you in shops. You get fan mail, and a better arm. Two, in fact.
+> We work alone. ->
+= a_pinch
+"It was with me," says Pinch. "All night. We had our hands in each other's pockets." It's the only completely true thing anybody says all week.
+> Thank you, Pinch. ->
+
+// ------------------------------------------------------------ open casket
+? casket | Open casket
+1 There's a coffin on Back Street with forty knees in it. Nigel needs it on the quay, where Oliver is. The best way to move a coffin is a funeral.
+2 You're walking a box of knees across the city, slowly. Strangers are joining in. Get it to Outside Oliver on the quay. Don't run.
+9 They're at rest. By the sea. In a van.
+@ box | The coffin | -15.5 0.15 -56.9 | coffin 1 0 | Lift the coffin full of knees | flag casket 1
+# nigel
++ k_book
+> Something that needs moving? [if: min day 3; flag casket 0] -> o_ask
+= o_ask
+It's knees. It's forty knees. It's in a coffin because it was the only box with handles. It's got to get to the quay, past everybody. So I thought... nobody stops a funeral. Do they? Oh God, do they?
+> Nobody stops a funeral. [do: set casket 1] ->
+> Count me out. ->
+# box
+^ -> lift
+= lift
+It rattles. It's quite musical. You put on a sad face and somebody, across the road, takes off his hat.
+> (Walk. Slowly. Look bereaved.) [do: set casket 2] -> lift2
+> (Put it down again.) ->
+= lift2
+"Who was it?" asks a woman, who's joined in. There's a man behind her, and a child, and a trombone.
+> "A very supportive person." ->
+> "He was on his last legs." ->
+# oliver
++ hello
+> We've come to say goodbye. (Forty people have followed you.) [if: flag casket 2] -> o_end
+= o_end
+There are forty mourners on the quay and every one's in tears. Oliver takes off his ribs. "Would somebody," says the trombone, "like to say a few words?" They all look at you.
+> "He never let me down. He often let me bend." [check: charm 50 o_good o_bad] -> o_good
+> "Those we've lost are never far. Some are in pairs." [check: charm 50 o_good o_bad] -> o_good
+> (Open the lid.) -> o_open
+= o_good
+There isn't a dry eye. There are some loose ones. A man who never met anybody in the box says it's the best funeral he's been to, and he's had two.
+> (Load the van.) [do: set casket 9; give crooked_spine nigel; give divorced_kneecaps nigel; give gold_teeth nigel] ->
+= o_bad
+A long silence. The box rattles. "He's AGREEING," sobs the woman, and everyone goes to pieces.
+> (Load the van, quickly.) [do: set casket 9; give crooked_spine nigel; give gold_teeth nigel; heat 4] ->
+= o_open
+"It's KNEES!" There's a terrible hush. "He was all knees," says the woman, slowly, "wasn't he?" "He WAS," says everybody.
+> (Close it. Load the van.) [do: set casket 9; give plain_kneecaps nigel; give divorced_kneecaps nigel; fever 8] ->
+
+// ------------------------------------------------------------ second opinion
+? opinion | Second opinion
+1 Doctor Oops needs a leg for Thursday. There's a perfectly healthy man in the Square called Gary's Brother. Convince him it's out of date. Put a white coat on first: there's one on the hook in the surgery.
+2 You're wearing a white coat. You're a doctor. The patient is on the bench in Marrow Square.
+9 The patient is doing very well, considering it was never his fault.
+@ coat | The white coat | 21.2 1.3 -10.6 | coat 0.7 0 | Put on the white coat | flag opinion 1
+# coat
+^ -> on
+= on
+It fits. There's a name badge. It says DOCTOR. It's got somebody's lunch in the pocket, and it's still asking questions.
+> (Button it up. Frown.) [do: set opinion 2] ->
+# oops
++ hello
+> Short of anything, Doctor? [if: min day 2; flag opinion 0] -> n_short
+= n_short
+A leg! For Thursday. I can't just TAKE one, I'm a professional. Somebody has to be told they need it done. There's a man in the Square who's never been ill in his life. It's very suspicious.
+> Leave it to me. [do: set opinion 1] ->
+> Ask nicely? ->
+# brother
+^ flag opinion 2 -> visit
+^ -> hello
+= hello
+Evening. Gary's my brother. He's the wild one.
+> How are you feeling? ->
+= visit
+Oh! Hello, Doctor. I'm not ill. Am I ill? I had a cough in June.
+> That's last year's leg. They don't make the parts. [check: charm 50 worried other] -> worried
+> Walk for me. ...Oh dear. Oh dear, oh dear. [check: nerve 50 worried other] -> worried
+> You're completely fine. -> fine
+= worried
+I KNEW it. I said to Gary, this leg's been ever so quiet. Take it! Will I get a newer one?
+> There's a waiting list. Here's a stick. [do: set opinion 9; give plain_leg house; give surgeon_hand oops; give plain_lungs oops] -> grateful
+= grateful
+He shakes your hand for a long time. He sends a card. It says THANK YOU FOR CATCHING IT IN TIME.
+> All part of the service. ->
+= other
+I'd like a second opinion, if that's all right. He looks round. There's only you here.
+> (Turn round. Put on a hat. Turn back.) "I'm the second opinion." [check: nerve 60 worried third] -> worried
+> Of course. Take your time. ->
+= third
+"That's him," he says, pleased. "That's the man who said it was out of date. What do YOU think?" You think about it. You've never liked that other doctor.
+> He's a fraud. You're fine. -> fine
+= fine
+He cries. Nobody's ever told him. He's so relieved he gives you a leg. He's got a spare, in the shed. It was Gary's idea.
+> Keep well. [do: set opinion 9; give plain_leg house; give plain_heart house; heat -5] ->
+
+// ------------------------------------------------------------ employee of the month
+? month | Employee of the month
+1 The Lost Limb Office is missing stock. Ms. Stamp wants it counted. Count it so well that nobody notices what you take. The shelves are behind the counter.
+9 There's a framed photograph of you in the Lost Limb Office. The police have asked for a copy.
+@ shelves | The stock shelves | 13.9 1.2 -11.6 | none 1 1 | Count the stock | flag month 1
+# stamp
++ hello
+> Do you need any help in here? [if: min day 2; flag month 0] -> e_help
+= e_help
+We've 4,011 limbs on paper and 3,960 on shelves. Head office is coming. I don't want to know where they went. I want them to have been there.
+> I'm very good at counting. [do: set month 1] ->
+> Have you looked under "other"? ->
+# shelves
+^ -> count
+= count
+Arms. Arms. An arm that says it's a leg. There are fifty-one gaps. There are also four very nice things that nobody's written down.
+> (Move the gaps to the back. Take one nice thing.) -> one
+> (Count some of them twice. Take two.) [check: focus 50 two slow] -> two
+> (Count yourself in. Take all four.) [check: nerve 40 four slow] -> four
+> (Just count them.) -> honest
+= one
+It comes to 4,011. It comes to it beautifully. Ms. Stamp goes through it with a ruler. She holds the ruler to her chest.
+> All present. [do: set month 9; set mo_photo 1; give dancer_leg stamp] -> photo
+= two
+You count the left shelf left to right, and then right to left, and then you're over. So you lose two. It's the tidiest theft there's ever been. It balances.
+> All present. [do: set month 9; set mo_photo 1; give pianist_hand stamp; give priest_ear stamp] -> photo
+= four
+"4,011," you say, and that's with four gone and your own two arms on the list. She asks you to initial your elbow.
+> All present. [do: set month 9; set mo_photo 1; give dancer_leg stamp; give priest_ear stamp; give gold_teeth stamp; give boxer_arm stamp; heat 10] -> photo
+= slow
+You lose count at three thousand. An arm puts up its hand. "I think you had me already," it means.
+> (Start again.) -> count
+= honest
+3,960. She looks at it. "It's true," she says, quietly. "I don't know what to do with that." She tears it up, and gives you the sweet jar.
+> Sorry. [do: set month 9; give plain_eye stamp; heat -10] ->
+= photo
+They hang your picture by the door. EMPLOYEE OF THE MONTH. You don't work here. It's a very good likeness. It shows the hands.
+> I'd like to thank the gaps. ->
+
+// ------------------------------------------------------------ try before you buy
+? tryout | Try before you buy
+1 Pawl let a customer try an arm for a day. That was nine days ago. It's Big Collective, on the quay. He's become attached to it.
+9 The arm has been returned, or hasn't been, and somebody has paid in fingers.
+# pawl
++ hello
+> Lost something, Captain? [if: min day 3; flag tryout 0] -> y_lost
+= y_lost
+I let a fella try an arm. "One day," says I. That were nine days ago. He's got fourteen others! He says he can't find which one's mine. I say, it's the one that's waving at me through the window.
+> I'll fetch it. [do: set tryout 1] ->
+> Put it down to goodwill. ->
+# collective
++ hello
+> The arm you're trying. Time's up. [if: flag tryout 1] -> y_arm
+= y_arm
+"Which?" says a bicep. "That one." "Not HIM! He's the only one who counts out loud!" There's some crying, from the upper back.
+> He belongs to Captain Pawl. [check: nerve 50 y_give y_wres] -> y_give
+> What does HE want? -> y_ask
+> There's a late fee. Nine fingers. -> y_fee
+= y_ask
+Everybody looks at the arm. It thinks. It puts itself round the next arm along. They flex, together, very slightly.
+> I'll tell Pawl it was lost at sea. [do: set tryout 9; give tattoo_arm collective; fever -5] ->
+= y_give
+They each say goodbye. It takes a while, there's fourteen of them and they all want to shake his hand. He counts them.
+> Come on, son. [do: set tryout 9; give surgeon_hand pawl; give gold_teeth pawl] ->
+= y_fee
+"We've only got... hang on. We've got SEVENTY." They pay. They pay a tip. They wave you off, slightly fewer.
+> Pleasure doing business. [do: set tryout 9; give plain_hand collective; give plain_hand collective] ->
+= y_wres
+He folds his arms. It takes some time. By the end of it you're in there somewhere.
+> Mmf. ->
+
+// ------------------------------------------------------------ the world's worst magician
+? saw | The second half of the trick
+1 The Great Fandango really does saw people in half. He can't do the other bit. He needs an assistant who can sew. The trunk's beside him.
+2 Mrs. Aldgate's in two halves, in a trunk, and the audience is clapping. Sew her up. Neatly.
+9 She's in one piece. It may even be hers.
+@ trunk | The trunk | -22.4 0.15 5.5 3.14159 | crate 0.9 0 | Look in the magician's trunk | flag saw 2
+# fandango
++ hello
+> Need an assistant? [if: flag saw 0] -> u_ask
+> I'm ready. Saw somebody. [if: flag saw 1] -> u_go
+= u_ask
+Can you SEW? Oh, thank heavens. I've eleven people in a wardrobe who've been waiting for the "ta-da" since Easter.
+> I can sew. [do: set saw 1] ->
+> I can run. ->
+= u_go
+"A volunteer!" He's very quick. There's sawdust. There's something else. There's applause. "And NOW..." he says, and looks at you, and goes the colour of the wand.
+> (Open the trunk.) [do: set saw 2] ->
+# trunk
+^ -> open
+= open
+"Hello, dear," says the top half. "I can see my house from here." The bottom half crosses its legs.
+> (Sew her up, slowly and properly.) [check: steady 55 neat back] -> neat
+> (Sew her up before they stop clapping.) [check: steady 40 fast back] -> fast
+> (Swap her with somebody in the wardrobe.) [check: nerve 50 swap back] -> swap
+= neat
+You can't see the join. She can't see the join. She does a cartwheel. "I haven't done that since I was two people," she says.
+> TA-DA. [do: set saw 9; give surgeon_hand fandango; give pianist_hand fandango] ->
+= fast
+She's facing forwards. Most of her. The crowd goes wild, and so do her feet, in the other direction.
+> TA... da. [do: set saw 9; give dancer_leg fandango] ->
+= swap
+The lid comes up, and it's a retired sailor in her skirt. The audience rises as one. It's the best trick anyone's ever seen. Nobody'll ever know how it was done, including him.
+> TA-DA! [do: set saw 9; give tattoo_arm fandango] ->
+= back
+She's on back to front. "No, leave it," says Mrs. Aldgate. "I can see who's following me." She tips you an ear.
+> Sorry, Mrs. Aldgate. [do: set saw 9; give plain_ear fandango] ->
+
+// ------------------------------------------------------------ speed dating
+? dating | Three minutes each
+1 Vesper runs the speed dating on the quay. At every table you swap one part. See who you are at the end.
+9 You met somebody. It was mostly you.
+# vesper
++ hello
+> What's with the little tables? [if: min day 2; flag dating 0] -> g_what
+= g_what
+Speed dating. Three minutes, and then you swap something. People say you should leave a bit of yourself with everyone you meet. I've got a bell.
+> Sit me down. [do: set dating 1] -> g_one
+> I'm seeing somebody. ->
+= g_one
+Table one. He's brought a photograph of his mother. It's her actual face. "Do you like walks?" he says.
+~ 14 -> g_bell
+> "I've got the legs for it. Whose are yours?" -> g_two
+> "I like being carried." -> g_two
+= g_bell
+DING. You've run out of time, and he's run out of photograph. You swap something, out of politeness.
+> (Next table.) -> g_two
+= g_two
+DING. Table two. She says you've got kind eyes. She's got one of them. "I had a dream about you," she says, "but you had his ears."
+~ 14 -> g_three
+> "I had his ears until just now." -> g_three
+> "Is that my elbow?" -> g_three
+= g_three
+DING. Table three. Somebody's sitting there with your ears, your elbow, your kind eye and your way of folding a napkin. They look up.\n"Oh," they say. "It's you."
+> "You look well." [check: charm 45 g_love g_row] -> g_love
+> "You never call." -> g_row
+= g_love
+You talk for two hours. They finish your sentences. You finish theirs. The bell's been going for a while. Vesper's crying, and holding it down.
+> Same time next week? [do: set dating 9; give gambler_eye vesper; give priest_ear vesper; fever -10] ->
+= g_row
+"ME?" It gets loud. They bring up something from school. Only one other person knew about that. You leave, both of you, by the same door, at the same time.
+> We need some space. [do: set dating 9; give auctioneer_jaw vesper; fever 8] ->
+
+// ------------------------------------------------------------ bring your own bones
+? bones | Bring your own bones
+1 The Hendersons are having people to dinner. The table's short of legs. They've asked you to bring a bottle, and they keep looking at your knees.
+9 Dinner was served. It was level.
+# mrh
++ hello
+> What are you two whispering about? [if: min day 2; flag bones 0] -> h_ask
+= h_ask
+We've six for dinner and the table's only got two legs. My wife says a nice tall guest could just... sit at the corner. And not get up.
+> I'll come. I'll bring something. [do: set bones 1] -> h_table
+> I've eaten. ->
+= h_table
+It's a lovely spread and it's all in your lap. The table's leaning on you. "You're so STEADY," says Mrs. Henderson.
+> Here. A spare leg. Now it's three. [if: bag leg] [do: give_slot mrh leg; set bones 9; give critic_stomach mrh; give gold_teeth mrsh] -> h_leg
+> (Hold up the table for the whole meal.) [check: grip 50 h_hold h_drop] -> h_hold
+> Have you thought of a picnic? [check: charm 50 h_pic h_drop] -> h_pic
+= h_leg
+It's the wrong height, so they saw a bit off the soup. Everybody's very merry. At ten the leg gets up to dance, and dinner's over.
+> Lovely evening. ->
+= h_hold
+Four courses. You don't drop a pea. They toast you. They put a candle on your head, and then they forget you're there, and you learn some things.
+> (Cough.) [do: set bones 9; give crooked_spine mrh; give accountant_eye mrsh] ->
+= h_drop
+It goes slowly at first. Then it goes all at once, and Mr. Henderson says "NOT THE EELS," but it was the eels.
+> I'll get a cloth. [do: set bones 9; give plain_kneecaps mrsh; fever 6] ->
+= h_pic
+On the FLOOR? They look at each other. They only have the one stomach but you can see it turn over. It's the best dinner they've ever had. It doesn't fall off anything.
+> Pass the salt. [do: set bones 9; give liver_hero mrh] ->

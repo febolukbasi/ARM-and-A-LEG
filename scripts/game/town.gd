@@ -55,6 +55,7 @@ var _journal: PanelContainer
 var _journal_text: Label
 var _todo: Label
 var _quests: Dictionary = {}
+var _things: Things
 var _seat := ""
 var _hiding := false
 var _cards: Array[String] = []
@@ -104,7 +105,10 @@ func _ready() -> void:
 	table.rotation.y = PI
 	add_child(table)
 	table.connect("talk_to", func(who: String) -> void: Link.to_host("talk", {"who": who}))
-	_quests = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests.json"))
+	_quests = World.quests
+	_things = Things.new()
+	_things.screen = _screen
+	add_child(_things)
 	actors = Actors.new()
 	add_child(actors)
 	actors.use.connect(func(who: String) -> void: Link.to_host("grab", {"what": who.trim_prefix("@").get_slice("#", 0)}))
@@ -133,6 +137,12 @@ func _ready() -> void:
 		story.games = GamesHost.new()
 		story.games.story = story
 		add_child(story.games)
+		story.jobs = JobsHost.new()
+		story.jobs.story = story
+		add_child(story.jobs)
+		story.city = CityHost.new()
+		story.city.story = story
+		add_child(story.city)
 	Link.to_host("look")
 	World.changed.connect(_show_story)
 	_beacon.position = Vector3(0, 3.2, 3.6)
@@ -219,7 +229,7 @@ func _make_uses() -> void:
 			_open_papers(k)
 			k.closed.connect(_close_papers)
 			_place_papers())
-	Usable.make(self, flat + Vector3(3.55, 0.6, 2.7), Vector3(1.2, 0.8, 2.1), "Sleep until tomorrow", func() -> void: Link.to_host("sleep"))
+	Usable.make(self, flat + Vector3(3.55, 0.4, 2.4), Vector3(1.2, 0.5, 1.5), "Sleep until tomorrow", func() -> void: Link.to_host("sleep"))
 	Usable.make(self, flat + Vector3(-4.15, 1.35, 1.0), Vector3(0.4, 1.5, 0.9), "Operate on yourself in the mirror", _open_mirror)
 	Usable.make(self, flat + Vector3(2.0, 1.2, -3.6), Vector3(1.2, 2.3, 0.4), "Use the bathroom (a stranger is in there)", func() -> void: Link.to_host("toilet"))
 	Usable.make(self, flat + Vector3(2.85, 1.35, -3.62), Vector3(0.4, 0.5, 0.4), "Talk through the bathroom wall", func() -> void: Link.to_host("talk", {"who": "pim"}))
@@ -443,10 +453,11 @@ func _show_talk(data: Dictionary) -> void:
 		_talk = TalkScreen.new()
 		_screen.add_child(_talk)
 		_talk.picked.connect(func(i: int) -> void: Link.to_host("talk", {"pick": i}))
+		_talk.mashed.connect(func(won: bool) -> void: Link.to_host("talk", {"mash": won}))
 	walker.frozen = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var who: String = data["who"]
-	_talk.show_line("Your buttocks" if who == "seat" else World.person_name(who), data["text"], data["options"])
+	_talk.show_line("Your buttocks" if who == "seat" else World.person_name(who), data["text"], data["options"], float(data.get("time", 0.0)), data.get("mash", []))
 	_talk.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40)
 	_talk.grow_vertical = Control.GROW_DIRECTION_BEGIN
 
@@ -664,6 +675,7 @@ func _on_host(kind: String, data: Dictionary) -> void:
 		_wear_faces()
 		_take_seat(data["car"])
 		_show_story()
+		_things.show_all()
 
 
 func _wear_faces() -> void:
@@ -682,6 +694,8 @@ func _event(e: Dictionary) -> void:
 			note("\"Occupied,\" says the stranger, and moves over. Much better.")
 		"note":
 			note(e["text"])
+		"job":
+			_things.job(e)
 		"subtitle":
 			subtitle(e["text"])
 		"cards":

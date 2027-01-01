@@ -1,0 +1,248 @@
+// ------------------------------------------------------------ Nigel's book of contracts
+# nigel
+^ flag sub 2 -> k_subpay
+^ flag toe 3 -> k_toepay
+^ flag feet 2 -> k_feetpay
+^ flag shake 2 -> k_shakepay
+^ flag nose 2 -> k_nosepay
+^ flag second 2 -> k_secondpay
++ hello
+> Got any contracts? -> k_book
+= k_book
+Oh God. Yes. I wrote them down and then I ate the list, and then I wrote it again. They all pay more than they take. That's the awful part. It's good work.
+> The actor's other leg. [if: flag leg 9; flag sub 0] -> k_sub
+> The Critic's toe. [if: flag toe 0] -> k_toe
+> The cold feet. [if: flag feet 0] -> k_feet
+> The handshake. [if: flag shake 0] -> k_shake
+> The nose. [if: flag nose 0] -> k_nose
+> The second helping. [if: flag toe 9; flag second 0] -> k_second
+> The one you've crossed out. [if: min day 4; flag self 0] -> k_self
+> Not today, Nigel. ->
+= k_sub
+Sir Roland's doing the play on whatever leg you left him. The client wants that one too. But the show can't stop! I've got tickets! So you've got to swap it for a worse one. While he's acting.
+> Three legs again? [do: set sub 1] -> k_sub2
+= k_sub2
+A dancer's leg, and a set of gold teeth. Any old leg will do for the swap. Bring one in your bag. I'm so sorry. Break a... no. No, don't.
+> Curtain up. ->
+= k_subpay
+He didn't notice? He BOWED? Oh, that's wonderful, I feel sick. Here. Dancer's leg. Gold teeth. Take them before I start crying.
+> Same time next season. [do: set sub 9; take plain_leg; give dancer_leg roland; give gold_teeth roland] ->
+= k_toe
+The Critic lost a toe in the spring. Somebody wants him to get it back. On a plate. Without being told. Hogg the butcher's got it in the window.
+> That's disgusting. What does it pay? [do: set toe 1] -> k_toe2
+= k_toe2
+Two eyes and a kidney. And he'll review it. Cook it nicely. Oh, I can't look. I'll be looking.
+> Bon appétit. ->
+= k_toepay
+Five stars! "Haunting. It tasted of home." He's asked for the RECIPE, and I said "feet", I PANICKED, and he wrote it down!
+> And my two eyes and a kidney? [do: set toe 9; give plain_eye critic; give accountant_eye critic; give plain_kidney critic] ->
+= k_feet
+There's a wedding. Florian, by the chapel in the Square. The bride wants his feet, before the service. So he can't run. And the groom wants them gone too. So he's got an excuse. They're BOTH paying.
+> Does either of them know? [do: set feet 1] -> k_feet2
+= k_feet2
+No! Nobody's talking to each other! It's going to be a beautiful marriage! He's in the good shoes. Take care of the shoes.
+> I'll try on his feet. ->
+= k_feetpay
+You've got them? They're lovely. They're so cold. Here. That's from her. And that's from him. They used the same wrapping paper. I think they're going to be all right.
+> Send them my best. [do: set feet 9; take plain_foot; give divorced_kneecaps house; give pianist_hand house; give plain_lungs house] ->
+= k_shake
+Mayor Grip's opening something in the Square. He shakes everybody's hand. It's how he wins. The client wants the hand. During the shake. And you've got to KEEP SHAKING, or he'll know.
+> For how long? [do: set shake 1] -> k_shake2
+= k_shake2
+Until he's finished his speech. It pays an arm. And I think you get the ribbon.
+> I'll practise on you. ->
+= k_shakepay
+Is that... it's still going. Look. It's shaking mine. It wants to know if I've thought about parking. Take the arm, take the arm.
+> A firm no comment. [do: set shake 9; take plain_hand; give boxer_arm house; give judge_tongue house] ->
+= k_nose
+Madame Sillage, the perfumer. In the Square. Her nose is insured for more than she is. The client wants the nose. The insurers want her to lose it on a weekday. I don't know who the client is. I think it's the nose.
+> I'll follow my own. [do: set nose 1] ->
+= k_nosepay
+Oh, it's looking at me. It can tell. It can smell what I had for lunch, and that I was sad. Quick, here!
+> You had toast. [do: set nose 9; take plain_nose; give lighthouse_eye house; give plain_lungs house; give plain_ear house] ->
+= k_second
+The client loved the toe. He'd like the rest of him.
+> The rest of... the Critic? [do: set second 1] -> k_second2
+= k_second2
+For dinner. To dinner! TO dinner. I've read it again. It says "I should like to have him for dinner." I don't know! You'd better ask him. I hate words.
+> I'll ask him how he'd like to be had. ->
+= k_secondpay
+So it WAS an invitation? They had the fish? They're seeing each other again on THURSDAY?\nHe sits down on a crate and cries for a bit. It's the good sort.
+> And I was paid in...? [do: set second 9; give critic_stomach critic; give plain_arm critic] ->
+= k_self
+Ah. That one. It's a repeat customer. Our best. They'd like a left hand, in good condition. They've sent a drawing. I'd recognise it anywhere. So would you. It's holding the pencil.
+> That's MY hand. [do: set self 1] -> k_self2
+= k_self2
+I know! I said no! And then I said yes, because I'm frightened of them! It pays a surgeon's hand. And a spine. I'm supposed to ask if you deliver.
+> (Take it off and put it on the counter.) [if: wearing hand_l] [do: hand_over; set self 9; give surgeon_hand house; give crooked_spine house] -> k_self3
+> Tell them it's been sold. [do: set self 9; give plain_hand house] -> k_self4
+> Who ARE they? -> k_self5
+= k_self3
+He wraps it in newspaper. It waves, just before the last fold. "They always send the same van," he says. "It always goes UP."
+> Up? ->
+= k_self4
+"Sold. Right. Yes. To who? No! Don't tell me." He writes SOLD, and underlines it until the paper goes. He gives you a spare. "So it's true," he says.
+> Good thinking, Nigel. ->
+= k_self5
+I've never seen them. There's a speaking tube. It asks how you are. It asks every time. I think it's... I think it's just interested.
+> Tell it I'm fine. -> k_self2
+
+? sub | Understudy
+1 Nigel's client wants the leg Sir Roland is standing on now. Put any other leg in your bag, and swap it while he's performing at the diner.
+2 You have the understudy's leg. Nigel's waiting, and apologising.
+9 The show went on.
+? toe | The Critic
+1 Somebody wants the Critic to be served his own toe. Hogg the butcher has it in the window, in the Square.
+2 You have the toe, and some butter. The Critic's at the diner.
+3 He loved it. Tell Nigel.
+9 Five stars. He's asked for the recipe.
+? feet | Cold feet
+1 Florian is getting married outside the chapel, in the Square. Both sides want his feet gone before the service.
+2 You have a groom's feet. They keep trying to leave. Take them to Nigel.
+9 It was a beautiful ceremony. He couldn't have run if he'd wanted to.
+? shake | Handshake deal
+1 Mayor Grip is in the Square, shaking hands. Take the hand, and keep shaking.
+2 You have the mayor's hand. It's still canvassing. Nigel would like it to stop.
+9 The mayor has won by a hand.
+? nose | Nose job
+1 Madame Sillage in the Square has a nose that's worth more than she is. Nigel would like it.
+2 You have the nose. It disapproves of your pocket. Nigel's waiting.
+9 The nose has gone to a good home. You can tell, it said so.
+? second | Second helping
+1 Nigel's client would like to have the Critic for dinner. Ask the Critic.
+2 It was an invitation. They're very happy. Somebody should tell Nigel.
+9 They're seeing each other on Thursdays.
+? self | Return to sender
+1 Somebody has ordered a part from Nigel. It's your left hand. You're wearing it.
+9 The order has been dealt with.
+
+# roland
+^ flag sub 1 -> s_act
+= s_act
+"To be," says Sir Roland, on one good leg, to a table of four, "or... somebody has moved the other one."\nHe's getting to the long bit. He shuts his eyes for the long bit.
+> (Swap it during the long bit.) [if: bag leg] [check: steady 50 s_swap s_wob] -> s_swap
+> "Line!" (and swap it while he thinks) [if: bag leg] [check: nerve 50 s_swap s_wob] -> s_swap
+> Sir Roland, may I have that leg? For art. [if: bag leg] [check: charm 45 s_art s_wob] -> s_art
+> (I need a spare leg first.) ->
+= s_swap
+It's in. It's shorter. He leans into the second half at an angle that nobody's ever brought to it before. A woman gasps. He's never been better.
+> (Applaud, and leave.) [do: take leg; give plain_leg roland; set sub 2] ->
+= s_art
+For art? My dear, for art you may have the knee as well. He takes it off and hands it to you, and hops the third act as a crane. It gets a standing ovation, from the half who can.
+> You're a professional. [do: take leg; give plain_leg roland; set sub 2] ->
+= s_wob
+He wobbles. He grabs your head to steady himself, and does the rest of the scene to it. You were quite good.
+> (Wait for the next long bit.) ->
+# hogg
++ hello
+> That toe in the window. Whose is it? [if: flag toe 1] -> t_toe
+= t_toe
+That's the Critic's. He sent it back. Said it was "derivative".
+> I'll take it. And some butter. [do: set toe 2] -> t_sold
+= t_sold
+It's three minutes a side. If it taps, turn it.
+> Thanks, Hogg. Or Hogg. ->
+# critic
++ hello
+> The chef sends this, with his compliments. [if: flag toe 2] -> t_serve
+> Somebody would like to have you for dinner. [if: flag second 1] -> t_have
+= t_serve
+He looks at the plate. The plate has one thing on it, and a sprig. He sniffs. "It's... I know this. I've stood on this."
+> (Say nothing.) [do: set toe 3] -> t_eat
+> It's a very local dish. [do: set toe 3] -> t_eat
+> It's your toe. -> t_told
+= t_told
+He puts his fork down. He picks it up again. "Well, it isn't going to get any fresher," says the Critic.
+> That's the spirit. [do: set toe 3] -> t_eat
+= t_eat
+He weeps. "It's like coming home," he says, "and somebody's moved the bath." Five stars. He asks if there's any more.
+> There were ten. ->
+= t_have
+For dinner? He goes pale, then pink. "As... what?"
+> As a guest. I think. -> t_guest
+> They didn't say. -> t_guest
+> As a main. -> t_main
+= t_guest
+Nobody's ever asked him before. They see him coming and hide the bread. He buttons his jacket, and then buttons it properly.
+> You look very nice. [do: set second 2] ->
+= t_main
+"With what sauce?" There's a long, professional silence. "I'd go," he says. "I'd be hurt if it was ketchup, but I'd go."
+> It's just dinner. Put a tie on. [do: set second 2] ->
+# florian
+^ flag feet 1 -> ready
+^ -> hello
+= hello
+I'm getting married! In a minute. In about an hour. At some point, definitely. Is that gate locked?
+> Congratulations. ->
+> You look nervous. -> nervous
+= nervous
+No! I've just got my running shoes on because they're comfortable. Under the good shoes.
+> Of course you have. ->
+= ready
+Do you think she'd notice if I popped out? For milk? Abroad?
+> What if you couldn't run? [check: charm 50 offer hop] -> offer
+> Your lace is undone. (Kneel, and unscrew.) [check: steady 50 offer hop] -> offer
+> The bride's paying me to take your feet. -> truth
+= offer
+"Oh, thank God," says Florian, and sits down. He looks lighter. He is. "Now it isn't up to me."
+> They're in good hands. [do: set feet 2; give plain_foot florian] -> offer2
+= offer2
+There's organ music. It's an actual organ. He's wheeled up the aisle, grinning like a boy on a sledge.
+> (Throw some rice.) ->
+= truth
+She is? So am I! He starts to laugh. He laughs until he has to hold on to you. "She's as scared as I am! Oh, that's lovely. Take them. Take them both!"
+> Mazel tov. [do: set feet 2; give plain_foot florian; give plain_foot florian] -> offer2
+= hop
+He's over the gate. He's back. The gate had a bride behind it. He says it was lovely weather out there.
+> (Let him get his breath.) ->
+# mayor
+^ flag shake 1 -> shake
+^ -> hello
+= hello
+Good evening! Good evening. How's the family? How many of them are there? Lovely. I'm opening this bench.
+> It's been here for years. -> bench
+> Good evening, Mr. Mayor. ->
+= bench
+And it's never once been OPEN. That's the sort of thing I mean to change.
+> You've got my vote. ->
+= shake
+Put it there! He's got a grip like a warm vice. He's started the speech. It's about drains.
+> (Twist, gently, and keep shaking.) [check: steady 50 got loose] -> got
+> "Is that the press?" (and twist) [check: charm 50 got loose] -> got
+> Give me the hand, or I'll ask about the drains. [check: nerve 50 got loose] -> got
+= got
+Click. He's still talking. You're still shaking. Keep it going! If it stops, he'll look down!
+! 26 7 away dropped
+= away
+"...and THAT," says the mayor, "is what I call a drain!" Cheers. He waves to everybody with an empty cuff. They wave back.
+> (Walk off, still shaking.) [do: set shake 2; give plain_hand mayor] ->
+= dropped
+He looks down. He looks at you. He looks at the crowd, and raises the stump. "I GAVE THIS CITY MY RIGHT HAND!"\nIt's the best speech of his life. He winks at you.
+> (Take the hand. You've earned it.) [do: set shake 2; give plain_hand mayor; heat 3] ->
+= loose
+"Ha! Firm! I like that!" He crushes something you were going to need. He asks you to consider standing.
+> I'd rather sit. ->
+# sillage
+^ flag nose 1 -> nose
+^ -> hello
+= hello
+Don't tell me. Rain, soup, and a heart that isn't yours. And under that... worry. With a hint of lamp.
+> What's that one? -> bottle
+> Good evening, Madame. ->
+= bottle
+"Tuesday." It's for people who are having a Wednesday.
+> I'll take the hint. ->
+= nose
+You want it. I can smell you wanting it. It comes off you like frying.
+> Everybody else's nose is a rumour. Yours is a fact. [check: charm 50 gift closed] -> gift
+> (Pepper.) [check: steady 50 sneeze closed] -> sneeze
+> It's insured. You'd be rich by Thursday. [check: nerve 45 gift closed] -> gift
+= gift
+Do you know what it's like? I can smell everybody's lunch. I can smell Gary, and there is NOTHING THERE. She unhooks it. "Take it. I'm going to go and sit near some bins."
+> Enjoy the bins. [do: set nose 2; give plain_nose sillage] ->
+= sneeze
+It leaves her face at some speed, does a lap of the bottles, and lands in your pocket. She touches where it was. "How quiet," she says.
+> Bless you. [do: set nose 2; give plain_nose sillage; heat 3] ->
+= closed
+She holds up a bottle. It's you. It's extremely accurate. Two people move away.
+> Point taken. ->

@@ -191,6 +191,7 @@ Still open from M0: art guide and SPOILERS.md.
 
 
 ## What's next (kept up to date during the night of 1 Jan)
-- **Done:** six shops; stage 4, all gambling games: Liar's Autopsy (Vince), Kneecap Curling (Denise), Finger Roulette (Mister Palm), Rat Opera (small door in Vein Alley), Blink (Gary), Double or Nothing Surgery (Doctor Oops), the Long Bet (Mr. Odds). Rules in `scripts/core/games/`, host `games_host.gd`, screen `game_screen.gd`, words in `data/games.json`. `tests/test_games.gd` checks the shown odds, `test_story.gd -- games` plays them through the real messages. They are against the city's people, not yet against a friend.
-- **Voices are blocked:** the expressive generators (Chatterbox and Bark, both MIT licence, both allowed in a game) install fine, but Hugging Face sends the model files from `us.aws.cdn.hf.co`, which this environment does not allow. Ask the owner to allow that host, then run `tools/voices` again. Plan: Bark makes a synthetic reference voice per person (Grandma's pitched down and shaken), Chatterbox Turbo acts the lines with [laugh] and [sigh].
-- **Now:** stage 5, quests and jobs. Then crime and court, ending and polish, playtest, and only then the Windows version.
+Done tonight: six more shops, seven more gambling games, and stage 5: 38 quests, 8 paid jobs, the diner storyline, the market's moods and loyalty card, and a calendar of 7 city events.
+- New quests are plain text in `data/stories/*.txt`; the format is explained at the top of `scripts/core/story_book.gd`. `tests/test_story.gd -- stories` checks that every line can be reached and every quest can be finished.
+- Next: stage 6 (mafia, police building, Face Swapper, 9 more trials, the plane), stage 7 (main story, endings, side modes, settings), then the playtest, then the Windows version.
+- Voices: waiting for the owner to allow `us.aws.cdn.hf.co` in the environment's network settings; no new sample yet.

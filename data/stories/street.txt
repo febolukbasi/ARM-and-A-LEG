@@ -1,0 +1,385 @@
+// ------------------------------------------------------------ a voice in the wrong mouth
+? voice | Somebody else's high C
+1 Contralto Dolores lent her voice out for one evening in March. It's at the harbour now, in Bosun Shanks, doing karaoke.
+2 You have a voice in a jar. It keeps asking for warm water. Dolores is in the casino.
+9 The voice is where it belongs, or at least where you put it.
+# dolores
+^ flag voice 2 -> v_back
++ hello
+> Is that really your voice? [if: flag voice 0] -> v_ask
+= v_ask
+It's my understudy's. Mine went out with a sailor in March. "One song," he said. He's been singing it ever since.
+> I'll get it back. [do: set voice 1] -> v_go
+> Yours suits you fine. ->
+= v_go
+He's at the harbour. Follow the sound. When you start wishing you hadn't, turn left.
+> I can hear it from here. ->
+= v_back
+You've got it. I can feel it in the glass. Give it here, and stand back from anything you're fond of.
+> (Hand her the jar.) [do: set voice 9; give baritone_lung dolores] -> v_sing
+> I've grown rather attached to it. Two parts, and it's yours. [do: set voice 9; give gold_teeth dolores; give plain_ear dolores] -> v_paid
+= v_sing
+Every glass in the room breaks, one by one, from left to right. She asks if that was flat. Nobody can hear the question.\nShe gives you a lung. "It was my second husband's. He never used it. He listened."
+> (Applaud, deafly.) ->
+= v_paid
+You're a thief with a receipt. I respect that. Take them, and sit near the back.
+> A pleasure. ->
+# shanks
++ hello
+> That's a beautiful voice. Whose is it? [if: flag voice 1] -> v_whose
+= v_whose
+It's mine from the hat to the knees. All right. It's a lady's. But listen to what I can do with it!\nHe does it. A gull falls in the water, and seems relieved.
+> Sing one with me. To say goodbye to it. [check: charm 50 v_duet v_again] -> v_duet
+> (Reach in on the high note.) [check: steady 45 v_grab v_bite] -> v_grab
+> Swap you. Here's a tongue with its own opinions. [if: bag tongue] [do: give_slot shanks tongue; set voice 2] -> v_swap
+> I'll come back when you've stopped. ->
+= v_duet
+You sing. He sings. Halfway through he hears himself, for the first time.\n"Oh," he says. "Oh, no." He takes it out by himself and puts it in a jam jar.
+> You did the right thing. [do: set voice 2] ->
+= v_again
+"From the top!" says Shanks. There are nine verses, and he's adding one about you.
+> (Wait for the tenth.) ->
+= v_grab
+You have it by the tail end. It comes out like a scarf, still holding the note.\nHe mouths something. It's probably thank you.
+> (Put it in a jar.) [do: set voice 2] ->
+= v_bite
+He shuts his mouth. It's what anybody would do. Your fingers now know all the words.
+> Mmf. [do: fever 6] ->
+= v_swap
+He puts it in. "I have never liked sea shanties," he says, in a clear, dry voice, and looks horrified. "I have wasted my life."
+> Lovely to meet you properly. ->
+
+// ------------------------------------------------------------ custody of Phil
+? custody | Every other weekend
+1 Half-Price Phil has sold his other half too. Mr. Brimble the hatter owns one side and Madam Suds at the spa owns the other. They both want him for Christmas. Talk to both of them, or buy him out.
+9 Phil knows whose he is. It's a weight off half his mind.
+# phil
+^ flag custody 1 -> c_wait
++ hello
+> You look torn, Phil. [if: flag custody 0] -> c_torn
+= c_torn
+I'm in the middle of a custody battle. I am the custody. Brimble's got my left, Suds has my right, and they've both bought me the same bike.
+> I'll talk to them. [do: set custody 1] -> c_hope
+> Good luck with that. ->
+= c_hope
+Be gentle. They're doing this for my benefit. It says so on the invoice.
+> Chin up. Whosever it is. ->
+= c_wait
+Any news? I've got to be at a hat fitting and in a bath at four.
+> You could just buy yourself back. I'll lend you two parts. [if: bag any] [do: give_any phil; give_any phil; set custody 9; give plain_kidney phil] -> c_free
+> They've agreed. You've got a timetable. [if: flag cu_hat 1; flag cu_spa 1] [do: set custody 9; give divorced_kneecaps phil] -> c_table
+> Still working on it. ->
+= c_free
+I own... me? All of it? He walks in a circle, which for Phil is a straight line.\n"Here. Have a kidney. I don't want to have too much to lose."
+> Mind how you go. ->
+= c_table
+Mondays hat, Thursdays bath, every other weekend at the seam. That's the nicest anyone's ever divided me.\nHe gives you some kneecaps. They used to be a couple.
+> See you at the seam. ->
+# brimble
++ hello
+> About Phil's left side. [if: flag custody 1; flag cu_hat 0] -> c_hat
+= c_hat
+He's a wonderful head for hats, if you only look at the one half. She lets him sit in hot water till all hours.
+> He needs both of you. (Mean it.) [check: charm 55 c_hatyes c_hatno] -> c_hatyes
+> She says you'd never manage a Thursday. [check: nerve 50 c_hatyes c_hatno] -> c_hatyes
+= c_hatyes
+...Fine. Mondays. But he's to come back with the same number of fingers.
+> He'll be so pleased. [do: set cu_hat 1] ->
+= c_hatno
+He puts a bowler over your eyes and turns you round to face the door.
+> (Leave, slowly, in a bowler.) ->
+# suds
++ hello
+> It's about Phil. The right-hand side. [if: flag custody 1; flag cu_spa 0] -> c_spa
+= c_spa
+That hatter stands him in a window. In a window! With me he's warm. He's pruned, but he's warm.
+> Every child needs a hat and a bath. [check: charm 55 c_spayes c_spano] -> c_spayes
+> Keep him, then. All of his dental bills too. [check: nerve 50 c_spayes c_spano] -> c_spayes
+= c_spayes
+Hm. Thursdays. And I want photographs.
+> You're a good woman. [do: set cu_spa 1] ->
+= c_spano
+She adds something to the bath. It isn't for you. But you could tell it was about you.
+> I'll give you a minute. ->
+
+// ------------------------------------------------------------ the funeral
+? funeral | The late Mr. Sedge
+1 Widow Sedge's fourth husband is lying in the Bone Chapel. He isn't dead, he's behind on his payments. The guests are bidding on him. He's asked you, quietly, to do something.
+9 Mr. Sedge has been laid to rest, or has got up. Either way, there was cake.
+@ coffin | The late Mr. Sedge | 68.7 0.15 16.3 | coffin 1 0 | Pay your respects | !flag funeral 0; !flag funeral 9
+# sedge
++ hello
+> Is that coffin taken? [if: flag funeral 0] -> f_open
+= f_open
+That's Gerald. He hasn't passed on, dear, he's passed his credit limit. We're saying a few words, and then the words are numbers.
+> I'll pay my respects. [do: set funeral 1] ->
+> I'm sorry for your gain. ->
+# coffin
+^ -> lid
+= lid
+The lid lifts an inch. "Psst. What am I up to?"\nA man by the font raises two fingers. Somebody else's.
+> Seven toes and a spleen. You should be proud. -> proud
+> Want me to get you out? -> out
+> I'm here to bid. [if: bag any] [do: give_any sedge; set funeral 9; give tattoo_arm house; give plain_liver house] -> sold
+> (Close the lid, respectfully.) ->
+= proud
+Seven? I've only got four! Tell them I've a lovely liver. Tell them I've never used the left lung.
+> (Tell them, loudly.) [check: charm 50 up down] -> up
+> Want me to get you out? -> out
+= up
+"He's got the liver of a much luckier man!" The room goes wild. Gerald sits up and bids on himself. He wins.\nHe's in debt to himself now. He says he'll be very understanding.
+> A lovely service. [do: set funeral 9; give liver_hero sedge] ->
+= down
+"He's hardly been used," you say. Silence. "We know," says the widow.
+> (Back to the coffin.) -> lid
+= out
+"On three," says Gerald, "carry me out like it's traditional."
+> (Lift. Walk. Look sad.) [check: nerve 50 away stop] -> away
+> (Tip him out of the window.) [check: steady 45 splash stop] -> splash
+> (Stand up and heckle the hymn.) [do: fever 5] -> riot
+= away
+You carry him past everybody. Two people salute. A dog with no opinion follows you to the gate.\n"I'll never forget this," says Gerald. "I'll have to. But thank you." He leaves you his best hand.
+> Rest in pieces. [do: set funeral 9; give dealer_hand sedge; heat 3] ->
+= stop
+Father Patella clears his throat, which is a large building's worth of throat. You put the coffin down.
+> (Look bereaved.) -> lid
+= splash
+He goes out feet first, then the rest. He lands in the flower bed. "Better!" he shouts. The bidding goes up.
+> (Shut the window.) [do: set funeral 9; give plain_foot sedge; give plain_foot sedge] ->
+= riot
+You sing the wrong words. By verse two, so does everyone. By verse three there are chairs in the air, and Gerald is on the organ, selling tickets.
+> Amen. [do: set funeral 9; give smoker_lungs sedge; give crooked_spine sedge] ->
+= sold
+"Sold!" says the widow. You own Gerald. He's very nice about it. You keep an arm and a liver, and give him the rest as a wedding present.
+> Congratulations to you both. ->
+
+// ------------------------------------------------------------ the letter
+? letter | Dear Agnes's heart
+1 The docker at the harbour wrote a love letter thirty years ago. Agnes sold the heart it was meant for. It's in Ms. Stamp at the Lost Limb Office now. Agnes herself is calling herself Ruth, and doesn't remember why.
+9 The letter has been read. It took thirty years and about a minute.
+# docker
++ hello
+> What's that letter in your hat? [if: flag letter 0] -> l_ask
+= l_ask
+It's for Agnes. I was going to post it. Then she sold her heart, and I wasn't sure what to put on the envelope.
+> I'll deliver it. [do: set letter 1] -> l_go
+> Thirty years is a lot of stamps. ->
+= l_go
+I hear the heart's filing things for the council these days. Agnes calls herself Ruth and keeps mints. I don't know which one I wrote to. You decide.
+> No pressure, then. ->
+# stamp
++ hello
+> I have a letter for your heart. [if: flag letter 1] -> l_read
+= l_read
+It isn't mine, it came with the job. It beats twice on Tuesdays. Well, go on. Form nine, paragraph "other".
+> (Read it exactly as written.) -> l_true
+> (Improve it a bit.) [check: charm 50 l_better l_worse] -> l_better
+> Actually, it belongs to somebody else. ->
+= l_true
+"Dear Agnes. You dropped a glove. I have it. It's the best thing I've got. Yours, the man with the rope."\nMs. Stamp puts down her stamp. Something in her chest knocks on the desk, from inside.
+> There's a man at the harbour who still has a glove. [do: set letter 9; give plain_heart stamp] -> l_open
+= l_open
+She unbuttons a pocket, takes out the heart, and looks at it. "I'll be late back from lunch," she says. She's never had lunch.\nShe gives you her spare. It came free with the cabinet.
+> Take your time. ->
+= l_better
+You add a moon, a storm and a horse. She weeps onto the forms, and approves them all.
+> It gets better every time I read it. [do: set letter 9; give judge_tongue stamp] ->
+= l_worse
+"There was no horse," says the heart. It's the first thing it's ever said. It sounds tired.
+> (Read it properly.) -> l_true
+# ruth
++ hello
+> I've a letter for somebody called Agnes. [if: flag letter 1] -> l_ruth
+= l_ruth
+Agnes! I knew an Agnes. Lovely girl. Careless with gloves. What happened to her?
+> She's you. -> l_you
+> She's fine. She says hello. ->
+= l_you
+She looks in the handbag for a long while. "So I am," she says. "I left myself a note, and then I lost the bag."\nShe takes the letter, and your arm, and asks the way to the harbour.
+> Left, and then left. [do: set letter 9; give lighthouse_eye ruth] ->
+
+// ------------------------------------------------------------ the strike
+? strike | Down feet
+1 The legs on the front street have walked out, and they're refusing to carry the rich. Lady Plenty is stuck in the casino on eight of them. Talk to the picket, or to her.
+9 The legs are back at work, or they aren't. They've kept the brazier.
+@ picket | The Amalgamated Legs | -19.6 0.15 4.9 | leg_full 1.0 0.5 | Cross-examine the picket line | !flag strike 9
+@ picket2 | The Amalgamated Legs | -18.9 0.15 5.2 | leg_barefoot 1.0 0.5 | Cross-examine the picket line | !flag strike 9
+# picket2
+^ -> hi
+= hi
+It stamps once, and points a toe at the one on the left. The one on the left does the talking.
+> (Talk to the one on the left.) ->
+# picket
+^ flag strike 1 -> talks
+^ -> line
+= line
+Six legs, standing in a row, in the rain. One holds a sign between its toes: WE CARRIED YOU.
+> What do you want? -> want
+> Shouldn't you be attached to somebody? ->
+= want
+STAMP STAMP. Pause. STAMP.\nYou gather it's about stairs. The rich own six each and take the lift.
+> I'll speak to Lady Plenty. [do: set strike 1] ->
+> Have you tried hopping? ->
+= talks
+They shuffle round to face you. It's hard to say how you know they're looking.
+> She's offering socks. Proper wool. [if: flag st_offer 1] [do: set strike 9; give dancer_leg house] -> socks
+> Stay out! Take the lot of them! (Start a march.) [check: nerve 50 march trip] -> march
+> There's a job going. No bosses. Just walking. [check: charm 45 free trip] -> free
+> Not yet. ->
+= socks
+They try them on. There's a silence you could knit. Then they go in, in step, and take her home.\nOne stays behind. It says, by tapping, that it's always wanted to dance.
+> (Shake its foot.) ->
+= march
+You march. They march. By the corner there are forty of them, some with people on.\nLady Plenty is carried out on a chair, and has to be introduced to the pavement.
+> Solidarity! [do: set strike 9; give huge_foot plenty; heat 6; fever 6] ->
+= free
+They think about it. Then they walk off, in six directions, whistling somehow.\nOne comes back and gives you a knee.
+> Write to me. [do: set strike 9; give plain_kneecaps house] ->
+= trip
+The one at the end sticks itself out. You meet the pavement.
+> Fair. ->
+# plenty
++ hello
+> Your legs are on strike. [if: flag strike 1; flag st_offer 0] -> s_legs
+= s_legs
+I noticed when I stood up and didn't. Eight of them! I've been to the lavatory by pulley.
+> Give them socks, and the weekend. [check: charm 55 s_yes s_no] -> s_yes
+> They know where you live. They've been walking you there. [check: nerve 50 s_yes s_no] -> s_yes
+> I'll leave you sitting. ->
+= s_yes
+Wool, then! But not the good wool. And Sundays they may stand at the window.
+> I'll tell them it's the good wool. [do: set st_offer 1] ->
+= s_no
+I'd rather be carried by my principles. They've never once asked for a shoe.
+> (Look at her principles.) ->
+
+// ------------------------------------------------------------ Mister Palm
+? palm | A recital
+1 Mister Palm, who has no fingers, is giving a recital. Nobody has told him. You can tell him, get him some fingers, or make him a star as he is. The Critic is at the diner.
+9 Mister Palm has played.
+# palm
+^ flag palm 1 -> p_ready
++ hello
+> When's your big recital? [if: flag palm 0] -> p_when
+= p_when
+Tonight! I've invited the Critic. Between us, I'm nervous. I've been getting a sort of... flat sound.
+> How flat? [do: set palm 1] -> p_flat
+> You'll be wonderful. [do: set palm 1] ->
+= p_flat
+As if somebody were patting a piano. I've had it tuned eleven times.
+> Leave it with me. ->
+= p_ready
+I go on in a minute. I've cut my nails specially. I can't find where I put the scissors. Or the nails.
+> Sit down, Palm. It's about your hands. -> p_truth
+> Try these. They belonged to a pianist. [if: kind pianist_hand] [do: give_kind pianist_hand palm; wear_kind palm hand_l; set palm 9; give glass_eye palm] -> p_hand
+> You're on. The Critic's listening. [if: flag pa_critic 1] [do: set palm 9; give critic_stomach critic] -> p_star
+> In a minute, then. ->
+= p_truth
+He looks at his hands. He turns them over. He looks for a long time at the ends.\n"I thought they were just shy," he says.
+> You don't need them. Play it with the truth. [check: charm 50 p_brave p_sad] -> p_brave
+> You could take up the drum. [do: set palm 9; give plain_lungs palm] -> p_drum
+= p_brave
+He plays. Pat. Pat, pat. It's terrible, and it knows it's terrible, and by the end there isn't a dry socket in the house.
+> Bravo. [do: set palm 9; give gambler_eye palm; fever -10] ->
+= p_sad
+"I see," he says. He closes the lid. It closes on his hands, and he doesn't notice, and then he does, and that's worse.
+> You could take up the drum. [do: set palm 9; give plain_lungs palm] -> p_drum
+= p_drum
+He hits the piano with both palms, flat. It booms. He does it again. He's grinning.\nThe band now has a drummer, and no piano.
+> There it is. ->
+= p_hand
+It wriggles on and cracks its knuckles. It plays by itself. Palm watches it all evening, very proud, and a little left out.
+> You were both marvellous. ->
+= p_star
+Pat. Pat pat. Silence. The Critic stands up, weeping. "At last! A man with the courage not to."\nHe's booked until spring. He asks you never to tell him how he does it.
+> I wouldn't know where to start. ->
+# critic
++ hello
+> There's a pianist you should hear. [if: flag palm 1; flag pa_critic 0] -> p_crit
+= p_crit
+I've heard pianists. They all do the same thing with their fingers.
+> Not this one. [check: charm 65 p_come p_bored] -> p_come
+> He's avant-garde. He's removed the unnecessary parts. [check: nerve 55 p_come p_bored] -> p_come
+= p_come
+Removed them! He puts down his fork. He puts down the other fork. "Tell him I'm already moved."
+> I'll tell him. [do: set pa_critic 1] ->
+= p_bored
+He writes you down, and gives you two stars.
+> Out of two? ->
+
+// ------------------------------------------------------------ the beauty contest
+? beauty | The Fairest of Some
+1 There's a beauty contest in Marrow Square. The rules say you can't win with anything you were born with. Sew on three borrowed parts, and go up.
+9 You've been judged.
+@ stage | The judges | 84.0 0.02 -34.5 3.14159 | judges 1.6 0.8 | Step up to the beauty contest | !flag beauty 9
+# stage
+^ flag beauty 0 -> rules
+^ -> again
+= rules
+THE FAIREST OF SOME. Three judges behind a table, and a fourth who's under it.\n"Original features will be disqualified," says the first. "It's cheating. Anyone can be born."
+> How many do I need? -> many
+> I'm just walking past. ->
+= many
+"Three, at least. And we'll want to know whose." They all look at your nose. They write something short.
+> I'll be back. [do: set beauty 1] ->
+= again
+"Ah. Number nine. Do step into the light. No, the other light."
+> (Walk. Turn. Let it all settle.) [if: borrowed 3] [check: charm 50 win lose] -> win
+> (Bribe them. Something for the table.) [if: bag any] [do: give_any judge] -> bribe
+> I've only brought my own. -> own
+> Not yet. ->
+= own
+"We can see that," says the one under the table. There's some sympathetic coughing.
+> I'll borrow something. ->
+= win
+"The ear says summer. The hand says prison." They hold up their scores. One holds up somebody else's score.\nYou win. There's a sash. It's skin.
+> I'd like to thank everybody I'm wearing. [do: set beauty 9; give leopard_buttocks judge; give understudy_face judge] ->
+= lose
+"It's all lovely," says the second, "but it isn't lovely *together*." An elbow in the front row boos.
+> I'll rearrange it. [do: fever 4] ->
+= bribe
+They pass it along the table. It's tried on. It suits the third one.\n"We have a winner," says the third one, and it's the third one. But you're second.
+> Second! [do: set beauty 9; give understudy_face judge] ->
+
+// ------------------------------------------------------------ Two Mikes
+? mikes | The other one
+1 The Two Mikes haven't spoken since March, and one of them is looking at flats. It's about a sandwich. Bertrand Loaf sold it to them.
+9 The Mikes are talking. It's possible they'll never stop.
+# mikes
+^ flag mikes 1 -> m_still
++ hello
+> Why did you stop talking? [if: flag mikes 0] -> m_why
+= m_why
+Left Mike: "Tell him it's about the sandwich." Right Mike: "Tell him I KNOW it's about the sandwich."\nLeft Mike has a newspaper open at FLATS TO LET, ONE HEAD.
+> I'll find out about the sandwich. [do: set mikes 1] ->
+> I'll tell him. ->
+= m_still
+Left Mike looks left. Right Mike looks right. The neck's doing its best.
+> Bertrand says he only ever sold you one sandwich. [if: flag mi_loaf 1] [do: set mikes 9; give auctioneer_jaw mikes] -> m_one
+> You've got one stomach. You both ate it. -> m_both
+> (Tell each of them the other one's sorry.) [check: nerve 50 m_sorry m_caught] -> m_sorry
+> I'll give you both some space. ->
+= m_both
+Left Mike: "Tell him I didn't TASTE it." Right Mike: "Tell him neither did I!"\nThere's a pause. They both look down.
+> Then who did? [do: set mi_who 1] -> m_who
+= m_who
+Somewhere around the belt, something burps. It sounds sorry. It sounds like it's been sorry since March.
+> There's your man. [do: set mikes 9; give critic_stomach mikes] ->
+= m_one
+"One?" says Left Mike. "One," says Right Mike. They've just spoken. They both notice.\n"...How've you been?" "Oh, you know. Here." They give you a jaw. They had a spare, for arguments.
+> I'll leave you two to it. ->
+= m_sorry
+"He said that?" says each of them, in turn. There's some sniffing. One hand comes up and holds the other.\nThey'll work out you lied in about a week. By then it'll be true.
+> My pleasure. [do: set mikes 9; give plain_tongue mikes; give plain_ear mikes] ->
+= m_caught
+"I never said that." "He never said that." They're agreeing. Furiously. At you.
+> Well. That's something. ->
+# loaf
++ hello
+> Did you sell the Mikes a sandwich in March? [if: flag mikes 1; flag mi_loaf 0] -> m_sand
+= m_sand
+Cheese and pickle. One. They both paid for it. I thought, that's none of my business, and then I thought, that's two cheese and pickles.
+> You charged them twice? [do: set mi_loaf 1] -> m_twice
+= m_twice
+There were two of them! It's in Bertrand's Law. It's the bit at the end.
+> I'll let them know. ->

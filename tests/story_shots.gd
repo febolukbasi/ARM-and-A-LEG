@@ -277,6 +277,22 @@ func _run() -> void:
 				await _shot("x_%s_out" % shop)
 				await _look(Vector3(mid - 2.0, 0.15, -6.9), Vector3(mid + 1.0, 1.15, -11.6), 0.6)
 				await _shot("x_" + shop)
+		"u", "v", "w":
+			world.clock = 60.0
+			var ids: Array = world.things.keys().filter(func(t: String) -> bool: return not t in ["repo", "picket2"])
+			for i in ids.size():
+				if i % 3 != ["u", "v", "w"].find(args[1]):
+					continue
+				var t: Dictionary = world.things[ids[i]]
+				for c: String in t["if"]:
+					var w := c.trim_prefix("!").split(" ")
+					if w[1] == "day":
+						world.day = w[2].to_int()
+					else:
+						world.flags[w[1]] = w[2].to_int() + (1 if c.begins_with("!") else 0)
+				world.changed.emit()
+				await _look(t["at"] * Vector3(1, 0, 1) + Vector3(0.5 + sin(t["turn"]) * (2.3 + float(t["size"])), 0.15, cos(t["turn"]) * (2.3 + float(t["size"]))), t["at"] + Vector3(0, minf(float(t["up"]), 1.3), 0), 0.4)
+				await _shot("t_" + ids[i])
 		"k", "l", "m":
 			var who: Array = {"k": ["denise", "vince", "palm", "phil", "oops", "mikes", "linda", "oliver", "mrh", "collective"], "l": ["ruth", "foot", "fandango", "loaf", "sedge", "pinch", "nick", "shanks", "vesper", "stamp"], "m": ["dolores", "moss", "plenty", "kev", "mrsh"]}[args[1]]
 			for w: String in who:

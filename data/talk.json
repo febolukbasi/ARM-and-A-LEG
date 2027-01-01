@@ -2872,6 +2872,10 @@
 							"give plain_nose oops"
 						],
 						"to": ""
+					},
+					{
+						"say": "I've got enough noses.",
+						"to": ""
 					}
 				]
 			}

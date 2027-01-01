@@ -22,6 +22,9 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 		"look":
 			_tell_time(person)
 		"tea":
+			if World.flag("notea") == 1:
+				Link.to_person(person, "event", {"type": "note", "text": "The tin is empty. There's a note in it: WE'RE ALL GOING TO DIE. It's from you."})
+				return
 			World.cups[person] = float(World.cups.get(person, 0)) + 1.0
 			if not World.body(person).has_kind("liver_hero"):
 				World.bladder[person] = float(World.bladder.get(person, 0)) + 1.0

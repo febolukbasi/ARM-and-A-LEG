@@ -6,7 +6,8 @@ extends Node
 ## Conversation effects ("do"): set/add FLAG N, heat N, give KIND [OWNER], give_any PERSON (your least valuable bag part),
 ## wear_from_bag / wear_from_me PERSON SLOT, cards NAME, trade PERSON, evidence, let_go, expose, return_stolen, seat_back, free_seat.
 ## game NAME (open a gambling game), mend (your loosest part), found (one of your own lost parts), calm N (fever).
-## Conditions ("if"): flag F N, bag SLOT|any, wearing SLOT, heat N, tea. A leading ! means not.
+## job NAME, swap_back PERSON, sip N (tea), take KIND|SLOT (out of your bag), give_named PERSON, give_odd, repo_pay N.
+## Conditions ("if"): flag F N, min F|day N, bags N, borrowed N, named, worked, bag SLOT|any, wearing SLOT, heat N, tea. A leading ! means not.
 
 const RAID_AT := 60.0
 const SHOP := "shop:pawl"
@@ -33,11 +34,14 @@ var shifts: Dictionary = {}
 var night: NightHost
 var powers: PowersHost
 var games: GamesHost
+var jobs: JobsHost
+var city: CityHost
+var _due: Dictionary = {}                                        # person -> seconds left to answer
 var _guests: Array[String] = ["The Critic", "Two Mikes", "A vegetarian (he makes exceptions)", "Mrs. Aldgate", "A couple who want someone local", "Sir Roland", "A man eating for one and a half"]
 
 
 func _ready() -> void:
-	talk = JSON.parse_string(FileAccess.get_file_as_string("res://data/talk.json"))
+	talk = World.talk
 	trials = JSON.parse_string(FileAccess.get_file_as_string("res://data/trials.json"))
 	cards = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards.json"))
 	Link.from_person.connect(_on_person)
@@ -91,6 +95,10 @@ func players() -> Array[String]:
 func _near(person: String, who: String) -> bool:
 	if who == "whole":
 		return _open.has(person) and _open[person][0] == "whole"
+	if who == "repo":
+		return jobs != null and jobs.jobs.has(person)
+	if World.things.has(who):
+		return World.allows(World.things[who]["if"]) and (World.things[who]["at"] as Vector3).distance_to(where(person)) < 5.0
 	if who == "seat":
 		return actors.has("@seat") and (actors["@seat"]["at"] as Vector3).distance_to(where(person)) < 5.0
 	if poker != null and (poker.get("npcs") as Array).has(who):
@@ -102,14 +110,16 @@ func _near(person: String, who: String) -> bool:
 func start_talk(person: String, who: String) -> void:
 	if not talk.has(who) or not _near(person, who):
 		return
-	powers.met(person, who)
+	if not World.things.has(who):
+		powers.met(person, who)
 	for entry: Array in talk[who]["start"]:
-		if _is(person, entry[0]):
+		if Array((entry[0] as String).split(";")).all(func(c: String) -> bool: return _is(person, c.strip_edges())):
 			_go(person, who, entry[1])
 			return
 
 
 func _go(person: String, who: String, node: String) -> void:
+	_due.erase(person)
 	if node == "":
 		_open.erase(person)
 		Link.to_person(person, "talk", {})
@@ -126,7 +136,23 @@ func _go(person: String, who: String, node: String) -> void:
 		if (o.get("if", []) as Array).all(func(c: String) -> bool: return _is(person, c)):
 			options.append([i, _filled(person, o["say"])])
 	var text: String = n["text"] if n["text"] is String else (n["text"] as Array).pick_random()
-	Link.to_person(person, "talk", {"who": who, "text": text, "options": options})
+	var out := {"who": who, "text": text, "options": options}
+	if n.has("time"):
+		out["time"] = n["time"]
+		_due[person] = float(n["time"]) + 1.0                                # a second's grace for the journey
+	if n.has("mash"):
+		out["mash"] = (n["mash"] as Array).slice(0, 2)
+	Link.to_person(person, "talk", out)
+
+
+func _late(person: String) -> void:
+	_go(person, _open[person][0], talk[_open[person][0]]["nodes"][_open[person][1]]["late"])
+
+
+## The player's own computer counts how fast they hammer.
+func _mashed(person: String, won: bool) -> void:
+	if _open.has(person) and (talk[_open[person][0]]["nodes"][_open[person][1]] as Dictionary).has("mash"):
+		_go(person, _open[person][0], talk[_open[person][0]]["nodes"][_open[person][1]]["mash"][2 if won else 3])
 
 
 ## Shows the true chance of a check, and names what you would be giving away.
@@ -172,7 +198,15 @@ func _is(person: String, what: String) -> bool:
 		return not _is(person, what.substr(1))
 	var w := what.split(" ")
 	match w[0]:
-		"flag": return World.flag(w[1]) == w[2].to_int()
+		"flag", "min": return World.allows([what])
+		"bags": return World.bag(person).size() >= w[1].to_int()
+		"named": return _named(person) != 0
+		"worked": return World.flag("shift_day") > 0
+		"borrowed":
+			var n := 0
+			for id in World.ledger.parts_at("body:%s/" % person):
+				n += 1 if World.ledger.part(id)["owner"] != person and World.ledger.kind_of(id) != "loaner_heart" else 0
+			return n >= w[1].to_int()
 		"heat": return World.heat >= w[1].to_float()
 		"tea": return float(World.cups.get(person, 0.0)) > 0.0
 		"bag": return _cheapest(person) != 0 if w[1] == "any" else _in_bag(person, w[1]) != 0
@@ -188,6 +222,15 @@ func _is(person: String, what: String) -> bool:
 func _in_bag(person: String, slot: String) -> int:
 	for id in World.bag(person):
 		if PartCatalog.get_kind(World.ledger.kind_of(id))["slot"] == slot:
+			return id
+	return 0
+
+
+## Something with a story of its own, for people who want a name on the menu. Never the quest leg.
+func _named(person: String) -> int:
+	for id in World.bag(person):
+		var kind := World.ledger.kind_of(id)
+		if not kind.begins_with("plain_") and not kind in ["gold_teeth", "famous_leg", "loaner_heart"]:
 			return id
 	return 0
 
@@ -257,6 +300,40 @@ func _do(person: String, who: String, what: String) -> void:
 						tell(person, "Your own %s, in a brown envelope. It's pleased to see you, and trying not to show it." % PartCatalog.part_name(World.ledger.kind_of(id)).to_lower())
 						return
 			tell(person, "Nothing of yours has been handed in. She stamps your sleeve anyway.")
+		"fever": night.add(person, w[1].to_float())
+		"job": jobs.begin.call_deferred(person, w[1])
+		"swap_back": city.swap_back(person, w[1])
+		"sip": World.cups[person] = float(World.cups.get(person, 0.0)) + w[1].to_float()
+		"give_named":
+			if _named(person) != 0:
+				World.ledger.move(_named(person), "bag:" + w[1])
+		"give_odd":
+			var kinds := PartCatalog.kinds().keys().filter(func(k: String) -> bool: return not PartCatalog.get_kind(k)["slot"] in ["heart", "head", "brain"] and k != "famous_leg")
+			_do(person, who, "give %s stamp" % kinds.pick_random())
+		"repo_pay":
+			for i in w[1].to_int():
+				_do(person, who, "give %s roland" % ["plain_arm", "plain_leg", "plain_kidney", "plain_ear", "plain_foot"].pick_random())
+		"take":
+			var id := _of_kind(person, w[1]) if _of_kind(person, w[1]) != 0 else _in_bag(person, w[1])
+			if id != 0:
+				World.ledger.move(id, "city")
+		"hand_over": World.body(person).lose(&"hand_l", "house")
+		"take_off": World.body(person).lose(StringName(w[1]), "kept:%s:%s" % [w[2], person])
+		"return_kept":
+			for id in World.ledger.parts_at("kept:%s:%s" % [w[1], person]):
+				World.ledger.move(id, "bag:" + person)
+		"wear_kind":
+			for id in World.ledger.parts_at("bag:" + w[1]):
+				World.body(w[1]).lose(StringName(w[2]), "city")
+				World.body(w[1]).attach(id, StringName(w[2]))
+				World.touch(id)
+				return
+		"stomach_back":
+			for id in World.ledger.parts_at("date:"):
+				var owner := World.ledger.place_of(id).trim_prefix("date:")
+				if not World.body(owner).attach(id, &"stomach", "born"):
+					World.ledger.move(id, "bag:" + owner)
+				World.touch(id)
 		"calm": night.add(person, -w[1].to_float())
 		"today": World.flags[w[1] + "_day"] = World.day
 		"give_slot", "give_kind":
@@ -318,6 +395,8 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 		"talk":
 			if data.has("who"):
 				start_talk(person, str(data["who"]))
+			elif data.has("mash"):
+				_mashed(person, data["mash"] == true)
 			else:
 				_pick(person, int(data.get("pick", -1)))
 		"trade": _trade(person, data)
@@ -355,6 +434,7 @@ func _on_person(person: String, kind: String, data: Dictionary) -> void:
 
 func _on_left(person: String) -> void:
 	_open.erase(person)
+	_due.erase(person)
 	hidden.erase(person)
 	shifts.erase(person)
 	if person == defendant:                                                # the court waits; you can start again
@@ -408,6 +488,10 @@ func _actor(who: String, at: Vector3, mode: String) -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	for p: String in _due.keys():
+		_due[p] = float(_due[p]) - delta
+		if float(_due[p]) <= 0.0:
+			_late(p)
 	_calm = maxf(0.0, _calm - delta)
 	if World.heat > 0.0 and World.flag("chase") == 0:
 		World.heat = maxf(0.0, World.heat - delta * 0.05)
@@ -557,12 +641,20 @@ func end_chase(why: String) -> void:
 func new_day() -> void:
 	powers.new_day()
 	_stock()
+	World.flags.erase("sold_today")
+	for f: String in World.flags.keys():
+		if f.begins_with("glut_"):
+			World.flags.erase(f)
+	if World.flag("alibi") == 1:
+		set_flag("alibi", 2)
 	for id in World.ledger.parts_at("court:"):                             # paperweights have served their time
 		if World.day >= World.flag("court_until"):
 			World.ledger.move(id, "bag:" + World.ledger.place_of(id).trim_prefix("court:"))
 			set_flag("court", 9)
 	var who: String = players().pick_random() if not players().is_empty() else Link.me
 	var body := World.body(who)
+	if city.new_day():
+		return
 	if World.flag("seat") == 0 and World.day >= 2 and World.ledger.part(body.part_in(&"buttocks")).get("owner", "") == who:
 		body.lose(&"buttocks", "roam:seat")
 		set_flag("seat", 1)
@@ -579,6 +671,13 @@ func new_day() -> void:
 	elif World.flag("court") == 0 and World.day >= 5:
 		set_flag("court", 1)
 		_show_cards(who, "summons")
+	elif World.flag("stomach") == 0 and World.day >= 7 and World.ledger.part(body.part_in(&"stomach")).get("owner", "") == who:
+		body.lose(&"stomach", "date:" + who)
+		set_flag("stomach", 1)
+		_show_cards(who, "stomach")
+	elif World.flag("head") == 0 and World.day >= 9:
+		set_flag("head", 1)
+		_show_cards(who, "head")
 
 
 func _return_stolen(person: String) -> void:
@@ -917,23 +1016,38 @@ func _cook(person: String, data: Dictionary) -> void:
 	tell(person, "%s, %s. %s" % [PartCatalog.part_name(part["kind"]), {"fry": "fried", "boil": "boiled", "reheat": "reheated"}[data["way"]], "It smells like Sunday." if q > 0.85 else ("Parts of it are food." if q > 0.35 else "The smoke alarm is a man. He's coughing.")])
 
 
+## Every night the market wants one thing and is sick of another.
+static func wanted(day: int) -> String:
+	return ["ear", "leg", "kidney", "nose", "hand", "liver", "eye"][day * 3 % 7]
+
+
+static func unwanted(day: int) -> String:
+	return ["foot", "kneecaps", "lungs", "arm", "skin"][day * 2 % 5]
+
+
+func appetite(id: int) -> float:
+	var slot: String = PartCatalog.get_kind(World.ledger.kind_of(id))["slot"]
+	return (1.5 if slot == wanted(World.day) else (0.6 if slot == unwanted(World.day) else 1.0)) * pow(0.85, World.flag("glut_" + slot)) * (0.8 if World.heat >= 40 else 1.0)
+
+
 ## Fair price of something at the market. Good cooking adds up to 80 per cent, bad cooking ruins it.
 func worth(id: int) -> int:
 	var part := World.ledger.part(id)
 	return maxi(1, roundi(PartCatalog.value(part["kind"]) * (0.4 + 1.4 * float(part["cooked"]) if part.has("cooked") else (1.25 if part.get("clean", false) else 1.0))))
 
 
+const PLURAL: Dictionary = {"ear": "ears", "leg": "legs", "kidney": "kidneys", "nose": "noses", "hand": "hands", "liver": "livers", "eye": "eyes", "foot": "feet", "kneecaps": "knees", "lungs": "lungs", "arm": "arms", "skin": "skin"}
 const CLAIMS: Array = [["No story. It is what it is.", "", 100.0, 1.0], ["\"One careful owner.\"", "charm", 60.0, 1.35], ["\"It belonged to a dancer.\"", "charm", 42.0, 1.8], ["\"This was Sir Roland's.\"", "nerve", 25.0, 2.6]]
 
 
 func _market(person: String) -> void:
 	var goods: Array = []
 	for id in World.bag(person):
-		goods.append([id, worth(id)])
+		goods.append([id, roundi(worth(id) * appetite(id))])
 	var claims: Array = []
 	for c: Array in CLAIMS:
 		claims.append([c[0], 100 if c[1] == "" else (0 if World.body(person).has_kind("judge_tongue") else roundi(chance(person, c[1], c[2]) * 100)), c[3]])
-	Link.to_person(person, "market", {"goods": goods, "claims": claims})
+	Link.to_person(person, "market", {"goods": goods, "claims": claims, "news": "Tonight everybody wants %s. Nobody wants %s.%s\nLoyalty card: %d of 9 toes punched." % [PLURAL[wanted(World.day)], PLURAL[unwanted(World.day)], " Prices are down: the police are about." if World.heat >= 40 else "", World.flag("toes")]})
 
 
 ## Pays in parts, largest first, never more than it is worth. Returns their names.
@@ -966,9 +1080,19 @@ func _sell(person: String, data: Dictionary) -> void:
 	if nosy:
 		heat(2)
 	var believed: bool = c[1] == "" or truth or randf() < chance(person, c[1], c[2])
-	var pay := worth(id) * (float(c[3]) if believed else 0.6) * (1.25 if nosy and i == 0 else 1.0)
+	var pay := worth(id) * appetite(id) * (float(c[3]) if believed else 0.6) * (1.25 if nosy and i == 0 else 1.0)
 	var got := pay_out(person, pay, ["critic", "nigel", "roland", "crumb"])
 	World.ledger.move(id, "eaten" if World.ledger.part(id).has("cooked") else "city")
+	World.flags["glut_" + str(PartCatalog.get_kind(World.ledger.kind_of(id))["slot"])] = World.flag("glut_" + str(PartCatalog.get_kind(World.ledger.kind_of(id))["slot"])) + 1
+	World.flags["toes"] = World.flag("toes") + 1
+	if World.flag("toes") >= 9:
+		World.flags["toes"] = 0
+		World.touch(World.ledger.create("huge_foot", "nigel", "bag:" + person))
+		got.append("a free foot, for your nine toes")
+	if World.flag("sold_today") == 0 and randf() < 0.25:                    # he's a very ordinary shopper
+		heat(6)
+		Link.to_person(person, "event", {"type": "subtitle", "text": "A shopper asks you, \"Is this CRIME?\" and writes down the answer. His moustache is on upside down."})
+	World.flags["sold_today"] = 1
 	if not believed:
 		heat(3)
 	if nosy:

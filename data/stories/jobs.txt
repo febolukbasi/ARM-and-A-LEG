@@ -1,0 +1,105 @@
+// ------------------------------------------------------------ the labour exchange: paid work, once a day each
+@ jobs | The Labour Exchange | 12.7 0.15 5.25 3.14159 | board 1 0 | Read the jobs board
+# jobs
+^ -> board
+= board
+LABOUR EXCHANGE. Honest work for honest parts. Under that, in pencil: "or".
+> ORGAN COURIER. Must have legs, or know some. [if: fresh job_courier] [do: today job_courier; job courier] ->
+> TAXI. Passengers may not be all there. [if: fresh job_taxi] [do: today job_taxi; job taxi] ->
+> PERSON TO STAND IN A QUEUE for somebody with no legs. [if: fresh job_queue] [do: today job_queue; job queue] ->
+> REPOSSESSIONS. Suit provided. Sympathy extra. [if: fresh job_repo] [do: today job_repo; job repo] ->
+> The other side of the board. -> more
+> (Walk on.) ->
+= more
+Somebody's pinned a nose to this side. It sniffs at you.
+> NOSE MODEL. Must be able to keep still. [if: fresh job_nose; wearing nose] [do: today job_nose] -> n1
+> SUBSTITUTE BODY. One afternoon. Must not giggle. [if: fresh job_sub] [do: today job_sub] -> s1
+> SURGEON'S ASSISTANT. Must know left from right. [if: fresh job_surg] [do: today job_surg] -> a1
+> (Back to the front.) -> board
+
+= n1
+A cold room, twelve easels, and your nose on a cushion with you behind it. "Hold that," says the teacher. "Don't think of anything warm."\nA fly comes in.
+~ 9 -> n_sneeze
+> (Think of Gary.) -> n2
+> (Blow it away.) -> n_sneeze
+= n2
+It lands on the left nostril. It rubs its hands together. Twelve people draw the fly.
+~ 9 -> n_sneeze
+> (Stare at the wall.) [check: nerve 55 n3 n_sneeze] -> n3
+> (Wiggle it. Slightly.) [check: steady 45 n3 n_sneeze] -> n3
+= n3
+"And rest." They turn the easels round. Eleven noses, and one portrait of you, looking sad. It's extremely good.
+> (Take the money. It's an ear.) [do: give boxer_ear house; give plain_teeth house] ->
+= n_sneeze
+It goes off in all directions, one of them being the life model in the next room. He asks for danger money. So do the easels.
+> Sorry. Sorry. [do: give plain_teeth house; fever 4] ->
+
+= s1
+Mr. Aldgate can't come to his own check-up. You're to lie there and be him. The nurse looks at the chart. "Any pain in the third knee?"
+~ 12 -> s_found
+> "Only when it rains." -> s2
+> "WHICH knee?" -> s_found
+= s2
+"And how's Mrs. Aldgate?" She has a pen ready. She's stopped looking at the chart.
+~ 12 -> s_found
+> "In two halves, last I saw." -> s3
+> "Who?" -> s_found
+= s3
+"That's him," says the nurse. You're declared fit for work. He's been off for nine years. He's going to be furious.
+> (Collect his sick pay.) [do: give plain_liver roland; give plain_kneecaps roland] ->
+= s_found
+"You're not Mr. Aldgate. You've come up with TWO lungs." You're asked to leave, and to leave one of them.
+> (Negotiate. Leave the gown.) [do: give plain_kneecaps roland; heat 2] ->
+
+= a1
+Doctor Oops holds out a hand without looking. It isn't his hand, and it's pointing at something else. "Spoon."
+~ 7 -> a_slip
+> (Hand him the spoon.) -> a2
+> (Hand him the scalpel. He can't mean spoon.) -> a_slip
+= a2
+"Good. Now hold his left. No. MY left. No. HIS."
+~ 7 -> a_slip
+> (Hold everything.) -> a3
+> (Close your eyes and grab.) [check: steady 50 a3 a_slip] -> a3
+= a3
+"And what's this one do?" says the doctor. The patient looks down. "That's my sandwich," he says.
+~ 9 -> a_slip
+> "Put it back where you found it." -> a_ok
+> "Is it cheese?" -> a_ok
+= a_ok
+He's closed up. He sits up. He's two inches taller and nobody mentions it. There's an arm left over, and everyone's very careful not to look at it.
+> (Put it in your bag.) [do: give plain_arm oops; give plain_kidney oops] ->
+= a_slip
+"Hm," says Doctor Oops. It's the worst thing a surgeon can say, after "oops". "Oops," he says.
+> (Mop.) [do: give plain_kidney oops; fever 4] ->
+
+// ------------------------------------------------------------ somebody who's behind with the payments
+@ repo | Somebody in arrears | 0 -50 0 | none 1 0 | - | flag never 1
+# repo
+^ flag repo_n 1 -> r1
+^ flag repo_n 2 -> r2
+^ -> r3
+= r1
+He opens the door with his shoulder. Both his arms are overdue. "I'd help you," he says, "but I'd need them."
+> I've got to take one. [check: nerve 55 took runs] -> took
+> Pay something. Anything. [check: charm 50 pays runs] -> pays
+> I never found you. [do: heat -4; fever -6] ->
+= r2
+A woman with a very long leg. "It was a three-year plan," she says. "I thought I'd grow into it."
+> I'm sorry. Rules. [check: nerve 55 took runs] -> took
+> Is there a neighbour who's ahead? [check: charm 50 pays runs] -> pays
+> You've grown into it. [do: heat -4; fever -6] ->
+= r3
+It's a boy, playing the piano with a hand that's four months late. He stops. It doesn't.
+> Time's up, son. [check: nerve 50 took runs] -> took
+> Play me something, and we'll call it interest. [check: charm 60 pays runs] -> pays
+> Keep playing. [do: heat -4; fever -6] ->
+= took
+It comes off easily. That's the sad part. They sign for it with the other one. "No hard feelings," they say, and the one you're holding gives you a look.
+> (Take it in.) [do: repo_pay 2] ->
+= pays
+They turn out a drawer. String, a button, a voucher, and a kidney they'd been saving. "Will that do till Friday?"
+> It'll do. [do: repo_pay 1] ->
+= runs
+They run. You'd forgotten they might. It's a very good leg, or arm, or whatever it is, and it's very late, and now so are you.
+> (Write "not at home".) [do: today repo_done] ->

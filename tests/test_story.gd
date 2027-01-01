@@ -1,6 +1,6 @@
 extends SceneTree
 ## Quests, police, thieves and the car, played without graphics.
-## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games]   (no argument: everything)
+## godot --headless --fixed-fps 60 --path . -s tests/test_story.gd [-- talk|quests|police|car|work|fever|games|stories|city|jobs]   (no argument: everything)
 
 var _checks := 0
 var _failures := 0
@@ -43,7 +43,7 @@ func _run() -> void:
 		if kind == "talk":
 			last_talk = data)
 	var only := OS.get_cmdline_user_args()
-	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games"]:
+	for part: String in ["talk", "quests", "police", "car", "work", "fever", "games", "stories", "city", "jobs"]:
 		if only.is_empty() or only.has(part):
 			await _open()
 			await call("_" + part)
@@ -92,6 +92,10 @@ func _talk() -> void:
 			_go(Vector3(0, 0.15, 9))
 			if who == "dave":
 				town.table.get_node("Host").npcs.assign(["tony", "barry", "dave"])
+		elif who == "repo":
+			story.jobs.jobs["p1"] = {"kind": "none", "left": 9999.0, "at": Vector3.ZERO, "step": 0}
+		elif world.things.has(who):
+			_go(world.things[who]["at"] + Vector3(0, 0, 1.2))
 		elif who != "whole":
 			var at: Array = world.place(who)
 			_go(Vector3(at[0], at[1], at[2] + 1.2))
@@ -102,11 +106,13 @@ func _talk() -> void:
 				_bag("plain_skin")
 				world.heat = 20.0
 				world.cups["p1"] = 1.0
+				if world.things.has(who) and who != "repo":
+					_allow(world.things[who]["if"])
 				story._open["p1"] = [who, node]
 				story._go("p1", who, node)
 				if who == "whole":
 					world.flags["chase"] = 1
-				check(not (last_talk.get("options", []) as Array).is_empty(), "%s/%s has an answer" % [who, node])
+				check(n.has("mash") or not (last_talk.get("options", []) as Array).is_empty(), "%s/%s has an answer" % [who, node])
 				story._pick("p1", i)
 				world.flags.erase("chase")
 				story._close_court()
@@ -115,6 +121,134 @@ func _talk() -> void:
 		story._go("p1", who, "")
 		check(story._open.is_empty() and town._talk == null, who + ": conversations close")
 	check(not town.walker.frozen or town._trade != null or town._intro >= 0, "you can walk after talking")
+
+
+## Makes a thing's conditions true.
+func _allow(list: Array) -> void:
+	for c: String in list:
+		var w := c.trim_prefix("!").split(" ")
+		if w[1] == "day":
+			world.day = maxi(world.day, w[2].to_int())
+		elif w[0] == "flag":
+			world.flags[w[1]] = w[2].to_int() + (1 if c.begins_with("!") else 0)
+
+
+## Every sentence leads somewhere, can be reached, and every quest in the journal can be started, continued and finished.
+func _stories() -> void:
+	var sets: Dictionary = {}
+	for who: String in story.talk:
+		check(who in ["seat", "whole"] or world.people.has(who) or world.things.has(who), who + " exists")
+		var nodes: Dictionary = story.talk[who]["nodes"]
+		var seen: Dictionary = {}
+		var todo: Array = (story.talk[who]["start"] as Array).map(func(e: Array) -> String: return e[1])
+		if who == "whole":
+			todo.append("caught")
+		while not todo.is_empty():
+			var id: String = todo.pop_back()
+			if id == "" or seen.has(id):
+				continue
+			check(nodes.has(id), "%s/%s exists" % [who, id])
+			if not nodes.has(id):
+				continue
+			seen[id] = true
+			var n: Dictionary = nodes[id]
+			check(not n["text"].is_empty(), "%s/%s says something" % [who, id])
+			todo.append_array([n.get("late", "")] + (n["mash"] as Array).slice(2) if n.has("mash") else [n.get("late", "")])
+			var always := n.has("mash")
+			for e: String in n.get("do", []):
+				_note(e, sets, who)
+			for o: Dictionary in n["options"]:
+				todo.append_array((o["check"] as Array).slice(2) if o.has("check") else [o["to"]])
+				always = always or not o.has("if") or (n["options"] as Array).any(func(x: Dictionary) -> bool: return (x.get("if", []) as Array).size() == 1 and o["if"] == ["!" + x["if"][0]])
+				for e: String in o.get("do", []):
+					_note(e, sets, who)
+			check(always, "%s/%s can always be left" % [who, id])
+		for id: String in nodes:
+			check(seen.has(id), "%s/%s can be reached" % [who, id])
+	for q: String in world.quests:
+		for stage: String in world.quests[q]["stages"]:
+			check(q in ["seat", "survey", "court", "ferris", "stomach", "head"] or q + stage == "alibi2" or sets.has(q + " " + stage), "%s gets to stage %s" % [q, stage])
+	check(world.quests.size() >= 30, "%d quests" % world.quests.size())
+	print(world.quests.size(), " quests, ", story.talk.size(), " people and things to talk to")
+
+
+func _note(e: String, sets: Dictionary, who: String) -> void:
+	var w := e.split(" ")
+	if w[0] == "set":
+		sets[w[1] + " " + w[2]] = true
+	if w[0] == "give":
+		check(PartCatalog.kinds().has(w[1]), "%s: part %s exists" % [who, w[1]])
+		check(w.size() < 3 or w[2] in ["house", "roland"] or world.people.has(w[2]) or world.things.has(w[2]), "%s: owner %s exists" % [who, e])
+
+
+## Every event starts, does something and is over the next day. Your stomach and a swapped part always come back.
+func _city() -> void:
+	var city_script: GDScript = load("res://scripts/game/city_host.gd")
+	for e: String in city_script.EVENTS:
+		world.day = 4
+		while city_script.event_on(world.day) != e:
+			world.day += 2
+		var mine: int = world.body("p1").parts().size() if world.body("p1").has_method("parts") else world.ledger.parts_at("body:p1/").size()
+		check(story.city.new_day() and world.flag(e) != 0, e + " starts")
+		town._show_cards([])
+		if e == "swap":
+			check(world.ledger.parts_at("kept:swap:p1").size() == 1, "something of yours is out there")
+			story.city.swap_back("p1", city_script.PARTNERS[world.flag("swap") - 1])
+			check(world.ledger.parts_at("kept:swap:p1").is_empty() and world.ledger.parts_at("body:p1/").size() == mine, "and comes back")
+		if e == "sneeze":
+			story.city._sneeze = 0.0
+			await _wait(0.1)
+		world.day += 1
+		story.city.new_day()
+		check(world.flag(e) == 0, e + " ends")
+	world.body("p1").lose(&"stomach", "date:p1")
+	story._do("p1", "dinner", "stomach_back")
+	check(world.body("p1").part_in(&"stomach") != 0, "the stomach comes home")
+	# the clock in a conversation
+	_go(world.things["parcel"]["at"])
+	world.day = 3
+	link.to_host("talk", {"who": "parcel"})
+	check(_say("(Talk") and float(last_talk.get("time", 0)) > 0.0, "the bomb has a clock")
+	check(await _until(func() -> bool: return story._open["p1"][1] == "boom", 15.0), "and it goes off")
+	check(_say("(Whose"), "nobody minds")
+	_go(Vector3(19.0, 0.15, -8.0))
+	link.to_host("talk", {"who": "oops"})
+	story._go("p1", "oops", "b_hit")
+	for i in 24:
+		town._talk._press()
+	check(story._open["p1"][1] == "b_king", "hammering works")
+	story._go("p1", "oops", "")
+
+
+func _jobs() -> void:
+	for kind: String in ["courier", "repo", "queue", "marathon", "taxi"]:
+		_go(Vector3(12.7, 0.15, 4.2))
+		story.jobs.begin("p1", kind)
+		var bag: int = world.bag("p1").size()
+		if kind == "taxi":
+			story.car["driver"] = "p1"
+		for i in 12:
+			if story.jobs.jobs.has("p1"):
+				_go(story.jobs.jobs["p1"]["at"])
+			await _wait(0.1)
+			if story._open.has("p1"):                                       # the door opens
+				world.ledger.create("plain_eye", "house", "bag:p1")
+				story._go("p1", "repo", "")
+		if kind == "queue":
+			story.jobs.jobs["p1"]["left"] = 0.05
+			await _wait(0.2)
+		check(not story.jobs.jobs.has("p1") and world.bag("p1").size() > bag, kind + " can be done, and pays")
+		story.car["driver"] = ""
+		story.jobs.begin("p1", kind)
+		_go(Vector3(200, 0, 200))
+		story.jobs.jobs["p1"]["left"] = 0.05
+		await _wait(0.2)
+		check(not story.jobs.jobs.has("p1"), kind + " runs out of time")
+	# the market tires of anything
+	var id := _bag("plain_ear")
+	var first: float = story.appetite(id)
+	world.flags["glut_ear"] = 3
+	check(story.appetite(id) < first, "the fourth ear is worth less than the first")
 
 
 func _quests() -> void:

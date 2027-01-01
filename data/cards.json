@@ -22,5 +22,15 @@
 		"\"To the left hand of the household. You are charged with the murder of Mr. Crumb, baker, on Thursday.\"",
 		"\"Please bring the rest of the body as a character witness.\"",
 		"Your left hand has read it over your shoulder. It goes very quiet."
+	],
+	"stomach": [
+		"You wake up hungry. Then you wake up more than hungry. You wake up *vacant*.",
+		"There's a plate on the table. There's a note under it.",
+		"\"I've met somebody. He chews. We're having dinner at Restaurant Moi, if you care. You never cared. You had crisps.\""
+	],
+	"head": [
+		"You wake up with a headache. It isn't yours.",
+		"\"Are you up?\" says somebody, on your pillow. \"Only I've a meeting at nine.\"",
+		"You have an extra head. It has a job, a wife, and a much better haircut."
 	]
 }

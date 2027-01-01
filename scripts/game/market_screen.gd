@@ -25,6 +25,7 @@ func show_goods(v: Dictionary) -> void:
 		c.queue_free()
 	_text("What are you selling? He pays in parts." if not (v["goods"] as Array).is_empty() else "Your bag is empty. Nigel is relieved.")
 	GameHud.heading(_list.get_child(0), 28)
+	_text(v.get("news", ""))
 	var row := HFlowContainer.new()
 	_list.add_child(row)
 	var value := 0

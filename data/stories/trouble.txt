@@ -1,0 +1,308 @@
+// ------------------------------------------------------------ the bomb
+? bomb | This way up
+1 There's a parcel ticking in the Lost Limb Office. It's addressed to "Whom It May Concern". You're concerned.
+9 The parcel has been dealt with. So has some of the ceiling.
+@ parcel | The parcel | 12.6 0.95 -9.6 | crate 0.45 0 | Look at the ticking parcel | min day 3; !flag bomb 9
+# parcel
+^ -> tick
+= tick
+Tick. Tick. There's a label: THIS WAY UP. There's another on the other side. You lean in to read it, and your head comes off and rolls into the out-tray.\nFrom here you've a lovely view of your own body, panicking.
+> (Talk yourself through it.) [do: set bomb 1] -> one
+> (Roll out of the door.) ->
+= one
+"Right," says your head. "Me. Listen to me." Your hands are running up and down the counter.\nThere are two wires. From the out-tray, the red one's on the left.
+~ 12 -> boom
+> "The one on YOUR left!" -> boom
+> "The one on YOUR right!" -> two
+> "Stop waving at me!" -> waste
+= waste
+It waves back. It's so pleased to see you.
+~ 7 -> boom
+> "RIGHT! Your right! The hand you WRITE with!" -> two
+> "LEFT!" -> boom
+= two
+Snip. The ticking gets faster, and a bit smug. Your body gives you a thumbs up, and drops the scissors down its trousers.\nA dial says 3. A card says: PRESS WHAT I DON'T SAY.
+~ 12 -> boom
+> "Press three!" -> boom
+> "Anything but three! Press two!" -> three
+> "Sit on it!" [check: nerve 35 sat boom] -> sat
+= three
+Click. A drawer opens. There's one last button. It says DO NOT. Your finger's already on it. It was born on it.
+~ 10 -> boom
+> "Whatever you're about to do, do the opposite!" -> safe
+> "...Go on, then." -> boom
+= safe
+Your hand thinks about it, for the first time in its life, and puts itself in its pocket. The ticking stops.\nInside is a clock. It's for a retirement. There's a card. Everybody's signed it.
+> (Collect your head.) [do: set bomb 9; give surgeon_hand stamp; fever 8] ->
+= sat
+There's a noise like a cow falling downstairs. You've a very warm seat and a new respect for upholstery.\nMs. Stamp hands you a form for "acts of bravery (seated)".
+> (Collect your head.) [do: set bomb 9; give leopard_buttocks stamp; fever 10] ->
+= boom
+BANG. When the dust settles, everybody in the office is somebody slightly different. The filing has never looked better.\nYour body finds your head, puts it on, and then finds this.
+> (Whose is this?) [do: set bomb 9; give_odd; give_odd; fever 15] ->
+
+// ------------------------------------------------------------ the giant
+? giant | In one ear
+1 There's a man asleep along the quay. He's about as long as the quay. Nigel has heard what he had for lunch.
+9 You've been in and out of a living giant. Mostly out.
+@ giant | The giant | 97.5 0.02 -27.0 -1.5708 | giant 3.2 0.9 | Climb into the ear | !flag giant 9
+# giant
+^ -> ear
+= ear
+It's the size of a shed, and warm. Somebody has put up a little sign: PLEASE KNOCK. Inside, it's dark, and it sounds like the sea, if the sea snored.
+> (Go in.) [do: set giant 1] -> drum
+> (Shout "WAKE UP!") -> shout
+> (Not today.) ->
+= shout
+Far away, a hill opens one eye. "Five more minutes," says the weather, and the quay shakes.
+> (Go in, on tiptoe.) [do: set giant 1] -> drum
+> (Leave.) ->
+= drum
+Past the eardrum (there's a flap), you come to a sort of landing. Left, it smells of thought. Down, it smells of lunch. There's a wind getting up. It tickles.
+~ 15 -> sneeze
+> Down. To the stomach. -> stomach
+> Left. To the brain. -> brain
+= brain
+It's a big grey room, and he's having a dream about you. You're smaller in it. There's a loose thought on the floor.
+~ 12 -> sneeze
+> (Pocket it.) [do: give plain_brain giant] -> stomach
+> (Whisper "you owe me money" and go down.) [do: set gi_owe 1] -> stomach
+= stomach
+It's knee-deep and lit by a swallowed lamp-post. There's a tram. There's a man called Derek who says it's rent-free. And there's a shelf of things that went down whole.\nEverything leans, the way a room does before a sneeze.
+~ 14 -> sneeze
+> (Take one thing and run.) [do: give gold_teeth giant] -> out
+> (Fill your coat.) [check: steady 45 loaded sneeze] -> loaded
+> (Hold on to the tram, and wait for the sneeze.) -> ride
+= loaded
+Teeth, an arm, a stomach inside the stomach. Derek says, "Help yourself, that's what I did."
+~ 9 -> sneeze
+> (Out! The ear!) [do: give gold_teeth giant; give boxer_arm giant; give critic_stomach giant] -> out
+= out
+You slide out of the ear on a wave of something you'll be washing off until spring. Behind you the hill rolls over, and mutters.
+> (Walk away whistling.) [do: set giant 9; fever 10] ->
+= ride
+"AH," says everything. "AH. AH..."\nYou, the tram, Derek and the lamp-post leave by the nose at eighty miles an hour. Derek's crying. He'd just had it decorated.
+> WHEEEE. [do: set giant 9; give butcher_nose giant; give_odd; fever 20] ->
+= sneeze
+"AH... TCHOO!"\nYou come round in the harbour with a boot that isn't yours, with a foot in it, that is now.
+> (Wave to Derek.) [do: set giant 9; give huge_foot giant; fever 12] ->
+
+// ------------------------------------------------------------ the people carrier
+? carrier | The people carrier
+1 Linda needs a second driver. The car's made of people. They all want to go somewhere else.
+9 Everybody got out. Not where they wanted.
+# linda
++ hello
+> Got any work? [if: min day 2; flag carrier 0] -> k_job
+= k_job
+There's a run tonight. It isn't the usual car. It's eleven people holding on to each other. The engine's called Maureen.
+> Who's chasing us? [do: set carrier 1] -> k_who
+> I'll walk. ->
+= k_who
+Everybody they owe. Ready? You steer. I'll tell you what we've just passed.
+> (Get in. Sorry, sir. Sorry.) -> k_go
+= k_go
+You're sitting on a dentist. The headlights are twins. Maureen clears her throat and you're off.\n"LEFT!" shouts the bonnet. "My mum's is left!"
+~ 7 -> k_split
+> (Left.) -> k_mum
+> (Right.) -> k_right
+> "We're ALL going to your mum's! After!" [check: charm 50 k_calm k_split] -> k_calm
+= k_mum
+You go past his mum's. He waves, and that was the door. You've no door. They're gaining.
+~ 7 -> k_split
+> (Ask the back seat to push.) -> k_push
+> (Throw them the dentist.) -> k_throw
+= k_right
+The right-hand wheels cheer. The left-hand wheels start a petition. Behind you: whistles.
+~ 7 -> k_split
+> (Ask the back seat to push.) -> k_push
+> (Throw them the dentist.) -> k_throw
+= k_calm
+"After," says the bonnet, happily. It's the first time eleven people have agreed on anything. Maureen changes up.
+~ 7 -> k_split
+> (Jump the canal.) [check: nerve 50 k_jump k_split] -> k_jump
+> (Park, and everybody look like a queue.) -> k_queue
+= k_push
+They push. You overtake yourself. There's a bridge ahead, and it's open.
+~ 7 -> k_split
+> (Jump the canal.) [check: nerve 50 k_jump k_split] -> k_jump
+> (Park, and everybody look like a queue.) -> k_queue
+= k_throw
+He lands on the first police car. "Open wide," you hear, and then it gets quiet back there.
+> (Drive on, lighter.) [do: set carrier 9; give gold_teeth linda; heat 5] ->
+= k_jump
+For a moment you're eleven people and a steering wheel, in the air, in the moonlight, holding hands.\nYou land as nine people, two swimmers and a round of applause.
+> (Bow.) [do: set carrier 9; give burglar_foot linda; give plain_arm linda; fever 12] ->
+= k_queue
+The police stop. They look at the queue. They ask what it's for. "Don't know," says Maureen. They join it.
+> (Leave, one at a time.) [do: set carrier 9; give accountant_eye linda; heat -15] ->
+= k_split
+"I'm getting OUT," says the back axle, and does. The rest of the car follows its dreams, in eleven directions.\nYou're sitting in the road, holding a hand. It was the gear stick.
+> (Keep the gear stick.) [do: set carrier 9; give plain_hand linda; fever 6] ->
+
+// ------------------------------------------------------------ the brawl
+? brawl | Visiting hours
+1 There's a fight in Doctor Oops's surgery. Everybody who loses an arm picks up another one.
+9 The brawl is over. Everybody has roughly the right number of arms.
+# oops
++ hello
+> What's that noise in the back? [if: min day 3; flag brawl 0] -> b_noise
+= b_noise
+Ward B. Somebody said "nice arms" in the wrong tone, and somebody else took them. I'd stop it, but my hands have gone to join in.
+> I'll sort it out. [do: set brawl 1] -> b_in
+> Sounds like it's going well. ->
+= b_in
+Nine patients, eleven arms, and a tray. A man with three lefts is coming at you. There's an arm on the floor by your foot, flexing.
+~ 8 -> b_slap
+> (Pick it up and hit him with it.) -> b_hit
+> (Attach it. Now you've got three.) -> b_three
+> "HANDS UP!" -> b_up
+= b_up
+Forty hands go up. Some of them come off. In the quiet, you hear a sticking plaster give up.
+> "Now give them BACK." [check: nerve 50 b_back b_slap] -> b_back
+> (Leave while they're counting.) [do: set brawl 9; give plain_arm oops] ->
+= b_hit
+He's been slapped by his own right hand. He stops, hurt. "You were on MY side," he tells it.\nThen they all come at once. Grab everything!
+! 24 7 b_king b_slap
+= b_three
+You swing three. The room hasn't got a rule for that. Somebody throws a leg, and that's just showing off.
+! 20 7 b_king b_slap
+= b_king
+You're standing on the table with seven arms, and they're all cheering. Two are holding each other.\n"Same time next week?" says the man with three lefts. He hasn't any, now. You've got them.
+> (Give most of them back.) [do: set brawl 9; give boxer_arm oops; give tattoo_arm oops; fever 10] ->
+= b_slap
+You're slapped from six directions by what turns out to be one family. You wake up in a bed marked MISC.
+> (Check what you've got.) [do: set brawl 9; give grandma_arm oops; fever 8] ->
+= b_back
+There's some shuffling. "That's mine." "Sorry, Geoff." It takes twenty minutes, and there's one left over, and nobody'll say whose it is, because it's the best one.
+> I'd better look after it. [do: set brawl 9; give boxer_arm oops; give plain_hand oops] ->
+
+// ------------------------------------------------------------ the auction
+? auction | Going, going
+1 There's a forty-person organ auction at the Wet Market. One of the lots is something everybody wants.
+9 Sold. Mostly to you, or mostly to the wall.
+@ auction | The auctioneer | 79.0 0.12 -49.5 | lungs 0.9 1.3 | Join the organ auction | min day 4; !flag auction 9
+# auction
+^ -> lot
+= lot
+"LOT FORTY," says a pair of lungs on a box. "One heroic liver. It's been on the wagon, and it pulled the wagon."\nForty people lean in. You can hear them drying their hands.
+> (Bid something from your bag.) [if: bag any] [do: give_any judge; set auction 1] -> bid
+> (Scratch your nose.) [do: set auction 1] -> nose
+> (Just looking.) ->
+= nose
+"THE GENTLEMAN WITH THE NOSE BIDS THE NOSE."
+> I was only scratching! -> bid
+= bid
+"DO I HEAR TWO ELBOWS?" He does. He hears them being taken off. A woman at the back says, "It's my brother's, and he says yes."\nSomebody's grabbed one end of the liver. Somebody's grabbed the other.
+> (Grab the middle and PULL.) -> tug
+> "FIRE!" [check: nerve 50 fire tug] -> fire
+= tug
+Twenty a side! There's an intestine involved now. Somebody's shouting "HEAVE", and it's the liver. PULL!
+! 32 8 won mud
+= won
+It goes off like a cork. Nineteen people sit down in the eels. You've got the liver, and a hand that hasn't let go, and a bit of a cheer.
+> (Bow.) [do: set auction 9; give liver_hero judge; give plain_hand judge; fever 12] ->
+= mud
+You go through the mud, the eels, and a stall of quite nice scarves. When you look up, the liver's leaving, on its own, with its coat on.
+> (Keep the scarf. It's a tongue.) [do: set auction 9; give plain_tongue judge; fever 6] ->
+= fire
+Everybody runs. Everybody runs back for their coats. By then you've gone, and so has Lot Forty. And Thirty-eight.
+> (Walk. Don't run.) [do: set auction 9; give liver_hero judge; give plain_kidney judge; heat 8] ->
+
+// ------------------------------------------------------------ the stomach
+? stomach | It's not you, it's your dinner
+1 Your stomach has left you for somebody who eats better. It's having dinner at Restaurant Moi, across the street. There's an empty chair.
+9 You and your stomach have talked.
+@ dinner | Your stomach | -8.85 0.15 -8.98 | stomach 0.34 0.68 | Sit down opposite your stomach | flag stomach 1
+# dinner
+^ -> sit
+= sit
+It's wearing a napkin. There's a candle. It won't look at you.\n"You came," says the empty feeling in your middle.
+> You look well. -> well
+> Who is he? -> who
+> (Order for both of you.) [check: charm 50 order wrong] -> order
+= well
+"I've been having salads." It lets that sit. "Somebody asked me how my day was. You only ever asked me to keep it down."
+> I thought you liked the pie. -> pie
+> I'll change. I'll chew. [check: charm 55 home doubt] -> home
+= pie
+"It was four in the morning. It was cold. You were standing up."
+> I'll get us a plate. I'll get us a TABLE. [check: charm 65 home doubt] -> home
+> You ate it, though. -> ate
+= ate
+It laughs. It doesn't want to. It gurgles, and a waiter looks over. "It was a good pie," it says.
+> Come home. There's pie. [do: set stomach 9; stomach_back] -> love
+= who
+The Critic waves from the next table. He's got three already. He's very sorry, in a general way.
+> Him? He sends things back! [check: nerve 50 home doubt] -> home
+> I hope you'll be happy. [do: set stomach 9; set st_gone 1; give critic_stomach critic] -> bye
+= order
+Two soups. It's what you had the night you got in from the rain, and it was the first thing that had gone right all day. It remembers. It's gone quiet.
+> Shall we get this to take away? [do: set stomach 9; stomach_back] -> love
+= wrong
+The waiter brings an eel, and it winks at your stomach. Your stomach winks back.
+> (Try again.) -> sit
+= doubt
+"You say that. You always say that, and then it's crisps." But it's pulled the bread a bit nearer to you.
+> (Share the bread.) [do: set stomach 9; stomach_back] -> love
+> (Leave it to think.) ->
+= home
+It doesn't say anything. It gets down off the chair, comes round the table, and climbs in under your shirt.
+> There you are. [do: set stomach 9; stomach_back] -> love
+= love
+You walk home in the rain with a full stomach. You take it slowly. It's asleep by the canal.
+> Mind the kerb, love. ->
+= bye
+It looks back once, from the coat stand. He's sent his old one over, in a box, with a note. "It's been everywhere. You'll never be able to enjoy toast."
+> (Take the box.) ->
+
+// ------------------------------------------------------------ an extra head
+? head | Two's company
+1 You've woken up with an extra head. It's called Trevor. It has a job, a wife, and a meeting at the Lost Limb Office. It's on the pillow. It would like a word.
+2 Trevor has a meeting with Ms. Stamp at the Lost Limb Office. He's got notes. You've got the legs.
+9 Trevor has moved on. Your neck feels draughty.
+@ trevor | Trevor | 19.0 0.15 13.35 3.14159 | head_magician 0.3 0.84 | Talk to the other head | flag head 1
+# trevor
+^ -> morning
+= morning
+"Morning! Don't get up. Well, do, I'm late. Trevor. Limb Logistics. We had a wonderful talk last night, and I think you said 'hop on'."
+> I don't remember last night. -> night
+> What do you need? -> need
+= night
+"No? You were on form. You were at the lift, shouting 'up'. You said you'd found out what they were building up there." He yawns. "Then the sandwiches came."
+> WHAT are they building? -> what
+= what
+"Somebody," says Trevor. "I assumed you meant 'somebody's building something'. Anyway! Meeting!"
+> What do you need? -> need
+= need
+"A lift to work, and a tie. And if Sandra rings, I'm at my mother's. I AM at my mother's. You've her shoulders."
+> Let's get it over with. [do: set head 2] ->
+> Can't I just take you off? [check: steady 40 pop stuck] -> pop
+= pop
+Pop. "Oh," says Trevor. "Draughty." You put him on the windowsill. He likes it. He can see the road. Sandra collects him at six.
+> Lovely to have met you. [do: set head 9; give tiny_brain house] ->
+= stuck
+"Ow! That's load-bearing." He's in there like a light bulb.
+> Fine. Work. [do: set head 2] ->
+# stamp
+^ flag head 2 -> h_meet
+= h_meet
+"Trevor," says Ms. Stamp. She doesn't look at you. "You're late. And you've let yourself go. From the neck down."\n"Say the numbers are up," whispers Trevor. "I've got a cramp."
+> The numbers are up. [check: nerve 50 h_up h_which] -> h_up
+> Trevor resigns. -> h_quit
+> Who are you more worried about, Trevor, or the numbers? [check: charm 50 h_rise h_which] -> h_rise
+= h_which
+"Which numbers?" It's very quiet. Trevor is pretending to be a shoulder.
+> ...The up ones. [do: set head 9; give plain_eye stamp] -> h_up2
+= h_up
+She writes it down. She underlines "up". "That's the best meeting we've had since you had arms," she says.
+> We do our best. [do: set head 9; give accountant_eye stamp] -> h_up2
+= h_up2
+Trevor's thrilled. He's getting a desk, and a body to go at it. He unscrews himself and shakes your hand with his chin.
+> Say hello to Sandra. ->
+= h_quit
+"I WHAT?" says Trevor. Then he goes quiet, and then he starts to grin. "I do, though. I've wanted to open a little bar."
+> Good for you, Trevor. [do: set head 9; give drinker_nose stamp] ->
+= h_rise
+Nobody's asked her that before. She stamps something, gently. Trevor's been promoted to Somebody. It comes with a neck.
+> He deserves it. [do: set head 9; give plain_spine stamp] ->
